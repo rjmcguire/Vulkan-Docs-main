@@ -7600,6 +7600,13 @@ void vkCmdDecodeVideoKHR(VkCommandBuffer commandBuffer, const(VkVideoDecodeInfoK
 // VK_KHR_video_encode_h264
 enum VK_KHR_VIDEO_ENCODE_H264_SPEC_VERSION = 14;
 enum VK_KHR_VIDEO_ENCODE_H264_EXTENSION_NAME = "VK_KHR_video_encode_h264";
+alias StdVideoH264LevelIdc = int;
+struct StdVideoH264SequenceParameterSet {}
+struct StdVideoH264PictureParameterSet {}
+struct StdVideoEncodeH264SliceHeader {}
+struct StdVideoEncodeH264PictureInfo {}
+struct StdVideoEncodeH264ReferenceInfo {}
+alias StdVideoH264ProfileIdc = int;
 enum VkVideoEncodeH264CapabilityFlagBitsKHR {
     VK_VIDEO_ENCODE_H264_CAPABILITY_HRD_COMPLIANCE_BIT_KHR = 0x00000001,
     VK_VIDEO_ENCODE_H264_CAPABILITY_PREDICTION_WEIGHT_TABLE_GENERATED_BIT_KHR = 0x00000002,
@@ -7775,6 +7782,14 @@ struct VkVideoEncodeH264GopRemainingFrameInfoKHR {
 // VK_KHR_video_encode_h265
 enum VK_KHR_VIDEO_ENCODE_H265_SPEC_VERSION = 14;
 enum VK_KHR_VIDEO_ENCODE_H265_EXTENSION_NAME = "VK_KHR_video_encode_h265";
+alias StdVideoH265LevelIdc = int;
+struct StdVideoH265VideoParameterSet {}
+struct StdVideoH265SequenceParameterSet {}
+struct StdVideoH265PictureParameterSet {}
+struct StdVideoEncodeH265SliceSegmentHeader {}
+struct StdVideoEncodeH265PictureInfo {}
+struct StdVideoEncodeH265ReferenceInfo {}
+alias StdVideoH265ProfileIdc = int;
 enum VkVideoEncodeH265CapabilityFlagBitsKHR {
     VK_VIDEO_ENCODE_H265_CAPABILITY_HRD_COMPLIANCE_BIT_KHR = 0x00000001,
     VK_VIDEO_ENCODE_H265_CAPABILITY_PREDICTION_WEIGHT_TABLE_GENERATED_BIT_KHR = 0x00000002,
@@ -7972,6 +7987,8 @@ struct VkVideoEncodeH265GopRemainingFrameInfoKHR {
 // VK_KHR_video_decode_h264
 enum VK_KHR_VIDEO_DECODE_H264_SPEC_VERSION = 9;
 enum VK_KHR_VIDEO_DECODE_H264_EXTENSION_NAME = "VK_KHR_video_decode_h264";
+struct StdVideoDecodeH264PictureInfo {}
+struct StdVideoDecodeH264ReferenceInfo {}
 enum VkVideoDecodeH264PictureLayoutFlagBitsKHR {
     VK_VIDEO_DECODE_H264_PICTURE_LAYOUT_PROGRESSIVE_KHR = 0,
     VK_VIDEO_DECODE_H264_PICTURE_LAYOUT_INTERLACED_INTERLEAVED_LINES_BIT_KHR = 0x00000001,
@@ -8637,6 +8654,8 @@ struct VkPhysicalDeviceShaderClockFeaturesKHR {
 // VK_KHR_video_decode_h265
 enum VK_KHR_VIDEO_DECODE_H265_SPEC_VERSION = 8;
 enum VK_KHR_VIDEO_DECODE_H265_EXTENSION_NAME = "VK_KHR_video_decode_h265";
+struct StdVideoDecodeH265PictureInfo {}
+struct StdVideoDecodeH265ReferenceInfo {}
 struct VkVideoDecodeH265ProfileInfoKHR {
     VkStructureType sType;
     const(void)* pNext;
@@ -9660,6 +9679,11 @@ struct VkPhysicalDeviceComputeShaderDerivativesPropertiesKHR {
 enum VK_MAX_VIDEO_AV1_REFERENCES_PER_FRAME_KHR = 7;
 enum VK_KHR_VIDEO_DECODE_AV1_SPEC_VERSION = 1;
 enum VK_KHR_VIDEO_DECODE_AV1_EXTENSION_NAME = "VK_KHR_video_decode_av1";
+alias StdVideoAV1Profile = int;
+alias StdVideoAV1Level = int;
+struct StdVideoAV1SequenceHeader {}
+struct StdVideoDecodeAV1PictureInfo {}
+struct StdVideoDecodeAV1ReferenceInfo {}
 struct VkVideoDecodeAV1ProfileInfoKHR {
     VkStructureType sType;
     const(void)* pNext;
@@ -9695,6 +9719,10 @@ struct VkVideoDecodeAV1DpbSlotInfoKHR {
 // VK_KHR_video_encode_av1
 enum VK_KHR_VIDEO_ENCODE_AV1_SPEC_VERSION = 1;
 enum VK_KHR_VIDEO_ENCODE_AV1_EXTENSION_NAME = "VK_KHR_video_encode_av1";
+struct StdVideoEncodeAV1DecoderModelInfo {}
+struct StdVideoEncodeAV1OperatingPointInfo {}
+struct StdVideoEncodeAV1PictureInfo {}
+struct StdVideoEncodeAV1ReferenceInfo {}
 enum VkVideoEncodeAV1PredictionModeKHR {
     VK_VIDEO_ENCODE_AV1_PREDICTION_MODE_INTRA_ONLY_KHR = 0,
     VK_VIDEO_ENCODE_AV1_PREDICTION_MODE_SINGLE_REFERENCE_KHR = 1,
@@ -9863,6 +9891,9 @@ struct VkVideoEncodeAV1RateControlLayerInfoKHR {
 enum VK_MAX_VIDEO_VP9_REFERENCES_PER_FRAME_KHR = 3;
 enum VK_KHR_VIDEO_DECODE_VP9_SPEC_VERSION = 1;
 enum VK_KHR_VIDEO_DECODE_VP9_EXTENSION_NAME = "VK_KHR_video_decode_vp9";
+alias StdVideoVP9Profile = int;
+alias StdVideoVP9Level = int;
+struct StdVideoDecodeVP9PictureInfo {}
 struct VkPhysicalDeviceVideoDecodeVP9FeaturesKHR {
     VkStructureType sType;
     void* pNext;

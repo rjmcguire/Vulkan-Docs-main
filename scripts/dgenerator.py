@@ -230,6 +230,7 @@ class DOutputGenerator(OutputGenerator):
         super().genType(typeinfo, name, alias)
         typeElem = typeinfo.elem
         category = typeElem.get('category')
+        requires = typeElem.get('requires')
         
         if category in ('struct', 'union'):
             self.genStruct(typeinfo, name, alias)
@@ -307,6 +308,13 @@ class DOutputGenerator(OutputGenerator):
             type_inner = typeElem.find('type')
             if type_inner is not None:
                 body = f"alias {name} = {self.mapDType(type_inner.text)};"
+        elif category is None and requires and requires.startswith('vk_video/'):
+            # External video codec types - provide opaque definitions for compilation
+            if any(x in name for x in ('Idc', 'Profile', 'Level', 'Type', 'SliceType')):
+                body = f"alias {name} = int;"
+            else:
+                body = f"struct {name} {{}}"
+            section = 'basetype' # Put them in basetype section early
         
         if body:
             self.generated_names.add(name)
