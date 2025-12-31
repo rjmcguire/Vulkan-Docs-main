@@ -5621,7 +5621,7 @@ enum VkPipelineStageFlagBits2 : ulong {
     VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT = 0x00000400,
     VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT = 0x00000800,
     VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT = 0x00001000,
-    VK_PIPELINE_STAGE_2_TRANSFER_BIT = VK_PIPELINE_STAGE_2_AL_TRANSFER_BIT,
+    VK_PIPELINE_STAGE_2_TRANSFER_BIT = VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,
     VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT = 0x00002000,
     VK_PIPELINE_STAGE_2_HOST_BIT = 0x00004000,
     VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT = 0x00008000,
@@ -5648,12 +5648,12 @@ enum VkPipelineStageFlagBits2 : ulong {
     VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT_KHR = VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT,
     VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT_KHR = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
     VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT_KHR = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-    VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT_KHR = VK_PIPELINE_STAGE_2_AL_TRANSFER_BIT,
-    VK_PIPELINE_STAGE_2_TRANSFER_BIT_KHR = VK_PIPELINE_STAGE_2_AL_TRANSFER_BIT,
+    VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT_KHR = VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,
+    VK_PIPELINE_STAGE_2_TRANSFER_BIT_KHR = VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,
     VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT_KHR = VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT,
     VK_PIPELINE_STAGE_2_HOST_BIT_KHR = VK_PIPELINE_STAGE_2_HOST_BIT,
-    VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT_KHR = VK_PIPELINE_STAGE_2_AL_GRAPHICS_BIT,
-    VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR = VK_PIPELINE_STAGE_2_AL_COMMANDS_BIT,
+    VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT_KHR = VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT,
+    VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT,
     VK_PIPELINE_STAGE_2_COPY_BIT_KHR = VK_PIPELINE_STAGE_2_COPY_BIT,
     VK_PIPELINE_STAGE_2_RESOLVE_BIT_KHR = VK_PIPELINE_STAGE_2_RESOLVE_BIT,
     VK_PIPELINE_STAGE_2_BLIT_BIT_KHR = VK_PIPELINE_STAGE_2_BLIT_BIT,
@@ -7145,7 +7145,7 @@ enum VkSwapchainCreateFlagBitsKHR {
     VK_SWAPCHAIN_CREATE_PROTECTED_BIT_KHR = 0x00000002,
     VK_SWAPCHAIN_CREATE_MUTABLE_FORMAT_BIT_KHR = 0x00000004,
     VK_SWAPCHAIN_CREATE_PRESENT_TIMING_BIT_EXT = 0x00000200,
-    VK_SWAPCHAIN_CREATE_DEFERRED_MEMORY_ALLOCATION_BIT_EXT = VK_SWAPCHAIN_CREATE_DEFERRED_MEMORY_ALOCATION_BIT_KHR,
+    VK_SWAPCHAIN_CREATE_DEFERRED_MEMORY_ALLOCATION_BIT_EXT = VK_SWAPCHAIN_CREATE_DEFERRED_MEMORY_ALLOCATION_BIT_KHR,
     VK_SWAPCHAIN_CREATE_RESERVED_5_BIT_EXT = 0x00000020,
     VK_SWAPCHAIN_CREATE_RESERVED_4_BIT_EXT = 0x00000010,
     VK_SWAPCHAIN_CREATE_PRESENT_ID_2_BIT_KHR = 0x00000040,
@@ -8520,7 +8520,7 @@ VkResult vkGetDisplayPlaneCapabilities2KHR(VkPhysicalDevice physicalDevice, cons
 
 // VK_KHR_dedicated_allocation
 enum VK_KHR_DEDICATED_ALLOCATION_SPEC_VERSION = 3;
-enum VK_KHR_DEDICATED_ALLOCATION_EXTENSION_NAME = "VK_KHR_dedicated_aLocation";
+enum VK_KHR_DEDICATED_ALLOCATION_EXTENSION_NAME = "VK_KHR_dedicated_allocation";
 alias VkMemoryDedicatedRequirementsKHR = VkMemoryDedicatedRequirements;
 alias VkMemoryDedicatedAllocateInfoKHR = VkMemoryDedicatedAllocateInfo;
 
@@ -10548,7 +10548,7 @@ enum VK_AMD_GCN_SHADER_EXTENSION_NAME = "VK_AMD_gcn_shader";
 
 // VK_NV_dedicated_allocation
 enum VK_NV_DEDICATED_ALLOCATION_SPEC_VERSION = 1;
-enum VK_NV_DEDICATED_ALLOCATION_EXTENSION_NAME = "VK_NV_dedicated_aLocation";
+enum VK_NV_DEDICATED_ALLOCATION_EXTENSION_NAME = "VK_NV_dedicated_allocation";
 struct VkDedicatedAllocationImageCreateInfoNV {
     VkStructureType sType;
     const(void)* pNext;
@@ -10651,12 +10651,12 @@ alias PFN_vkCreateCuModuleNVX = VkResult function(VkDevice device, const(VkCuMod
 alias PFN_vkCreateCuFunctionNVX = VkResult function(VkDevice device, const(VkCuFunctionCreateInfoNVX)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkCuFunctionNVX* pFunction);
 alias PFN_vkDestroyCuModuleNVX = void function(VkDevice device, VkCuModuleNVX module_, const(VkAllocationCallbacks)* pAllocator);
 alias PFN_vkDestroyCuFunctionNVX = void function(VkDevice device, VkCuFunctionNVX function_, const(VkAllocationCallbacks)* pAllocator);
-alias PFN_vkCmdCuLaunchKernelNVX = void function(VkCommandBuffer commandBuffer, const(VkCULLaunchInfoNVX)* pLaunchInfo);
+alias PFN_vkCmdCuLaunchKernelNVX = void function(VkCommandBuffer commandBuffer, const(VkCuLaunchInfoNVX)* pLaunchInfo);
 VkResult vkCreateCuModuleNVX(VkDevice device, const(VkCuModuleCreateInfoNVX)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkCuModuleNVX* pModule);
 VkResult vkCreateCuFunctionNVX(VkDevice device, const(VkCuFunctionCreateInfoNVX)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkCuFunctionNVX* pFunction);
 void vkDestroyCuModuleNVX(VkDevice device, VkCuModuleNVX module_, const(VkAllocationCallbacks)* pAllocator);
 void vkDestroyCuFunctionNVX(VkDevice device, VkCuFunctionNVX function_, const(VkAllocationCallbacks)* pAllocator);
-void vkCmdCuLaunchKernelNVX(VkCommandBuffer commandBuffer, const(VkCULLaunchInfoNVX)* pLaunchInfo);
+void vkCmdCuLaunchKernelNVX(VkCommandBuffer commandBuffer, const(VkCuLaunchInfoNVX)* pLaunchInfo);
 
 // VK_NVX_image_view_handle
 enum VK_NVX_IMAGE_VIEW_HANDLE_SPEC_VERSION = 3;
@@ -10699,7 +10699,7 @@ enum VK_AMD_GPU_SHADER_HALF_FLOAT_EXTENSION_NAME = "VK_AMD_gpu_shader_half_float
 
 // VK_AMD_shader_ballot
 enum VK_AMD_SHADER_BALLOT_SPEC_VERSION = 1;
-enum VK_AMD_SHADER_BALLOT_EXTENSION_NAME = "VK_AMD_shader_baLot";
+enum VK_AMD_SHADER_BALLOT_EXTENSION_NAME = "VK_AMD_shader_ballot";
 
 // VK_AMD_texture_gather_bias_lod
 enum VK_AMD_TEXTURE_GATHER_BIAS_LOD_SPEC_VERSION = 1;
@@ -10809,7 +10809,7 @@ struct VkValidationFlagsEXT {
 
 // VK_EXT_shader_subgroup_ballot
 enum VK_EXT_SHADER_SUBGROUP_BALLOT_SPEC_VERSION = 1;
-enum VK_EXT_SHADER_SUBGROUP_BALLOT_EXTENSION_NAME = "VK_EXT_shader_subgroup_baLot";
+enum VK_EXT_SHADER_SUBGROUP_BALLOT_EXTENSION_NAME = "VK_EXT_shader_subgroup_ballot";
 
 // VK_EXT_shader_subgroup_vote
 enum VK_EXT_SHADER_SUBGROUP_VOTE_SPEC_VERSION = 1;
@@ -11979,7 +11979,7 @@ struct VkPhysicalDeviceShaderCorePropertiesAMD {
 
 // VK_AMD_memory_overallocation_behavior
 enum VK_AMD_MEMORY_OVERALLOCATION_BEHAVIOR_SPEC_VERSION = 1;
-enum VK_AMD_MEMORY_OVERALLOCATION_BEHAVIOR_EXTENSION_NAME = "VK_AMD_memory_overaLocation_behavior";
+enum VK_AMD_MEMORY_OVERALLOCATION_BEHAVIOR_EXTENSION_NAME = "VK_AMD_memory_overallocation_behavior";
 enum VkMemoryOverallocationBehaviorAMD {
     VK_MEMORY_OVERALLOCATION_BEHAVIOR_DEFAULT_AMD = 0,
     VK_MEMORY_OVERALLOCATION_BEHAVIOR_ALLOWED_AMD = 1,
@@ -12464,7 +12464,7 @@ struct VkMemoryPriorityAllocateInfoEXT {
 
 // VK_NV_dedicated_allocation_image_aliasing
 enum VK_NV_DEDICATED_ALLOCATION_IMAGE_ALIASING_SPEC_VERSION = 1;
-enum VK_NV_DEDICATED_ALLOCATION_IMAGE_ALIASING_EXTENSION_NAME = "VK_NV_dedicated_aLocation_image_aliasing";
+enum VK_NV_DEDICATED_ALLOCATION_IMAGE_ALIASING_EXTENSION_NAME = "VK_NV_dedicated_allocation_image_aliasing";
 struct VkPhysicalDeviceDedicatedAllocationImageAliasingFeaturesNV {
     VkStructureType sType;
     void* pNext;
@@ -14346,7 +14346,7 @@ enum VK_EXT_LOAD_STORE_OP_NONE_EXTENSION_NAME = "VK_EXT_load_store_op_none";
 
 // VK_HUAWEI_cluster_culling_shader
 enum VK_HUAWEI_CLUSTER_CULLING_SHADER_SPEC_VERSION = 3;
-enum VK_HUAWEI_CLUSTER_CULLING_SHADER_EXTENSION_NAME = "VK_HUAWEI_cluster_cuLing_shader";
+enum VK_HUAWEI_CLUSTER_CULLING_SHADER_EXTENSION_NAME = "VK_HUAWEI_cluster_culling_shader";
 struct VkPhysicalDeviceClusterCullingShaderFeaturesHUAWEI {
     VkStructureType sType;
     void* pNext;
@@ -16066,7 +16066,7 @@ struct VkPhysicalDeviceLayeredDriverPropertiesMSFT {
 
 // VK_NV_descriptor_pool_overallocation
 enum VK_NV_DESCRIPTOR_POOL_OVERALLOCATION_SPEC_VERSION = 1;
-enum VK_NV_DESCRIPTOR_POOL_OVERALLOCATION_EXTENSION_NAME = "VK_NV_descriptor_pool_overaLocation";
+enum VK_NV_DESCRIPTOR_POOL_OVERALLOCATION_EXTENSION_NAME = "VK_NV_descriptor_pool_overallocation";
 struct VkPhysicalDeviceDescriptorPoolOverallocationFeaturesNV {
     VkStructureType sType;
     void* pNext;

@@ -87,18 +87,6 @@ class DOutputGenerator(OutputGenerator):
 
     TYPO_FIXES = {
         'nullptr': 'null',
-        'CALBACK': 'CALLBACK',
-        'ALOCATE': 'ALLOCATE',
-        'TESSELATION': 'TESSELLATION',
-        'EXTERNALY': 'EXTERNALLY',
-        'ALOW': 'ALLOW',
-        'FuL': 'FULL',
-        'CALABLE': 'CALLABLE',
-        'CuL': 'CULL',
-        'PARTIALY': 'PARTIALLY',
-        # Handle specific enums that have typos or need fixes
-        'POINT_CLIPPING_BEHAVIOR_AL_CLIP_PLANES': 'POINT_CLIPPING_BEHAVIOR_ALL_CLIP_PLANES',
-        'SHADER_FLOAT_CONTROLS_INDEPENDENCE_AL': 'SHADER_FLOAT_CONTROLS_INDEPENDENCE_ALL',
     }
 
     def cleanValue(self, value):
@@ -110,20 +98,20 @@ class DOutputGenerator(OutputGenerator):
         if value == 'nullptr':
             return 'null'
             
-        # Replace 0x...ULL with 0x...uL
-        value = re.sub(r'([0-9a-fA-F]+)([Uu][Ll][Ll])', r'\1uL', value)
-        # Replace 0x...LL with 0x...L
-        value = re.sub(r'([0-9a-fA-F]+)([Ll][Ll])', r'\1L', value)
+        # Replace numeric hex/dec suffixes (e.g., 0x...ULL with 0x...uL, 5ULL with 5uL)
+        # We ensure it's a numeric literal by checking for digits or 0x prefix
+        # and using word boundaries to avoid mangling identifiers.
+        value = re.sub(r'\b(0[xX][0-9a-fA-F]+)[Uu][Ll][Ll]\b', r'\1uL', value)
+        value = re.sub(r'\b([0-9]+)[Uu][Ll][Ll]\b', r'\1uL', value)
+        value = re.sub(r'\b(0[xX][0-9a-fA-F]+)[Ll][Ll]\b', r'\1L', value)
+        value = re.sub(r'\b([0-9]+)[Ll][Ll]\b', r'\1L', value)
+        
         # Replace (float)1.0f with 1.0f
         value = re.sub(r'\(float\)', '', value)
         
         # Apply typo fixes (avoid partial matches that would double up letters)
         for typo, fix in self.TYPO_FIXES.items():
             if typo in value:
-                # Only replace if it's not already fixed (heuristic)
-                # e.g. don't replace CALBACK if CALLBACK is already there in a way that would mangle it
-                # But simple substrings like CALBACK are usually safe.
-                # Specifically for clip planes we use the full name now.
                 value = value.replace(typo, fix)
             
         return value
