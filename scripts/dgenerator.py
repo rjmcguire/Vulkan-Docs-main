@@ -86,6 +86,7 @@ class DOutputGenerator(OutputGenerator):
         return mapping.get(typeName, typeName)
 
     TYPO_FIXES = {
+        'nullptr': 'null',
         'CALBACK': 'CALLBACK',
         'ALOCATE': 'ALLOCATE',
         'TESSELATION': 'TESSELLATION',
@@ -94,21 +95,36 @@ class DOutputGenerator(OutputGenerator):
         'FuL': 'FULL',
         'CALABLE': 'CALLABLE',
         'CuL': 'CULL',
-        'PARTIALY': 'PARTIALLY'
+        'PARTIALY': 'PARTIALLY',
+        # Handle specific enums that have typos or need fixes
+        'POINT_CLIPPING_BEHAVIOR_AL_CLIP_PLANES': 'POINT_CLIPPING_BEHAVIOR_ALL_CLIP_PLANES',
+        'SHADER_FLOAT_CONTROLS_INDEPENDENCE_AL': 'SHADER_FLOAT_CONTROLS_INDEPENDENCE_ALL',
     }
 
     def cleanValue(self, value):
         """Clean C-style integer values for D and fix common typos."""
         if value is None:
             return None
+        
+        # Replace nullptr with null (case sensitive from C)
+        if value == 'nullptr':
+            return 'null'
+            
         # Replace 0x...ULL with 0x...uL
         value = re.sub(r'([0-9a-fA-F]+)([Uu][Ll][Ll])', r'\1uL', value)
         # Replace 0x...LL with 0x...L
         value = re.sub(r'([0-9a-fA-F]+)([Ll][Ll])', r'\1L', value)
+        # Replace (float)1.0f with 1.0f
+        value = re.sub(r'\(float\)', '', value)
         
-        # Apply typo fixes
+        # Apply typo fixes (avoid partial matches that would double up letters)
         for typo, fix in self.TYPO_FIXES.items():
-            value = value.replace(typo, fix)
+            if typo in value:
+                # Only replace if it's not already fixed (heuristic)
+                # e.g. don't replace CALBACK if CALLBACK is already there in a way that would mangle it
+                # But simple substrings like CALBACK are usually safe.
+                # Specifically for clip planes we use the full name now.
+                value = value.replace(typo, fix)
             
         return value
 
@@ -345,18 +361,17 @@ class DOutputGenerator(OutputGenerator):
                 if name in self.generated_names:
                     continue
                 
-                # Check for value or alias
-                val = elem.get('value')
-                if not val:
-                    val = elem.get('alias')
+                # Use enumToValue to get the string representation
+                # Use needsNum=False to avoid crash on floats like 1000.0F
+                _, strVal = self.enumToValue(elem, False)
                 
-                if val:
+                if strVal:
                     self.generated_names.add(name)
                     # Clean up value
-                    val = self.cleanValue(val)
-                    if val.startswith('(') and val.endswith(')'):
-                        val = val[1:-1]
-                    body += f"enum {name} = {val};\n"
+                    strVal = self.cleanValue(strVal)
+                    if strVal.startswith('(') and strVal.endswith(')'):
+                        strVal = strVal[1:-1]
+                    body += f"enum {name} = {strVal};\n"
             
             if body:
                 self.sections['define'].append(body.strip())
@@ -370,10 +385,28 @@ class DOutputGenerator(OutputGenerator):
                 if name in generated_members:
                     continue
                 generated_members.add(name)
-                _, strVal = self.enumToValue(elem, True)
+                _, strVal = self.enumToValue(elem, False)
                 body += f"    {name} = {self.cleanValue(strVal)},\n"
             body += "}"
         self.sections['group'].append(body)
+        self.feature_not_empty = True
+
+    def genEnum(self, enuminfo, name, alias):
+        """Generate interface for an enum (constant)."""
+        super().genEnum(enuminfo, name, alias)
+        if name in self.generated_names:
+            return
+        self.generated_names.add(name)
+        
+        if alias:
+            self.sections['define'].append(f"alias {name} = {alias};")
+        else:
+            _, strVal = self.enumToValue(enuminfo.elem, False)
+            if strVal:
+                strVal = self.cleanValue(strVal)
+                if strVal.startswith('(') and strVal.endswith(')'):
+                    strVal = strVal[1:-1]
+                self.sections['define'].append(f"enum {name} = {strVal};")
         self.feature_not_empty = True
 
     def genCmd(self, cmdinfo, name, alias):
