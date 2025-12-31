@@ -377,6 +377,7 @@ class DOutputGenerator(OutputGenerator):
             bitwidth = groupElem.get('bitwidth')
             base_type = ' : ulong' if bitwidth == '64' else ''
             body = f"enum {groupName}{base_type} {{\n"
+            has_members = False
             generated_members = set()
             for elem in groupElem.findall('enum'):
                 name = elem.get('name')
@@ -385,6 +386,11 @@ class DOutputGenerator(OutputGenerator):
                 generated_members.add(name)
                 _, strVal = self.enumToValue(elem, False)
                 body += f"    {name} = {self.cleanValue(strVal)},\n"
+                has_members = True
+            
+            if not has_members:
+                body += "    _None = 0,\n"
+                
             body += "}"
         self.sections['group'].append(body)
         self.feature_not_empty = True

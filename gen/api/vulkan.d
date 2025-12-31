@@ -8390,6 +8390,7 @@ enum VkPerformanceCounterDescriptionFlagBitsKHR {
     VK_PERFORMANCE_COUNTER_DESCRIPTION_CONCURRENTLY_IMPACTED_KHR = VK_PERFORMANCE_COUNTER_DESCRIPTION_CONCURRENTLY_IMPACTED_BIT_KHR,
 }
 enum VkAcquireProfilingLockFlagBitsKHR {
+    _None = 0,
 }
 alias VkPerformanceCounterDescriptionFlagsKHR = VkFlags;
 alias VkAcquireProfilingLockFlagsKHR = VkFlags;
@@ -11968,6 +11969,7 @@ void vkCmdWriteBufferMarker2AMD(VkCommandBuffer commandBuffer, VkPipelineStageFl
 enum VK_AMD_PIPELINE_COMPILER_CONTROL_SPEC_VERSION = 1;
 enum VK_AMD_PIPELINE_COMPILER_CONTROL_EXTENSION_NAME = "VK_AMD_pipeline_compiler_control";
 enum VkPipelineCompilerControlFlagBitsAMD {
+    _None = 0,
 }
 alias VkPipelineCompilerControlFlagsAMD = VkFlags;
 struct VkPipelineCompilerControlCreateInfoAMD {
@@ -12441,6 +12443,7 @@ alias VkPipelineShaderStageRequiredSubgroupSizeCreateInfoEXT = VkPipelineShaderS
 enum VK_AMD_SHADER_CORE_PROPERTIES_2_SPEC_VERSION = 1;
 enum VK_AMD_SHADER_CORE_PROPERTIES_2_EXTENSION_NAME = "VK_AMD_shader_core_properties2";
 enum VkShaderCorePropertiesFlagBitsAMD {
+    _None = 0,
 }
 alias VkShaderCorePropertiesFlagsAMD = VkFlags;
 struct VkPhysicalDeviceShaderCoreProperties2AMD {
@@ -15795,6 +15798,7 @@ enum VkDataGraphPipelinePropertyARM {
     VK_DATA_GRAPH_PIPELINE_PROPERTY_IDENTIFIER_ARM = 1,
 }
 enum VkDataGraphPipelineDispatchFlagBitsARM : ulong {
+    _None = 0,
 }
 enum VkPhysicalDeviceDataGraphProcessingEngineTypeARM {
     VK_PHYSICAL_DEVICE_DATA_GRAPH_PROCESSING_ENGINE_TYPE_DEFAULT_ARM = 0,
