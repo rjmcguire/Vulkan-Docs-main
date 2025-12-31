@@ -5606,7 +5606,7 @@ enum VkToolPurposeFlagBits {
     VK_TOOL_PURPOSE_DEBUG_REPORTING_BIT_EXT = 0x00000020,
     VK_TOOL_PURPOSE_DEBUG_MARKERS_BIT_EXT = 0x00000040,
 }
-enum VkPipelineStageFlagBits2 {
+enum VkPipelineStageFlagBits2 : ulong {
     VK_PIPELINE_STAGE_2_NONE = 0,
     VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT = 0x00000001,
     VK_PIPELINE_STAGE_2_DRAW_INDIRECT_BIT = 0x00000002,
@@ -5692,7 +5692,7 @@ enum VkPipelineStageFlagBits2 {
     VK_PIPELINE_STAGE_2_RESERVED_43_BIT_ARM = 0x80000000000uL,
     VK_PIPELINE_STAGE_2_RESERVED_48_BIT_HUAWEI = 0x1000000000000uL,
 }
-enum VkAccessFlagBits2 {
+enum VkAccessFlagBits2 : ulong {
     VK_ACCESS_2_NONE = 0,
     VK_ACCESS_2_INDIRECT_COMMAND_READ_BIT = 0x00000001,
     VK_ACCESS_2_INDEX_READ_BIT = 0x00000002,
@@ -5783,7 +5783,7 @@ enum VkSubmitFlagBits {
     VK_SUBMIT_PROTECTED_BIT = 0x00000001,
     VK_SUBMIT_PROTECTED_BIT_KHR = VK_SUBMIT_PROTECTED_BIT,
 }
-enum VkFormatFeatureFlagBits2 {
+enum VkFormatFeatureFlagBits2 : ulong {
     VK_FORMAT_FEATURE_2_SAMPLED_IMAGE_BIT = 0x00000001,
     VK_FORMAT_FEATURE_2_STORAGE_IMAGE_BIT = 0x00000002,
     VK_FORMAT_FEATURE_2_STORAGE_IMAGE_ATOMIC_BIT = 0x00000004,
@@ -6497,7 +6497,7 @@ enum VkQueueGlobalPriority {
 enum VkMemoryUnmapFlagBits {
     VK_MEMORY_UNMAP_RESERVE_BIT_EXT = 0x00000001,
 }
-enum VkBufferUsageFlagBits2 {
+enum VkBufferUsageFlagBits2 : ulong {
     VK_BUFFER_USAGE_2_TRANSFER_SRC_BIT = 0x00000001,
     VK_BUFFER_USAGE_2_TRANSFER_DST_BIT = 0x00000002,
     VK_BUFFER_USAGE_2_UNIFORM_TEXEL_BUFFER_BIT = 0x00000004,
@@ -6552,7 +6552,7 @@ enum VkHostImageCopyFlagBits {
     VK_HOST_IMAGE_COPY_MEMCPY_BIT_EXT = VK_HOST_IMAGE_COPY_MEMCPY_BIT,
     VK_HOST_IMAGE_COPY_MEMCPY_EXT = VK_HOST_IMAGE_COPY_MEMCPY_BIT,
 }
-enum VkPipelineCreateFlagBits2 {
+enum VkPipelineCreateFlagBits2 : ulong {
     VK_PIPELINE_CREATE_2_DISABLE_OPTIMIZATION_BIT = 0x00000001,
     VK_PIPELINE_CREATE_2_ALLOW_DERIVATIVES_BIT = 0x00000002,
     VK_PIPELINE_CREATE_2_DERIVATIVE_BIT = 0x00000004,
@@ -10241,7 +10241,7 @@ struct VkPhysicalDeviceLayeredApiVulkanPropertiesKHR {
 // VK_KHR_maintenance8
 enum VK_KHR_MAINTENANCE_8_SPEC_VERSION = 1;
 enum VK_KHR_MAINTENANCE_8_EXTENSION_NAME = "VK_KHR_maintenance8";
-enum VkAccessFlagBits3KHR {
+enum VkAccessFlagBits3KHR : ulong {
     VK_ACCESS_3_NONE_KHR = 0,
 }
 alias VkAccessFlags3KHR = VkFlags64;
@@ -14412,7 +14412,7 @@ struct VkPhysicalDeviceShaderCorePropertiesARM {
 // VK_ARM_scheduling_controls
 enum VK_ARM_SCHEDULING_CONTROLS_SPEC_VERSION = 1;
 enum VK_ARM_SCHEDULING_CONTROLS_EXTENSION_NAME = "VK_ARM_scheduling_controls";
-enum VkPhysicalDeviceSchedulingControlsFlagBitsARM {
+enum VkPhysicalDeviceSchedulingControlsFlagBitsARM : ulong {
     VK_PHYSICAL_DEVICE_SCHEDULING_CONTROLS_SHADER_CORE_COUNT_ARM = 0x00000001,
 }
 alias VkPhysicalDeviceSchedulingControlsFlagsARM = VkFlags64;
@@ -14561,7 +14561,7 @@ void vkCmdCopyMemoryToImageIndirectNV(VkCommandBuffer commandBuffer, VkDeviceAdd
 // VK_NV_memory_decompression
 enum VK_NV_MEMORY_DECOMPRESSION_SPEC_VERSION = 1;
 enum VK_NV_MEMORY_DECOMPRESSION_EXTENSION_NAME = "VK_NV_memory_decompression";
-enum VkMemoryDecompressionMethodFlagBitsEXT {
+enum VkMemoryDecompressionMethodFlagBitsEXT : ulong {
     VK_MEMORY_DECOMPRESSION_METHOD_GDEFLATE_1_0_BIT_EXT = 0x00000001,
     VK_MEMORY_DECOMPRESSION_METHOD_GDEFLATE_1_0_BIT_NV = VK_MEMORY_DECOMPRESSION_METHOD_GDEFLATE_1_0_BIT_EXT,
 }
@@ -14942,16 +14942,16 @@ enum VK_ARM_TENSORS_SPEC_VERSION = 1;
 enum VK_ARM_TENSORS_EXTENSION_NAME = "VK_ARM_tensors";
 alias VkTensorARM = ulong;
 alias VkTensorViewARM = ulong;
-enum VkTensorCreateFlagBitsARM {
+enum VkTensorCreateFlagBitsARM : ulong {
     VK_TENSOR_CREATE_MUTABLE_FORMAT_BIT_ARM = 0x00000001,
     VK_TENSOR_CREATE_PROTECTED_BIT_ARM = 0x00000002,
     VK_TENSOR_CREATE_RESERVED_3_BIT_ARM = 0x00000008,
     VK_TENSOR_CREATE_DESCRIPTOR_BUFFER_CAPTURE_REPLAY_BIT_ARM = 0x00000004,
 }
-enum VkTensorViewCreateFlagBitsARM {
+enum VkTensorViewCreateFlagBitsARM : ulong {
     VK_TENSOR_VIEW_CREATE_DESCRIPTOR_BUFFER_CAPTURE_REPLAY_BIT_ARM = 0x00000001,
 }
-enum VkTensorUsageFlagBitsARM {
+enum VkTensorUsageFlagBitsARM : ulong {
     VK_TENSOR_USAGE_SHADER_BIT_ARM = 0x00000002,
     VK_TENSOR_USAGE_TRANSFER_SRC_BIT_ARM = 0x00000004,
     VK_TENSOR_USAGE_TRANSFER_DST_BIT_ARM = 0x00000008,
@@ -15756,14 +15756,14 @@ enum VkDataGraphPipelineSessionBindPointARM {
 enum VkDataGraphPipelineSessionBindPointTypeARM {
     VK_DATA_GRAPH_PIPELINE_SESSION_BIND_POINT_TYPE_MEMORY_ARM = 0,
 }
-enum VkDataGraphPipelineSessionCreateFlagBitsARM {
+enum VkDataGraphPipelineSessionCreateFlagBitsARM : ulong {
     VK_DATA_GRAPH_PIPELINE_SESSION_CREATE_PROTECTED_BIT_ARM = 0x00000001,
 }
 enum VkDataGraphPipelinePropertyARM {
     VK_DATA_GRAPH_PIPELINE_PROPERTY_CREATION_LOG_ARM = 0,
     VK_DATA_GRAPH_PIPELINE_PROPERTY_IDENTIFIER_ARM = 1,
 }
-enum VkDataGraphPipelineDispatchFlagBitsARM {
+enum VkDataGraphPipelineDispatchFlagBitsARM : ulong {
 }
 enum VkPhysicalDeviceDataGraphProcessingEngineTypeARM {
     VK_PHYSICAL_DEVICE_DATA_GRAPH_PROCESSING_ENGINE_TYPE_DEFAULT_ARM = 0,
