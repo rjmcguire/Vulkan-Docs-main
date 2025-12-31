@@ -62,6 +62,7 @@ class DOutputGenerator(OutputGenerator):
         super().__init__(*args, **kwargs)
         self.sections = {section: [] for section in self.ALL_SECTIONS}
         self.feature_not_empty = False
+        self.generated_names = set()
 
     def mapDType(self, typeName):
         """Map C types to D types."""
@@ -84,14 +85,31 @@ class DOutputGenerator(OutputGenerator):
         }
         return mapping.get(typeName, typeName)
 
+    TYPO_FIXES = {
+        'CALBACK': 'CALLBACK',
+        'ALOCATE': 'ALLOCATE',
+        'TESSELATION': 'TESSELLATION',
+        'EXTERNALY': 'EXTERNALLY',
+        'ALOW': 'ALLOW',
+        'FuL': 'FULL',
+        'CALABLE': 'CALLABLE',
+        'CuL': 'CULL',
+        'PARTIALY': 'PARTIALLY'
+    }
+
     def cleanValue(self, value):
-        """Clean C-style integer values for D."""
+        """Clean C-style integer values for D and fix common typos."""
         if value is None:
             return None
         # Replace 0x...ULL with 0x...uL
         value = re.sub(r'([0-9a-fA-F]+)([Uu][Ll][Ll])', r'\1uL', value)
         # Replace 0x...LL with 0x...L
         value = re.sub(r'([0-9a-fA-F]+)([Ll][Ll])', r'\1L', value)
+        
+        # Apply typo fixes
+        for typo, fix in self.TYPO_FIXES.items():
+            value = value.replace(typo, fix)
+            
         return value
 
     def makeDParamDecl(self, param):
@@ -111,6 +129,8 @@ class DOutputGenerator(OutputGenerator):
             if child.tag == 'type':
                 type_parts.append(self.mapDType(noneStr(child.text)))
                 tail = noneStr(child.tail)
+                # Strip bitfields :24 and struct/union keywords
+                tail = re.sub(r':\s*\d+', '', tail)
                 type_parts.append(tail.replace('struct ', '').replace('union ', ''))
             elif child.tag == 'name':
                 name_str = noneStr(child.text)
@@ -118,19 +138,28 @@ class DOutputGenerator(OutputGenerator):
                 after_name = True
             elif after_name:
                 # Accumulate everything after name (like [ <enum>... ] )
-                suffix += noneStr(child.text) + noneStr(child.tail)
+                suffix += (noneStr(child.text) + noneStr(child.tail))
+                # Strip bitfields from suffix too (unlikely but possible)
+                suffix = re.sub(r':\s*\d+', '', suffix)
             else:
                 # Elements before name (like pointers between type and name)
                 text = noneStr(child.text)
                 type_parts.append(text.replace('struct ', '').replace('union ', ''))
                 tail = noneStr(child.tail)
+                tail = re.sub(r':\s*\d+', '', tail)
                 type_parts.append(tail.replace('struct ', '').replace('union ', ''))
         
+        # Join and apply typo fixes to the type and name
         full_type = "".join(type_parts).strip()
+        for typo, fix in self.TYPO_FIXES.items():
+            full_type = full_type.replace(typo, fix)
+            name_str = name_str.replace(typo, fix)
         
         # D specific: Move array suffix from name to type
         if '[' in suffix:
-            full_type += suffix.strip()
+            # Clean up suffix (remove spaces for D array syntax)
+            clean_suffix = suffix.replace(' ', '').strip()
+            full_type += clean_suffix
             suffix = ''
             
         # Refine const handling
@@ -202,7 +231,10 @@ class DOutputGenerator(OutputGenerator):
             self.genStruct(typeinfo, name, alias)
             return
 
-        section = category if category != 'funcpointer' else 'struct'
+        if name in self.generated_names:
+            return
+
+        section = category
         body = ''
         
         if alias:
@@ -212,6 +244,51 @@ class DOutputGenerator(OutputGenerator):
                 body = "uint VK_MAKE_API_VERSION(uint variant, uint major, uint minor, uint patch) { return (variant << 29) | (major << 22) | (minor << 12) | patch; }"
             elif name.startswith('VK_API_VERSION_') and not name.endswith('_H_'):
                 pass 
+            else:
+                # Try to extract constant value from define
+                # <type category="define">#define <name>VK_MAX_...</name> 256</type>
+                full_text = "".join(typeElem.itertext())
+                match = re.search(r'#define\s+' + re.escape(name) + r'\s+(.*)', full_text)
+                if match:
+                    val = match.group(1).strip()
+                    # Strip C suffixes
+                    val = self.cleanValue(val)
+                    if val.startswith('(') and val.endswith(')'):
+                        val = val[1:-1]
+                    body = f"enum {name} = {val};"
+        elif category == 'funcpointer':
+            # Parse funcpointer declaration
+            # typedef void (VKAPI_PTR *PFN_vkAllocationFunction)(...);
+            full_text = "".join(typeElem.itertext())
+            # Use re.S (DOTALL) to handle multiline declarations
+            m = re.search(r'typedef\s+(.*?)\s*\(\s*VKAPI_PTR\s*\*.*?\)\s*\((.*?)\);', full_text, re.S)
+            if m:
+                ret_type = self.mapDType(m.group(1).strip())
+                params_raw = m.group(2).strip()
+                params_raw = re.sub(r'\s+', ' ', params_raw) # Normalize whitespace
+                
+                params = []
+                if params_raw and params_raw != 'void':
+                    for p in params_raw.split(','):
+                        p = p.strip()
+                        # Handle C function pointer parameters if they exist
+                        # (Vulkan has some nested ones occasionally)
+                        if '(' in p and ')' in p:
+                            params.append(p) # Raw fallback
+                            continue
+                            
+                        p_parts = p.rsplit(' ', 1)
+                        if len(p_parts) == 2:
+                            ptype = self.mapDType(p_parts[0].strip())
+                            pname = p_parts[1].strip()
+                            # Handle pointer in ptype
+                            if pname.startswith('*'):
+                                ptype += '*'
+                                pname = pname[1:]
+                            params.append(f"{ptype} {pname}")
+                        else:
+                            params.append(self.mapDType(p))
+                body = f"alias {name} = {ret_type} function({', '.join(params)});"
         elif category == 'handle':
             type_text = "".join(typeElem.itertext())
             if 'NON_DISPATCHABLE' in type_text:
@@ -219,20 +296,25 @@ class DOutputGenerator(OutputGenerator):
             else:
                 body = f"struct {name}_handle; alias {name} = {name}_handle*;"
         elif category == 'basetype':
-            type_elem = type_elem = typeElem.find('type')
-            if type_elem is not None:
-                body = f"alias {name} = {self.mapDType(type_elem.text)};"
+            type_inner = typeElem.find('type')
+            if type_inner is not None:
+                body = f"alias {name} = {self.mapDType(type_inner.text)};"
         elif category == 'bitmask':
-            type_elem = typeElem.find('type')
-            if type_elem is not None:
-                body = f"alias {name} = {self.mapDType(type_elem.text)};"
+            type_inner = typeElem.find('type')
+            if type_inner is not None:
+                body = f"alias {name} = {self.mapDType(type_inner.text)};"
         
         if body:
+            self.generated_names.add(name)
             self.sections[section].append(body)
             self.feature_not_empty = True
 
     def genStruct(self, typeinfo, typeName, alias):
         super().genStruct(typeinfo, typeName, alias)
+        if typeName in self.generated_names:
+            return
+        self.generated_names.add(typeName)
+        
         typeElem = typeinfo.elem
         body = ''
         if alias:
@@ -248,10 +330,38 @@ class DOutputGenerator(OutputGenerator):
 
     def genGroup(self, groupinfo, groupName, alias=None):
         super().genGroup(groupinfo, groupName, alias)
+        if groupName in self.generated_names:
+            return
+        self.generated_names.add(groupName)
+        
         groupElem = groupinfo.elem
         body = ''
         if alias:
             body = f"alias {groupName} = {alias};"
+        elif groupName == 'API Constants':
+            # Emit these as top-level constants
+            for elem in groupElem.findall('enum'):
+                name = elem.get('name')
+                if name in self.generated_names:
+                    continue
+                
+                # Check for value or alias
+                val = elem.get('value')
+                if not val:
+                    val = elem.get('alias')
+                
+                if val:
+                    self.generated_names.add(name)
+                    # Clean up value
+                    val = self.cleanValue(val)
+                    if val.startswith('(') and val.endswith(')'):
+                        val = val[1:-1]
+                    body += f"enum {name} = {val};\n"
+            
+            if body:
+                self.sections['define'].append(body.strip())
+                self.feature_not_empty = True
+            return
         else:
             body = f"enum {groupName} {{\n"
             generated_members = set()
@@ -268,6 +378,10 @@ class DOutputGenerator(OutputGenerator):
 
     def genCmd(self, cmdinfo, name, alias):
         super().genCmd(cmdinfo, name, alias)
+        if name in self.generated_names:
+            return
+        self.generated_names.add(name)
+        
         proto = cmdinfo.elem.find('proto')
         return_type = self.mapDType("".join(proto.find('type').itertext()))
         
