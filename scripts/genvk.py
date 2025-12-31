@@ -16,6 +16,7 @@ import xml.etree.ElementTree as etree
 sys.path.append(os.path.abspath(os.path.dirname(__file__)))
 
 from cgenerator import CGeneratorOptions, COutputGenerator
+from dgenerator import DGeneratorOptions, DOutputGenerator
 from reflib import logDiag, logWarn, logErr, setLogFile
 from reg import Registry
 from apiconventions import APIConventions
@@ -619,6 +620,31 @@ def makeGenOpts(args):
             alignFuncParam    = 48,
             misracstyle       = misracstyle,
             misracppstyle     = misracppstyle)
+        ]
+
+    genOpts['vulkan.d'] = [
+          DOutputGenerator,
+          DGeneratorOptions(
+            conventions       = conventions,
+            filename          = 'vulkan.d',
+            directory         = directory,
+            genpath           = None,
+            apiname           = defaultAPIName,
+            mergeApiNames     = mergeApiNames,
+            mergeInternalApis = mergeInternalApis,
+            profile           = None,
+            versions          = featuresPat,
+            emitversions      = featuresPat,
+            defaultExtensions = defaultExtensions,
+            addExtensions     = addExtensionsPat,
+            removeExtensions  = removeExtensionsPat,
+            emitExtensions    = emitExtensionsPat,
+            prefixText        = prefixStrings + vkPrefixStrings,
+            genFuncPointers   = True,
+            apicall           = 'VKAPI_ATTR ',
+            apientry          = 'VKAPI_CALL ',
+            apientryp         = 'VKAPI_PTR *',
+            alignFuncParam    = 48)
         ]
 
     # Vulkan versions to include for SC header - SC *removes* features from 1.0/1.1/1.2

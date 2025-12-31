@@ -718,6 +718,10 @@ rubyapi $(RBAPIMAP): $(VKXML) $(GENVK)
 	$(QUIET)$(MKDIR) $(GENERATED)
 	$(QUIET)$(PYTHON) $(GENVK) $(GENVKOPTS) -o $(GENERATED) apimap.rb
 
+dapi $(APIPATH)/vulkan.d: $(VKXML) $(GENVK)
+	$(QUIET)$(MKDIR) $(APIPATH)
+	$(QUIET)$(PYTHON) $(GENVK) $(GENVKOPTS) -o $(APIPATH) vulkan.d
+
 # Cross-references of anchors to spec chapters they lie within
 # Used both by Antora and validusage_page targets
 
