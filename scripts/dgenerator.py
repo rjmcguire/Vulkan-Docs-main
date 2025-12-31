@@ -298,11 +298,8 @@ class DOutputGenerator(OutputGenerator):
                             params.append(self.mapDType(p))
                 body = f"alias {name} = {ret_type} function({', '.join(params)});"
         elif category == 'handle':
-            type_text = "".join(typeElem.itertext())
-            if 'NON_DISPATCHABLE' in type_text:
-                body = f"alias {name} = ulong;"
-            else:
-                body = f"struct {name}_handle; alias {name} = {name}_handle*;"
+            # Always use opaque pointers for strict type safety
+            body = f"struct {name}_handle; alias {name} = {name}_handle*;"
         elif category == 'basetype':
             type_inner = typeElem.find('type')
             if type_inner is not None:

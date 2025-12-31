@@ -42,31 +42,31 @@ alias VkDeviceAddress = ulong;
 alias VkDeviceSize = ulong;
 alias VkFlags = uint;
 alias VkSampleMask = uint;
-alias VkBuffer = ulong;
-alias VkImage = ulong;
+struct VkBuffer_handle; alias VkBuffer = VkBuffer_handle*;
+struct VkImage_handle; alias VkImage = VkImage_handle*;
 struct VkInstance_handle; alias VkInstance = VkInstance_handle*;
 struct VkPhysicalDevice_handle; alias VkPhysicalDevice = VkPhysicalDevice_handle*;
 struct VkDevice_handle; alias VkDevice = VkDevice_handle*;
 struct VkQueue_handle; alias VkQueue = VkQueue_handle*;
-alias VkSemaphore = ulong;
+struct VkSemaphore_handle; alias VkSemaphore = VkSemaphore_handle*;
 struct VkCommandBuffer_handle; alias VkCommandBuffer = VkCommandBuffer_handle*;
-alias VkFence = ulong;
-alias VkDeviceMemory = ulong;
-alias VkQueryPool = ulong;
-alias VkImageView = ulong;
-alias VkCommandPool = ulong;
-alias VkRenderPass = ulong;
-alias VkFramebuffer = ulong;
-alias VkEvent = ulong;
-alias VkBufferView = ulong;
-alias VkShaderModule = ulong;
-alias VkPipelineCache = ulong;
-alias VkPipelineLayout = ulong;
-alias VkPipeline = ulong;
-alias VkDescriptorSetLayout = ulong;
-alias VkSampler = ulong;
-alias VkDescriptorSet = ulong;
-alias VkDescriptorPool = ulong;
+struct VkFence_handle; alias VkFence = VkFence_handle*;
+struct VkDeviceMemory_handle; alias VkDeviceMemory = VkDeviceMemory_handle*;
+struct VkQueryPool_handle; alias VkQueryPool = VkQueryPool_handle*;
+struct VkImageView_handle; alias VkImageView = VkImageView_handle*;
+struct VkCommandPool_handle; alias VkCommandPool = VkCommandPool_handle*;
+struct VkRenderPass_handle; alias VkRenderPass = VkRenderPass_handle*;
+struct VkFramebuffer_handle; alias VkFramebuffer = VkFramebuffer_handle*;
+struct VkEvent_handle; alias VkEvent = VkEvent_handle*;
+struct VkBufferView_handle; alias VkBufferView = VkBufferView_handle*;
+struct VkShaderModule_handle; alias VkShaderModule = VkShaderModule_handle*;
+struct VkPipelineCache_handle; alias VkPipelineCache = VkPipelineCache_handle*;
+struct VkPipelineLayout_handle; alias VkPipelineLayout = VkPipelineLayout_handle*;
+struct VkPipeline_handle; alias VkPipeline = VkPipeline_handle*;
+struct VkDescriptorSetLayout_handle; alias VkDescriptorSetLayout = VkDescriptorSetLayout_handle*;
+struct VkSampler_handle; alias VkSampler = VkSampler_handle*;
+struct VkDescriptorSet_handle; alias VkDescriptorSet = VkDescriptorSet_handle*;
+struct VkDescriptorPool_handle; alias VkDescriptorPool = VkDescriptorPool_handle*;
 enum VkResult {
     VK_SUCCESS = 0,
     VK_NOT_READY = 1,
@@ -4306,8 +4306,8 @@ void vkCmdEndRenderPass(VkCommandBuffer commandBuffer);
 enum VK_MAX_DEVICE_GROUP_SIZE = 32;
 enum VK_LUID_SIZE = 8;
 enum VK_QUEUE_FAMILY_EXTERNAL = ~1U;
-alias VkDescriptorUpdateTemplate = ulong;
-alias VkSamplerYcbcrConversion = ulong;
+struct VkDescriptorUpdateTemplate_handle; alias VkDescriptorUpdateTemplate = VkDescriptorUpdateTemplate_handle*;
+struct VkSamplerYcbcrConversion_handle; alias VkSamplerYcbcrConversion = VkSamplerYcbcrConversion_handle*;
 enum VkPeerMemoryFeatureFlagBits {
     VK_PEER_MEMORY_FEATURE_COPY_SRC_BIT = 0x00000001,
     VK_PEER_MEMORY_FEATURE_COPY_DST_BIT = 0x00000002,
@@ -5591,7 +5591,7 @@ void vkCmdEndRenderPass2(VkCommandBuffer commandBuffer, const(VkSubpassEndInfo)*
 
 // VK_VERSION_1_3
 alias VkFlags64 = ulong;
-alias VkPrivateDataSlot = ulong;
+struct VkPrivateDataSlot_handle; alias VkPrivateDataSlot = VkPrivateDataSlot_handle*;
 enum VkToolPurposeFlagBits {
     VK_TOOL_PURPOSE_VALIDATION_BIT = 0x00000001,
     VK_TOOL_PURPOSE_PROFILING_BIT = 0x00000002,
@@ -7059,7 +7059,7 @@ void vkCmdSetRenderingInputAttachmentIndices(VkCommandBuffer commandBuffer, cons
 // VK_KHR_surface
 enum VK_KHR_SURFACE_SPEC_VERSION = 25;
 enum VK_KHR_SURFACE_EXTENSION_NAME = "VK_KHR_surface";
-alias VkSurfaceKHR = ulong;
+struct VkSurfaceKHR_handle; alias VkSurfaceKHR = VkSurfaceKHR_handle*;
 enum VkSurfaceTransformFlagBitsKHR {
     VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR = 0x00000001,
     VK_SURFACE_TRANSFORM_ROTATE_90_BIT_KHR = 0x00000002,
@@ -7139,7 +7139,7 @@ VkResult vkGetPhysicalDeviceSurfacePresentModesKHR(VkPhysicalDevice physicalDevi
 // VK_KHR_swapchain
 enum VK_KHR_SWAPCHAIN_SPEC_VERSION = 70;
 enum VK_KHR_SWAPCHAIN_EXTENSION_NAME = "VK_KHR_swapchain";
-alias VkSwapchainKHR = ulong;
+struct VkSwapchainKHR_handle; alias VkSwapchainKHR = VkSwapchainKHR_handle*;
 enum VkSwapchainCreateFlagBitsKHR {
     VK_SWAPCHAIN_CREATE_SPLIT_INSTANCE_BIND_REGIONS_BIT_KHR = 0x00000001,
     VK_SWAPCHAIN_CREATE_PROTECTED_BIT_KHR = 0x00000002,
@@ -7251,8 +7251,8 @@ VkResult vkAcquireNextImage2KHR(VkDevice device, const(VkAcquireNextImageInfoKHR
 // VK_KHR_display
 enum VK_KHR_DISPLAY_SPEC_VERSION = 23;
 enum VK_KHR_DISPLAY_EXTENSION_NAME = "VK_KHR_display";
-alias VkDisplayKHR = ulong;
-alias VkDisplayModeKHR = ulong;
+struct VkDisplayKHR_handle; alias VkDisplayKHR = VkDisplayKHR_handle*;
+struct VkDisplayModeKHR_handle; alias VkDisplayModeKHR = VkDisplayModeKHR_handle*;
 enum VkDisplayPlaneAlphaFlagBitsKHR {
     VK_DISPLAY_PLANE_ALPHA_OPAQUE_BIT_KHR = 0x00000001,
     VK_DISPLAY_PLANE_ALPHA_GLOBAL_BIT_KHR = 0x00000002,
@@ -7347,8 +7347,8 @@ enum VK_KHR_SAMPLER_MIRROR_CLAMP_TO_EDGE_EXTENSION_NAME = "VK_KHR_sampler_mirror
 // VK_KHR_video_queue
 enum VK_KHR_VIDEO_QUEUE_SPEC_VERSION = 8;
 enum VK_KHR_VIDEO_QUEUE_EXTENSION_NAME = "VK_KHR_video_queue";
-alias VkVideoSessionKHR = ulong;
-alias VkVideoSessionParametersKHR = ulong;
+struct VkVideoSessionKHR_handle; alias VkVideoSessionKHR = VkVideoSessionKHR_handle*;
+struct VkVideoSessionParametersKHR_handle; alias VkVideoSessionParametersKHR = VkVideoSessionParametersKHR_handle*;
 enum VkVideoCodecOperationFlagBitsKHR {
     VK_VIDEO_CODEC_OPERATION_NONE_KHR = 0,
     VK_VIDEO_CODEC_OPERATION_ENCODE_H264_BIT_KHR = 0x00010000,
@@ -8905,7 +8905,7 @@ ulong vkGetDeviceMemoryOpaqueCaptureAddressKHR(VkDevice device, const(VkDeviceMe
 // VK_KHR_deferred_host_operations
 enum VK_KHR_DEFERRED_HOST_OPERATIONS_SPEC_VERSION = 4;
 enum VK_KHR_DEFERRED_HOST_OPERATIONS_EXTENSION_NAME = "VK_KHR_deferred_host_operations";
-alias VkDeferredOperationKHR = ulong;
+struct VkDeferredOperationKHR_handle; alias VkDeferredOperationKHR = VkDeferredOperationKHR_handle*;
 alias PFN_vkCreateDeferredOperationKHR = VkResult function(VkDevice device, const(VkAllocationCallbacks)* pAllocator, VkDeferredOperationKHR* pDeferredOperation);
 alias PFN_vkDestroyDeferredOperationKHR = void function(VkDevice device, VkDeferredOperationKHR operation, const(VkAllocationCallbacks)* pAllocator);
 alias PFN_vkGetDeferredOperationMaxConcurrencyKHR = uint function(VkDevice device, VkDeferredOperationKHR operation);
@@ -9426,7 +9426,7 @@ struct VkPhysicalDeviceRayTracingPositionFetchFeaturesKHR {
 enum VK_MAX_PIPELINE_BINARY_KEY_SIZE_KHR = 32;
 enum VK_KHR_PIPELINE_BINARY_SPEC_VERSION = 1;
 enum VK_KHR_PIPELINE_BINARY_EXTENSION_NAME = "VK_KHR_pipeline_binary";
-alias VkPipelineBinaryKHR = ulong;
+struct VkPipelineBinaryKHR_handle; alias VkPipelineBinaryKHR = VkPipelineBinaryKHR_handle*;
 struct VkPhysicalDevicePipelineBinaryFeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -10434,7 +10434,7 @@ void vkCmdEndRendering2KHR(VkCommandBuffer commandBuffer, const(VkRenderingEndIn
 // VK_EXT_debug_report
 enum VK_EXT_DEBUG_REPORT_SPEC_VERSION = 10;
 enum VK_EXT_DEBUG_REPORT_EXTENSION_NAME = "VK_EXT_debug_report";
-alias VkDebugReportCallbackEXT = ulong;
+struct VkDebugReportCallbackEXT_handle; alias VkDebugReportCallbackEXT = VkDebugReportCallbackEXT_handle*;
 enum VkDebugReportFlagBitsEXT {
     VK_DEBUG_REPORT_INFORMATION_BIT_EXT = 0x00000001,
     VK_DEBUG_REPORT_WARNING_BIT_EXT = 0x00000002,
@@ -10644,8 +10644,8 @@ void vkCmdDrawIndirectByteCountEXT(VkCommandBuffer commandBuffer, uint instanceC
 // VK_NVX_binary_import
 enum VK_NVX_BINARY_IMPORT_SPEC_VERSION = 2;
 enum VK_NVX_BINARY_IMPORT_EXTENSION_NAME = "VK_NVX_binary_import";
-alias VkCuModuleNVX = ulong;
-alias VkCuFunctionNVX = ulong;
+struct VkCuModuleNVX_handle; alias VkCuModuleNVX = VkCuModuleNVX_handle*;
+struct VkCuFunctionNVX_handle; alias VkCuFunctionNVX = VkCuFunctionNVX_handle*;
 struct VkCuModuleCreateInfoNVX {
     VkStructureType sType;
     const(void)* pNext;
@@ -11203,7 +11203,7 @@ enum VK_QUEUE_FAMILY_FOREIGN_EXT = ~2U;
 // VK_EXT_debug_utils
 enum VK_EXT_DEBUG_UTILS_SPEC_VERSION = 2;
 enum VK_EXT_DEBUG_UTILS_EXTENSION_NAME = "VK_EXT_debug_utils";
-alias VkDebugUtilsMessengerEXT = ulong;
+struct VkDebugUtilsMessengerEXT_handle; alias VkDebugUtilsMessengerEXT = VkDebugUtilsMessengerEXT_handle*;
 enum VkDebugUtilsMessageSeverityFlagBitsEXT {
     VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT = 0x00000001,
     VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT = 0x00000010,
@@ -11527,7 +11527,7 @@ VkResult vkGetImageDrmFormatModifierPropertiesEXT(VkDevice device, VkImage image
 // VK_EXT_validation_cache
 enum VK_EXT_VALIDATION_CACHE_SPEC_VERSION = 1;
 enum VK_EXT_VALIDATION_CACHE_EXTENSION_NAME = "VK_EXT_validation_cache";
-alias VkValidationCacheEXT = ulong;
+struct VkValidationCacheEXT_handle; alias VkValidationCacheEXT = VkValidationCacheEXT_handle*;
 enum VkValidationCacheHeaderVersionEXT {
     VK_VALIDATION_CACHE_HEADER_VERSION_ONE_EXT = 1,
 }
@@ -11645,7 +11645,7 @@ enum VK_NV_RAY_TRACING_SPEC_VERSION = 3;
 enum VK_NV_RAY_TRACING_EXTENSION_NAME = "VK_NV_ray_tracing";
 enum VK_SHADER_UNUSED_KHR = ~0U;
 alias VK_SHADER_UNUSED_NV = VK_SHADER_UNUSED_KHR;
-alias VkAccelerationStructureNV = ulong;
+struct VkAccelerationStructureNV_handle; alias VkAccelerationStructureNV = VkAccelerationStructureNV_handle*;
 enum VkRayTracingShaderGroupTypeKHR {
     VK_RAY_TRACING_SHADER_GROUP_TYPE_GENERAL_KHR = 0,
     VK_RAY_TRACING_SHADER_GROUP_TYPE_TRIANGLES_HIT_GROUP_KHR = 1,
@@ -12275,7 +12275,7 @@ struct VkPhysicalDeviceShaderIntegerFunctions2FeaturesINTEL {
 // VK_INTEL_performance_query
 enum VK_INTEL_PERFORMANCE_QUERY_SPEC_VERSION = 2;
 enum VK_INTEL_PERFORMANCE_QUERY_EXTENSION_NAME = "VK_INTEL_performance_query";
-alias VkPerformanceConfigurationINTEL = ulong;
+struct VkPerformanceConfigurationINTEL_handle; alias VkPerformanceConfigurationINTEL = VkPerformanceConfigurationINTEL_handle*;
 enum VkPerformanceConfigurationTypeINTEL {
     VK_PERFORMANCE_CONFIGURATION_TYPE_COMMAND_QUEUE_METRICS_DISCOVERY_ACTIVATED_INTEL = 0,
 }
@@ -12861,7 +12861,7 @@ alias VkPhysicalDeviceShaderDemoteToHelperInvocationFeaturesEXT = VkPhysicalDevi
 // VK_NV_device_generated_commands
 enum VK_NV_DEVICE_GENERATED_COMMANDS_SPEC_VERSION = 3;
 enum VK_NV_DEVICE_GENERATED_COMMANDS_EXTENSION_NAME = "VK_NV_device_generated_commands";
-alias VkIndirectCommandsLayoutNV = ulong;
+struct VkIndirectCommandsLayoutNV_handle; alias VkIndirectCommandsLayoutNV = VkIndirectCommandsLayoutNV_handle*;
 enum VkIndirectStateFlagBitsNV {
     VK_INDIRECT_STATE_FLAG_FRONTFACE_BIT_NV = 0x00000001,
 }
@@ -13298,7 +13298,7 @@ struct VkQueryLowLatencySupportNV {
 // VK_EXT_descriptor_buffer
 enum VK_EXT_DESCRIPTOR_BUFFER_SPEC_VERSION = 1;
 enum VK_EXT_DESCRIPTOR_BUFFER_EXTENSION_NAME = "VK_EXT_descriptor_buffer";
-alias VkAccelerationStructureKHR = ulong;
+struct VkAccelerationStructureKHR_handle; alias VkAccelerationStructureKHR = VkAccelerationStructureKHR_handle*;
 struct VkPhysicalDeviceDescriptorBufferPropertiesEXT {
     VkStructureType sType;
     void* pNext;
@@ -14204,7 +14204,7 @@ struct VkPhysicalDeviceShaderTileImagePropertiesEXT {
 // VK_EXT_opacity_micromap
 enum VK_EXT_OPACITY_MICROMAP_SPEC_VERSION = 2;
 enum VK_EXT_OPACITY_MICROMAP_EXTENSION_NAME = "VK_EXT_opacity_micromap";
-alias VkMicromapEXT = ulong;
+struct VkMicromapEXT_handle; alias VkMicromapEXT = VkMicromapEXT_handle*;
 enum VkMicromapTypeEXT {
     VK_MICROMAP_TYPE_OPACITY_MICROMAP_EXT = 0,
     VK_MICROMAP_TYPE_DISPLACEMENT_MICROMAP_NV = 1000397000,
@@ -14974,8 +14974,8 @@ struct VkDirectDriverLoadingListLUNARG {
 // VK_ARM_tensors
 enum VK_ARM_TENSORS_SPEC_VERSION = 1;
 enum VK_ARM_TENSORS_EXTENSION_NAME = "VK_ARM_tensors";
-alias VkTensorARM = ulong;
-alias VkTensorViewARM = ulong;
+struct VkTensorARM_handle; alias VkTensorARM = VkTensorARM_handle*;
+struct VkTensorViewARM_handle; alias VkTensorViewARM = VkTensorViewARM_handle*;
 enum VkTensorCreateFlagBitsARM : ulong {
     VK_TENSOR_CREATE_MUTABLE_FORMAT_BIT_ARM = 0x00000001,
     VK_TENSOR_CREATE_PROTECTED_BIT_ARM = 0x00000002,
@@ -15230,7 +15230,7 @@ enum VK_EXT_RASTERIZATION_ORDER_ATTACHMENT_ACCESS_EXTENSION_NAME = "VK_EXT_raste
 // VK_NV_optical_flow
 enum VK_NV_OPTICAL_FLOW_SPEC_VERSION = 1;
 enum VK_NV_OPTICAL_FLOW_EXTENSION_NAME = "VK_NV_optical_flow";
-alias VkOpticalFlowSessionNV = ulong;
+struct VkOpticalFlowSessionNV_handle; alias VkOpticalFlowSessionNV = VkOpticalFlowSessionNV_handle*;
 enum VkOpticalFlowGridSizeFlagBitsNV {
     VK_OPTICAL_FLOW_GRID_SIZE_UNKNOWN_NV = 0,
     VK_OPTICAL_FLOW_GRID_SIZE_1X1_BIT_NV = 0x00000001,
@@ -15395,7 +15395,7 @@ void vkAntiLagUpdateAMD(VkDevice device, const(VkAntiLagDataAMD)* pData);
 // VK_EXT_shader_object
 enum VK_EXT_SHADER_OBJECT_SPEC_VERSION = 1;
 enum VK_EXT_SHADER_OBJECT_EXTENSION_NAME = "VK_EXT_shader_object";
-alias VkShaderEXT = ulong;
+struct VkShaderEXT_handle; alias VkShaderEXT = VkShaderEXT_handle*;
 enum VkShaderCreateFlagBitsEXT {
     VK_SHADER_CREATE_LINK_STAGE_BIT_EXT = 0x00000001,
     VK_SHADER_CREATE_RESERVED_17_BIT_IMG = 0x00020000,
@@ -15783,7 +15783,7 @@ void vkQueueNotifyOutOfBandNV(VkQueue queue, const(VkOutOfBandQueueTypeInfoNV)* 
 enum VK_MAX_PHYSICAL_DEVICE_DATA_GRAPH_OPERATION_SET_NAME_SIZE_ARM = 128;
 enum VK_ARM_DATA_GRAPH_SPEC_VERSION = 1;
 enum VK_ARM_DATA_GRAPH_EXTENSION_NAME = "VK_ARM_data_graph";
-alias VkDataGraphPipelineSessionARM = ulong;
+struct VkDataGraphPipelineSessionARM_handle; alias VkDataGraphPipelineSessionARM = VkDataGraphPipelineSessionARM_handle*;
 enum VkDataGraphPipelineSessionBindPointARM {
     VK_DATA_GRAPH_PIPELINE_SESSION_BIND_POINT_TRANSIENT_ARM = 0,
 }
@@ -16562,8 +16562,8 @@ void vkCmdBuildPartitionedAccelerationStructuresNV(VkCommandBuffer commandBuffer
 // VK_EXT_device_generated_commands
 enum VK_EXT_DEVICE_GENERATED_COMMANDS_SPEC_VERSION = 1;
 enum VK_EXT_DEVICE_GENERATED_COMMANDS_EXTENSION_NAME = "VK_EXT_device_generated_commands";
-alias VkIndirectExecutionSetEXT = ulong;
-alias VkIndirectCommandsLayoutEXT = ulong;
+struct VkIndirectExecutionSetEXT_handle; alias VkIndirectExecutionSetEXT = VkIndirectExecutionSetEXT_handle*;
+struct VkIndirectCommandsLayoutEXT_handle; alias VkIndirectCommandsLayoutEXT = VkIndirectCommandsLayoutEXT_handle*;
 enum VkIndirectCommandsInputModeFlagBitsEXT {
     VK_INDIRECT_COMMANDS_INPUT_MODE_VULKAN_INDEX_BUFFER_EXT = 0x00000001,
     VK_INDIRECT_COMMANDS_INPUT_MODE_DXGI_INDEX_BUFFER_EXT = 0x00000002,
