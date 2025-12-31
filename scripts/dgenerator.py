@@ -63,6 +63,11 @@ class DOutputGenerator(OutputGenerator):
         self.sections = {section: [] for section in self.ALL_SECTIONS}
         self.feature_not_empty = False
         self.generated_names = set()
+        
+        # Loader lists
+        self.global_cmds = []
+        self.instance_cmds = []
+        self.device_cmds = []
 
     def mapDType(self, typeName):
         """Map C types to D types."""
@@ -200,12 +205,62 @@ class DOutputGenerator(OutputGenerator):
             for s in genOpts.prefixText:
                 write(s, file=self.outFile)
         self.newline()
-        write('module vulkan;', file=self.outFile)
+        write('module vulkan_api;', file=self.outFile)
+        self.newline()
+        write('import std.bitmanip;', file=self.outFile)
+        write("import std.string;", file=self.outFile)
+        write("import core.sys.windows.windows;", file=self.outFile)
+        write("import core.sys.posix.dlfcn;", file=self.outFile)
+        self.newline()
+        write("extern(System) void sharedStub() {", file=self.outFile)
+        write("    import std.stdio;", file=self.outFile)
+        write('    debug writefln("Missing symbol called");', file=self.outFile)
+        write('    assert(0, "Attempted to call a missing Vulkan function");', file=self.outFile)
+        write("}", file=self.outFile)
         self.newline()
         write('extern(System):', file=self.outFile)
         self.newline()
 
     def endFile(self):
+        # Write out loader functions
+        write("\n// Dynamic Loader", file=self.outFile)
+        
+        # loadGlobal
+        write("void loadVulkanGlobal(string libName = \"vulkan-1.dll\") {", file=self.outFile)
+        write("    version(Windows) {", file=self.outFile)
+        write("        auto lib = LoadLibraryA(toStringz(libName));", file=self.outFile)
+        write("        if (!lib) throw new Exception(\"Failed to load Vulkan library\");", file=self.outFile)
+        write("        auto getInstanceProcAddr = cast(PFN_vkGetInstanceProcAddr) GetProcAddress(lib, \"vkGetInstanceProcAddr\");", file=self.outFile)
+        write("    } else version(Posix) {", file=self.outFile)
+        write("        auto lib = dlopen(toStringz(libName), RTLD_NOW);", file=self.outFile)
+        write("        if (!lib) throw new Exception(\"Failed to load Vulkan library\");", file=self.outFile)
+        write("        auto getInstanceProcAddr = cast(PFN_vkGetInstanceProcAddr) dlsym(lib, \"vkGetInstanceProcAddr\");", file=self.outFile)
+        write("    }", file=self.outFile)
+        write("    if (!getInstanceProcAddr) throw new Exception(\"Failed to load vkGetInstanceProcAddr\");", file=self.outFile)
+        write("    vkGetInstanceProcAddr = getInstanceProcAddr;", file=self.outFile)
+        
+        for cmd in self.global_cmds:
+            if cmd == 'vkGetInstanceProcAddr': continue 
+            write(f"    {cmd} = cast(PFN_{cmd}) vkGetInstanceProcAddr(null, \"{cmd}\");", file=self.outFile)
+            write(f"    if (!{cmd}) {cmd} = cast(PFN_{cmd}) &sharedStub;", file=self.outFile)
+        write("}", file=self.outFile)
+
+        # loadInstance
+        write("\nvoid loadVulkanInstance(VkInstance instance) {", file=self.outFile)
+        for cmd in self.instance_cmds:
+            write(f"    {cmd} = cast(PFN_{cmd}) vkGetInstanceProcAddr(instance, \"{cmd}\");", file=self.outFile)
+            write(f"    if (!{cmd}) {cmd} = cast(PFN_{cmd}) &sharedStub;", file=self.outFile)
+        write("}", file=self.outFile)
+
+        # loadDevice
+        write("\nvoid loadVulkanDevice(VkDevice device) {", file=self.outFile)
+        for cmd in self.device_cmds:
+            write(f"    {cmd} = cast(PFN_{cmd}) vkGetDeviceProcAddr(device, \"{cmd}\");", file=self.outFile)
+            write(f"    if (!{cmd}) {cmd} = cast(PFN_{cmd}) &sharedStub;", file=self.outFile)
+        write("}", file=self.outFile)
+
+        # Finish up
+        write("\n// Feature End", file=self.outFile)
         super().endFile()
 
     def beginFeature(self, interface, emit):
@@ -429,7 +484,31 @@ class DOutputGenerator(OutputGenerator):
         params = [self.makeDParamDecl(p) for p in cmdinfo.elem.findall('param')]
         param_str = ", ".join(params)
         
-        self.sections['command'].append(f"{return_type} {name}({param_str});")
-        if self.genOpts.genFuncPointers:
-            self.sections['commandPointer'].append(f"alias PFN_{name} = {return_type} function({param_str});")
+        # Determine command level for loader
+        level = 'Global'
+        if params:
+            first_type = params[0].split(' ')[0] # Simple parsing
+            if first_type in ('VkInstance', 'VkPhysicalDevice'):
+                level = 'Instance'
+            elif first_type in ('VkDevice', 'VkCommandBuffer', 'VkQueue'):
+                level = 'Device'
+        
+        # Special case for core global functions
+        if name in ('vkGetInstanceProcAddr', 'vkCreateInstance', 'vkEnumerateInstanceExtensionProperties', 'vkEnumerateInstanceLayerProperties', 'vkEnumerateInstanceVersion'):
+            level = 'Global'
+
+        # Store for loader generation
+        if level == 'Global':
+            self.global_cmds.append(name)
+        elif level == 'Instance':
+            self.instance_cmds.append(name)
+        else:
+            self.device_cmds.append(name)
+
+        # Generate function pointer variable (replacing static declaration)
+        # __gshared PFN_vkCreateInstance vkCreateInstance;
+        self.sections['command'].append(f"__gshared PFN_{name} {name};")
+        
+        # Ensure PFN typedef is generated
+        self.sections['commandPointer'].append(f"alias PFN_{name} = {return_type} function({param_str});")
         self.feature_not_empty = True
