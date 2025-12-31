@@ -256,6 +256,9 @@ class DOutputGenerator(OutputGenerator):
                 match = re.search(r'#define\s+' + re.escape(name) + r'\s+(.*)', full_text)
                 if match:
                     val = match.group(1).strip()
+                    # Remove comments
+                    if '//' in val:
+                        val = val.split('//')[0].strip()
                     # Strip C suffixes
                     val = self.cleanValue(val)
                     if val.startswith('(') and val.endswith(')'):

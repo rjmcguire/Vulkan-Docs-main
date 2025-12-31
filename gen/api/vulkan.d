@@ -32,7 +32,7 @@ enum VK_MAX_EXTENSION_NAME_SIZE = 256;
 enum VK_MAX_DESCRIPTION_SIZE = 256;
 enum VK_MAX_MEMORY_HEAPS = 16;
 uint VK_MAKE_API_VERSION(uint variant, uint major, uint minor, uint patch) { return (variant << 29) | (major << 22) | (minor << 12) | patch; }
-enum VK_API_VERSION = VK_MAKE_API_VERSION(0, 1, 0, 0) // Patch version should always be set to 0;
+enum VK_API_VERSION = VK_MAKE_API_VERSION(0, 1, 0, 0);
 enum VK_HEADER_VERSION = 337;
 enum VK_HEADER_VERSION_COMPLETE = VK_MAKE_API_VERSION(0, 1, 4, VK_HEADER_VERSION);
 enum VK_ATTACHMENT_UNUSED = ~0U;
