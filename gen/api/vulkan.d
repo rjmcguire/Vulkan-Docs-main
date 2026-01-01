@@ -19,7 +19,7 @@ import core.sys.posix.dlfcn;
 
 extern(System) void sharedStub() {
     import std.stdio;
-    debug writefln("Missing symbol called");
+    stderr.writeln("Missing symbol called");
     assert(0, "Attempted to call a missing Vulkan function");
 }
 
@@ -17444,6 +17444,8 @@ void loadVulkanGlobal(string libName = "vulkan-1.dll") {
 }
 
 void loadVulkanInstance(VkInstance instance) {
+    vkGetDeviceProcAddr = cast(PFN_vkGetDeviceProcAddr) vkGetInstanceProcAddr(instance, "vkGetDeviceProcAddr");
+    if (!vkGetDeviceProcAddr) vkGetDeviceProcAddr = cast(PFN_vkGetDeviceProcAddr) &sharedStub;
     vkDestroyInstance = cast(PFN_vkDestroyInstance) vkGetInstanceProcAddr(instance, "vkDestroyInstance");
     if (!vkDestroyInstance) vkDestroyInstance = cast(PFN_vkDestroyInstance) &sharedStub;
     vkEnumeratePhysicalDevices = cast(PFN_vkEnumeratePhysicalDevices) vkGetInstanceProcAddr(instance, "vkEnumeratePhysicalDevices");
@@ -17619,8 +17621,10 @@ void loadVulkanInstance(VkInstance instance) {
 }
 
 void loadVulkanDevice(VkDevice device) {
-    vkGetDeviceProcAddr = cast(PFN_vkGetDeviceProcAddr) vkGetDeviceProcAddr(device, "vkGetDeviceProcAddr");
-    if (!vkGetDeviceProcAddr) vkGetDeviceProcAddr = cast(PFN_vkGetDeviceProcAddr) &sharedStub;
+    if (vkGetDeviceProcAddr && vkGetDeviceProcAddr != cast(PFN_vkGetDeviceProcAddr)&sharedStub) {
+        auto optimizedGetDeviceProcAddr = cast(PFN_vkGetDeviceProcAddr) vkGetDeviceProcAddr(device, "vkGetDeviceProcAddr");
+        if (optimizedGetDeviceProcAddr) vkGetDeviceProcAddr = optimizedGetDeviceProcAddr;
+    }
     vkDestroyDevice = cast(PFN_vkDestroyDevice) vkGetDeviceProcAddr(device, "vkDestroyDevice");
     if (!vkDestroyDevice) vkDestroyDevice = cast(PFN_vkDestroyDevice) &sharedStub;
     vkGetDeviceQueue = cast(PFN_vkGetDeviceQueue) vkGetDeviceProcAddr(device, "vkGetDeviceQueue");

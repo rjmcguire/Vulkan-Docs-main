@@ -214,7 +214,7 @@ class DOutputGenerator(OutputGenerator):
         self.newline()
         write("extern(System) void sharedStub() {", file=self.outFile)
         write("    import std.stdio;", file=self.outFile)
-        write('    debug writefln("Missing symbol called");', file=self.outFile)
+        write('    stderr.writeln("Missing symbol called");', file=self.outFile)
         write('    assert(0, "Attempted to call a missing Vulkan function");', file=self.outFile)
         write("}", file=self.outFile)
         self.newline()
@@ -247,14 +247,25 @@ class DOutputGenerator(OutputGenerator):
 
         # loadInstance
         write("\nvoid loadVulkanInstance(VkInstance instance) {", file=self.outFile)
+        write("    vkGetDeviceProcAddr = cast(PFN_vkGetDeviceProcAddr) vkGetInstanceProcAddr(instance, \"vkGetDeviceProcAddr\");", file=self.outFile)
+        write("    if (!vkGetDeviceProcAddr) vkGetDeviceProcAddr = cast(PFN_vkGetDeviceProcAddr) &sharedStub;", file=self.outFile)
+        
         for cmd in self.instance_cmds:
+            if cmd == 'vkGetDeviceProcAddr': continue
             write(f"    {cmd} = cast(PFN_{cmd}) vkGetInstanceProcAddr(instance, \"{cmd}\");", file=self.outFile)
             write(f"    if (!{cmd}) {cmd} = cast(PFN_{cmd}) &sharedStub;", file=self.outFile)
         write("}", file=self.outFile)
 
         # loadDevice
         write("\nvoid loadVulkanDevice(VkDevice device) {", file=self.outFile)
+        # Optimized loading for vkGetDeviceProcAddr (safe reload)
+        write("    if (vkGetDeviceProcAddr && vkGetDeviceProcAddr != cast(PFN_vkGetDeviceProcAddr)&sharedStub) {", file=self.outFile)
+        write("        auto optimizedGetDeviceProcAddr = cast(PFN_vkGetDeviceProcAddr) vkGetDeviceProcAddr(device, \"vkGetDeviceProcAddr\");", file=self.outFile)
+        write("        if (optimizedGetDeviceProcAddr) vkGetDeviceProcAddr = optimizedGetDeviceProcAddr;", file=self.outFile)
+        write("    }", file=self.outFile)
+        
         for cmd in self.device_cmds:
+            if cmd == 'vkGetDeviceProcAddr': continue
             write(f"    {cmd} = cast(PFN_{cmd}) vkGetDeviceProcAddr(device, \"{cmd}\");", file=self.outFile)
             write(f"    if (!{cmd}) {cmd} = cast(PFN_{cmd}) &sharedStub;", file=self.outFile)
         write("}", file=self.outFile)
