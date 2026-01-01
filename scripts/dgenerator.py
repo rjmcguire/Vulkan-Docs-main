@@ -259,6 +259,31 @@ class DOutputGenerator(OutputGenerator):
             write(f"    if (!{cmd}) {cmd} = cast(PFN_{cmd}) &sharedStub;", file=self.outFile)
         write("}", file=self.outFile)
 
+        # reportVulkanSupport
+        write("\nvoid reportVulkanSupport() {", file=self.outFile)
+        write("    import std.stdio;", file=self.outFile)
+        write("    writefln(\"Vulkan Loader Results:\");", file=self.outFile)
+        write("    ", file=self.outFile)
+        write("    int total = 0, missing = 0;", file=self.outFile)
+        
+        # Check Global
+        write("    writefln(\"  Global:\");", file=self.outFile)
+        for cmd in self.global_cmds:
+            write(f"    total++; if (cast(void*){cmd} == cast(void*)&sharedStub) {{ missing++; writefln(\"    ! MISSING: {cmd}\"); }}", file=self.outFile)
+            
+        # Check Instance
+        write("    writefln(\"  Instance:\");", file=self.outFile)
+        for cmd in self.instance_cmds:
+             write(f"    total++; if (cast(void*){cmd} == cast(void*)&sharedStub) {{ missing++; writefln(\"    ! MISSING: {cmd}\"); }}", file=self.outFile)
+
+        # Check Device
+        write("    writefln(\"  Device:\");", file=self.outFile)
+        for cmd in self.device_cmds:
+             write(f"    total++; if (cast(void*){cmd} == cast(void*)&sharedStub) {{ missing++; writefln(\"    ! MISSING: {cmd}\"); }}", file=self.outFile)
+             
+        write("    writefln(\"  Summary: %d/%d functions loaded.\", total - missing, total);", file=self.outFile)
+        write("}", file=self.outFile)
+
         # Finish up
         write("\n// Feature End", file=self.outFile)
         super().endFile()
