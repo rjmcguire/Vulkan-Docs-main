@@ -7,7 +7,7 @@
 import os
 import re
 import sys
-from dgenerator import DOutputGenerator, DGeneratorOptions, write
+from dgenerator import DOutputGenerator, DGeneratorOptions, write, noneStr
 
 class DOOOutputGenerator(DOutputGenerator):
     """Generates Object-Oriented D wrappers for Vulkan API."""
@@ -171,55 +171,70 @@ class DOOOutputGenerator(DOutputGenerator):
         dParams = []
         cCallArgs = []
         
-        # We need to find the "this" parameter index
-        # Usually index 0, unless it's a "create" method on a parent, then it's effectively "this" too?
-        skipIndex = 0 
+        # We need to find which parameter is "this"
+        thisIndex = -1
+        for i, param in enumerate(params):
+            if param.find('type').text == ownerHandle:
+                thisIndex = i
+                break
+        
+        # FACTORY DETECTION
+        factoryHandle = None
+        factoryIndex = -1
+        if cmdName.startswith('vkCreate') or cmdName.startswith('vkAllocate'):
+            # Find the last parameter that is a pointer to a handle
+            for i, param in enumerate(params):
+                pType = param.find('type').text
+                pTail = noneStr(param.find('type').tail)
+                if pType.startswith('Vk') and '*' in pTail:
+                    # Potential output handle
+                    factoryHandle = pType
+                    factoryIndex = i
+                    # Don't break, we want the LAST one (e.g. multiple handles in AllocateDescriptorSets?)
+                    # Actually for now, assume single handle factory.
         
         for i, param in enumerate(params):
             paramName = param.find('name').text
+            pType = param.find('type').text
             
+            if i == thisIndex:
+                cCallArgs.append("handle")
+                continue
+            
+            if i == factoryIndex:
+                cCallArgs.append("&h")
+                continue
+                
             # Use self.makeDParamDecl(param) from parent
             decl = self.makeDParamDecl(param) # This returns "Type Name"
             
-            # Heuristic for detecting "this" handle parameter
-            # If it's the first param, check if it matches owner OR if we are a factory method
+            # Heuristic for detecting parent handle parameter
+            if pType.startswith('Vk'):
+                if ownerHandle in self.PARENTS and self.PARENTS[ownerHandle] == pType:
+                    cCallArgs.append("parentRef.handle")
+                    continue
             
-            if i == skipIndex:
-                 pType = param.find('type').text
-                 if pType == ownerHandle:
-                     # Standard method: vkDeviceWaitIdle(device)
-                     cCallArgs.append("handle")
-                     continue
-                 elif ownerHandle in self.PARENTS and self.PARENTS[ownerHandle] == pType:
-                     # Factory Method? NO. 
-                     # If I am 'Image' (ownerHandle=VkImage), and param0 is 'VkDevice' (Parent)
-                     # Then this method belongs to Image, but consumes Parent.
-                     # "this.parentRef"
-                     cCallArgs.append("parentRef.handle") 
-                     continue
-                 elif pType == ownerHandle: # Redundant check but catching cases
-                     cCallArgs.append("handle")
-                     continue
-                 # What if it's a unrelated handle? e.g. vkBindBuffer(device, buffer...)
-                 # If owner is 'VkBuffer' (child), param 0 is Device.
-                 # cCallArgs.append("parentRef.handle") ??
-                 # Assuming strict hierarchy: Buffer->Device.
-                 
-                 # Let's trust PARENTS lookups
-                 if ownerHandle in self.PARENTS:
-                     parentType = self.PARENTS[ownerHandle]
-                     if pType == parentType:
-                         cCallArgs.append("parentRef.handle")
-                         continue
-                         
             dParams.append(decl)
             cCallArgs.append(paramName)
             
-        retDecl = retType + " " if hasReturn else "void "
+        # Return Type Transformation
+        effectiveRetType = retType
+        if factoryHandle:
+            # simpleName = Image
+            effectiveRetType = factoryHandle[2:] if factoryHandle.startswith('Vk') else factoryHandle
+            
+        retDecl = effectiveRetType + " " if (hasReturn or factoryHandle) else "void "
         write(f"    {retDecl}{methodName}({', '.join(dParams)}) {{", file=self.outFile)
         
-        callPrefix = "return " if hasReturn else ""
-        write(f"        {callPrefix}vulkan.{cmdName}({', '.join(cCallArgs)});", file=self.outFile)
+        if factoryHandle:
+            write(f"        {factoryHandle} h;", file=self.outFile)
+            write(f"        vulkan.{cmdName}({', '.join(cCallArgs)});", file=self.outFile)
+            # return new Image(h, this)
+            write(f"        return new {effectiveRetType}(h, this);", file=self.outFile)
+        else:
+            callPrefix = "return " if hasReturn else ""
+            write(f"        {callPrefix}vulkan.{cmdName}({', '.join(cCallArgs)});", file=self.outFile)
+            
         write(f"    }}", file=self.outFile)
 
     def genCmd(self, cmdinfo, name, alias):

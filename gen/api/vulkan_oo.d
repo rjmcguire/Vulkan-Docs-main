@@ -37,8 +37,8 @@ class AccelerationStructureKHR {
     this(VkAccelerationStructureKHR handle) {
         this.handle = handle;
     }
-    void destroyAccelerationStructureKHR(VkDevice device, VkAccelerationStructureKHR accelerationStructure, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyAccelerationStructureKHR(device, accelerationStructure, pAllocator);
+    void destroyAccelerationStructureKHR(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyAccelerationStructureKHR(device, handle, pAllocator);
     }
 }
 
@@ -47,8 +47,8 @@ class AccelerationStructureNV {
     this(VkAccelerationStructureNV handle) {
         this.handle = handle;
     }
-    void destroyAccelerationStructureNV(VkDevice device, VkAccelerationStructureNV accelerationStructure, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyAccelerationStructureNV(device, accelerationStructure, pAllocator);
+    void destroyAccelerationStructureNV(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyAccelerationStructureNV(device, handle, pAllocator);
     }
 }
 
@@ -59,14 +59,14 @@ class Buffer {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    VkResult bindBufferMemory(VkBuffer buffer, VkDeviceMemory memory, VkDeviceSize memoryOffset) {
-        return vulkan.vkBindBufferMemory(parentRef.handle, buffer, memory, memoryOffset);
+    VkResult bindBufferMemory(VkDeviceMemory memory, VkDeviceSize memoryOffset) {
+        return vulkan.vkBindBufferMemory(parentRef.handle, handle, memory, memoryOffset);
     }
-    void getBufferMemoryRequirements(VkBuffer buffer, VkMemoryRequirements* pMemoryRequirements) {
-        vulkan.vkGetBufferMemoryRequirements(parentRef.handle, buffer, pMemoryRequirements);
+    void getBufferMemoryRequirements(VkMemoryRequirements* pMemoryRequirements) {
+        vulkan.vkGetBufferMemoryRequirements(parentRef.handle, handle, pMemoryRequirements);
     }
-    void destroyBuffer(VkBuffer buffer, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyBuffer(parentRef.handle, buffer, pAllocator);
+    void destroyBuffer(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyBuffer(parentRef.handle, handle, pAllocator);
     }
 }
 
@@ -75,8 +75,8 @@ class BufferView {
     this(VkBufferView handle) {
         this.handle = handle;
     }
-    void destroyBufferView(VkDevice device, VkBufferView bufferView, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyBufferView(device, bufferView, pAllocator);
+    void destroyBufferView(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyBufferView(device, handle, pAllocator);
     }
 }
 
@@ -939,17 +939,17 @@ class CommandPool {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void destroyCommandPool(VkCommandPool commandPool, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyCommandPool(parentRef.handle, commandPool, pAllocator);
+    void destroyCommandPool(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyCommandPool(parentRef.handle, handle, pAllocator);
     }
-    VkResult resetCommandPool(VkCommandPool commandPool, VkCommandPoolResetFlags flags) {
-        return vulkan.vkResetCommandPool(parentRef.handle, commandPool, flags);
+    VkResult resetCommandPool(VkCommandPoolResetFlags flags) {
+        return vulkan.vkResetCommandPool(parentRef.handle, handle, flags);
     }
-    void trimCommandPool(VkCommandPool commandPool, VkCommandPoolTrimFlags flags) {
-        vulkan.vkTrimCommandPool(parentRef.handle, commandPool, flags);
+    void trimCommandPool(VkCommandPoolTrimFlags flags) {
+        vulkan.vkTrimCommandPool(parentRef.handle, handle, flags);
     }
-    void trimCommandPoolKHR(VkCommandPool commandPool, VkCommandPoolTrimFlags flags) {
-        vulkan.vkTrimCommandPoolKHR(parentRef.handle, commandPool, flags);
+    void trimCommandPoolKHR(VkCommandPoolTrimFlags flags) {
+        vulkan.vkTrimCommandPoolKHR(parentRef.handle, handle, flags);
     }
 }
 
@@ -958,8 +958,8 @@ class CuFunctionNVX {
     this(VkCuFunctionNVX handle) {
         this.handle = handle;
     }
-    void destroyCuFunctionNVX(VkDevice device, VkCuFunctionNVX function_, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyCuFunctionNVX(device, function, pAllocator);
+    void destroyCuFunctionNVX(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyCuFunctionNVX(device, handle, pAllocator);
     }
 }
 
@@ -968,8 +968,8 @@ class CuModuleNVX {
     this(VkCuModuleNVX handle) {
         this.handle = handle;
     }
-    void destroyCuModuleNVX(VkDevice device, VkCuModuleNVX module_, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyCuModuleNVX(device, module, pAllocator);
+    void destroyCuModuleNVX(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyCuModuleNVX(device, handle, pAllocator);
     }
 }
 
@@ -978,8 +978,8 @@ class DataGraphPipelineSessionARM {
     this(VkDataGraphPipelineSessionARM handle) {
         this.handle = handle;
     }
-    void destroyDataGraphPipelineSessionARM(VkDevice device, VkDataGraphPipelineSessionARM session, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyDataGraphPipelineSessionARM(device, session, pAllocator);
+    void destroyDataGraphPipelineSessionARM(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyDataGraphPipelineSessionARM(device, handle, pAllocator);
     }
 }
 
@@ -988,8 +988,8 @@ class DebugReportCallbackEXT {
     this(VkDebugReportCallbackEXT handle) {
         this.handle = handle;
     }
-    void destroyDebugReportCallbackEXT(VkInstance instance, VkDebugReportCallbackEXT callback, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyDebugReportCallbackEXT(instance, callback, pAllocator);
+    void destroyDebugReportCallbackEXT(VkInstance instance, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyDebugReportCallbackEXT(instance, handle, pAllocator);
     }
 }
 
@@ -1000,8 +1000,8 @@ class DebugUtilsMessengerEXT {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void destroyDebugUtilsMessengerEXT(VkDebugUtilsMessengerEXT messenger, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyDebugUtilsMessengerEXT(parentRef.handle, messenger, pAllocator);
+    void destroyDebugUtilsMessengerEXT(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyDebugUtilsMessengerEXT(parentRef.handle, handle, pAllocator);
     }
 }
 
@@ -1010,8 +1010,8 @@ class DeferredOperationKHR {
     this(VkDeferredOperationKHR handle) {
         this.handle = handle;
     }
-    void destroyDeferredOperationKHR(VkDevice device, VkDeferredOperationKHR operation, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyDeferredOperationKHR(device, operation, pAllocator);
+    void destroyDeferredOperationKHR(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyDeferredOperationKHR(device, handle, pAllocator);
     }
 }
 
@@ -1022,11 +1022,11 @@ class DescriptorPool {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void destroyDescriptorPool(VkDescriptorPool descriptorPool, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyDescriptorPool(parentRef.handle, descriptorPool, pAllocator);
+    void destroyDescriptorPool(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyDescriptorPool(parentRef.handle, handle, pAllocator);
     }
-    VkResult resetDescriptorPool(VkDescriptorPool descriptorPool, VkDescriptorPoolResetFlags flags) {
-        return vulkan.vkResetDescriptorPool(parentRef.handle, descriptorPool, flags);
+    VkResult resetDescriptorPool(VkDescriptorPoolResetFlags flags) {
+        return vulkan.vkResetDescriptorPool(parentRef.handle, handle, flags);
     }
 }
 
@@ -1037,14 +1037,14 @@ class DescriptorSet {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void updateDescriptorSetWithTemplate(VkDescriptorSet descriptorSet, VkDescriptorUpdateTemplate descriptorUpdateTemplate, const(void)* pData) {
-        vulkan.vkUpdateDescriptorSetWithTemplate(parentRef.handle, descriptorSet, descriptorUpdateTemplate, pData);
+    void updateDescriptorSetWithTemplate(VkDescriptorUpdateTemplate descriptorUpdateTemplate, const(void)* pData) {
+        vulkan.vkUpdateDescriptorSetWithTemplate(parentRef.handle, handle, descriptorUpdateTemplate, pData);
     }
-    void updateDescriptorSetWithTemplateKHR(VkDescriptorSet descriptorSet, VkDescriptorUpdateTemplate descriptorUpdateTemplate, const(void)* pData) {
-        vulkan.vkUpdateDescriptorSetWithTemplateKHR(parentRef.handle, descriptorSet, descriptorUpdateTemplate, pData);
+    void updateDescriptorSetWithTemplateKHR(VkDescriptorUpdateTemplate descriptorUpdateTemplate, const(void)* pData) {
+        vulkan.vkUpdateDescriptorSetWithTemplateKHR(parentRef.handle, handle, descriptorUpdateTemplate, pData);
     }
-    void getDescriptorSetHostMappingVALVE(VkDescriptorSet descriptorSet, void** ppData) {
-        vulkan.vkGetDescriptorSetHostMappingVALVE(parentRef.handle, descriptorSet, ppData);
+    void getDescriptorSetHostMappingVALVE(void** ppData) {
+        vulkan.vkGetDescriptorSetHostMappingVALVE(parentRef.handle, handle, ppData);
     }
 }
 
@@ -1055,14 +1055,14 @@ class DescriptorSetLayout {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void destroyDescriptorSetLayout(VkDescriptorSetLayout descriptorSetLayout, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyDescriptorSetLayout(parentRef.handle, descriptorSetLayout, pAllocator);
+    void destroyDescriptorSetLayout(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyDescriptorSetLayout(parentRef.handle, handle, pAllocator);
     }
-    void getDescriptorSetLayoutSizeEXT(VkDescriptorSetLayout layout, VkDeviceSize* pLayoutSizeInBytes) {
-        vulkan.vkGetDescriptorSetLayoutSizeEXT(parentRef.handle, layout, pLayoutSizeInBytes);
+    void getDescriptorSetLayoutSizeEXT(VkDeviceSize* pLayoutSizeInBytes) {
+        vulkan.vkGetDescriptorSetLayoutSizeEXT(parentRef.handle, handle, pLayoutSizeInBytes);
     }
-    void getDescriptorSetLayoutBindingOffsetEXT(VkDescriptorSetLayout layout, uint binding, VkDeviceSize* pOffset) {
-        vulkan.vkGetDescriptorSetLayoutBindingOffsetEXT(parentRef.handle, layout, binding, pOffset);
+    void getDescriptorSetLayoutBindingOffsetEXT(uint binding, VkDeviceSize* pOffset) {
+        vulkan.vkGetDescriptorSetLayoutBindingOffsetEXT(parentRef.handle, handle, binding, pOffset);
     }
 }
 
@@ -1071,11 +1071,11 @@ class DescriptorUpdateTemplate {
     this(VkDescriptorUpdateTemplate handle) {
         this.handle = handle;
     }
-    void destroyDescriptorUpdateTemplate(VkDevice device, VkDescriptorUpdateTemplate descriptorUpdateTemplate, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyDescriptorUpdateTemplate(device, descriptorUpdateTemplate, pAllocator);
+    void destroyDescriptorUpdateTemplate(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyDescriptorUpdateTemplate(device, handle, pAllocator);
     }
-    void destroyDescriptorUpdateTemplateKHR(VkDevice device, VkDescriptorUpdateTemplate descriptorUpdateTemplate, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyDescriptorUpdateTemplateKHR(device, descriptorUpdateTemplate, pAllocator);
+    void destroyDescriptorUpdateTemplateKHR(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyDescriptorUpdateTemplateKHR(device, handle, pAllocator);
     }
 }
 
@@ -1098,8 +1098,10 @@ class Device {
     VkResult waitIdle() {
         return vulkan.vkDeviceWaitIdle(handle);
     }
-    VkResult allocateMemory(const(VkMemoryAllocateInfo)* pAllocateInfo, const(VkAllocationCallbacks)* pAllocator, VkDeviceMemory* pMemory) {
-        return vulkan.vkAllocateMemory(handle, pAllocateInfo, pAllocator, pMemory);
+    DeviceMemory allocateMemory(const(VkMemoryAllocateInfo)* pAllocateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkDeviceMemory h;
+        vulkan.vkAllocateMemory(handle, pAllocateInfo, pAllocator, &h);
+        return new DeviceMemory(h, this);
     }
     void freeMemory(VkDeviceMemory memory, const(VkAllocationCallbacks)* pAllocator) {
         vulkan.vkFreeMemory(handle, memory, pAllocator);
@@ -1116,8 +1118,10 @@ class Device {
     VkResult invalidateMappedMemoryRanges(uint memoryRangeCount, const(VkMappedMemoryRange)* pMemoryRanges) {
         return vulkan.vkInvalidateMappedMemoryRanges(handle, memoryRangeCount, pMemoryRanges);
     }
-    VkResult createFence(const(VkFenceCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkFence* pFence) {
-        return vulkan.vkCreateFence(handle, pCreateInfo, pAllocator, pFence);
+    Fence createFence(const(VkFenceCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkFence h;
+        vulkan.vkCreateFence(handle, pCreateInfo, pAllocator, &h);
+        return new Fence(h, this);
     }
     VkResult resetFences(uint fenceCount, const(VkFence)* pFences) {
         return vulkan.vkResetFences(handle, fenceCount, pFences);
@@ -1125,59 +1129,93 @@ class Device {
     VkResult waitForFences(uint fenceCount, const(VkFence)* pFences, VkBool32 waitAll, ulong timeout) {
         return vulkan.vkWaitForFences(handle, fenceCount, pFences, waitAll, timeout);
     }
-    VkResult createSemaphore(const(VkSemaphoreCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkSemaphore* pSemaphore) {
-        return vulkan.vkCreateSemaphore(handle, pCreateInfo, pAllocator, pSemaphore);
+    Semaphore createSemaphore(const(VkSemaphoreCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkSemaphore h;
+        vulkan.vkCreateSemaphore(handle, pCreateInfo, pAllocator, &h);
+        return new Semaphore(h, this);
     }
-    VkResult createQueryPool(const(VkQueryPoolCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkQueryPool* pQueryPool) {
-        return vulkan.vkCreateQueryPool(handle, pCreateInfo, pAllocator, pQueryPool);
+    QueryPool createQueryPool(const(VkQueryPoolCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkQueryPool h;
+        vulkan.vkCreateQueryPool(handle, pCreateInfo, pAllocator, &h);
+        return new QueryPool(h, this);
     }
-    VkResult createBuffer(const(VkBufferCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkBuffer* pBuffer) {
-        return vulkan.vkCreateBuffer(handle, pCreateInfo, pAllocator, pBuffer);
+    Buffer createBuffer(const(VkBufferCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkBuffer h;
+        vulkan.vkCreateBuffer(handle, pCreateInfo, pAllocator, &h);
+        return new Buffer(h, this);
     }
-    VkResult createImage(const(VkImageCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkImage* pImage) {
-        return vulkan.vkCreateImage(handle, pCreateInfo, pAllocator, pImage);
+    Image createImage(const(VkImageCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkImage h;
+        vulkan.vkCreateImage(handle, pCreateInfo, pAllocator, &h);
+        return new Image(h, this);
     }
-    VkResult createImageView(const(VkImageViewCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkImageView* pView) {
-        return vulkan.vkCreateImageView(handle, pCreateInfo, pAllocator, pView);
+    ImageView createImageView(const(VkImageViewCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkImageView h;
+        vulkan.vkCreateImageView(handle, pCreateInfo, pAllocator, &h);
+        return new ImageView(h, this);
     }
-    VkResult createCommandPool(const(VkCommandPoolCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkCommandPool* pCommandPool) {
-        return vulkan.vkCreateCommandPool(handle, pCreateInfo, pAllocator, pCommandPool);
+    CommandPool createCommandPool(const(VkCommandPoolCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkCommandPool h;
+        vulkan.vkCreateCommandPool(handle, pCreateInfo, pAllocator, &h);
+        return new CommandPool(h, this);
     }
-    VkResult allocateCommandBuffers(const(VkCommandBufferAllocateInfo)* pAllocateInfo, VkCommandBuffer* pCommandBuffers) {
-        return vulkan.vkAllocateCommandBuffers(handle, pAllocateInfo, pCommandBuffers);
+    CommandBuffer allocateCommandBuffers(const(VkCommandBufferAllocateInfo)* pAllocateInfo) {
+        VkCommandBuffer h;
+        vulkan.vkAllocateCommandBuffers(handle, pAllocateInfo, &h);
+        return new CommandBuffer(h, this);
     }
     void freeCommandBuffers(VkCommandPool commandPool, uint commandBufferCount, const(VkCommandBuffer)* pCommandBuffers) {
         vulkan.vkFreeCommandBuffers(handle, commandPool, commandBufferCount, pCommandBuffers);
     }
-    VkResult createEvent(const(VkEventCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkEvent* pEvent) {
-        return vulkan.vkCreateEvent(handle, pCreateInfo, pAllocator, pEvent);
+    Event createEvent(const(VkEventCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkEvent h;
+        vulkan.vkCreateEvent(handle, pCreateInfo, pAllocator, &h);
+        return new Event(h, this);
     }
-    VkResult createBufferView(const(VkBufferViewCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkBufferView* pView) {
-        return vulkan.vkCreateBufferView(handle, pCreateInfo, pAllocator, pView);
+    BufferView createBufferView(const(VkBufferViewCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkBufferView h;
+        vulkan.vkCreateBufferView(handle, pCreateInfo, pAllocator, &h);
+        return new BufferView(h, this);
     }
-    VkResult createShaderModule(const(VkShaderModuleCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkShaderModule* pShaderModule) {
-        return vulkan.vkCreateShaderModule(handle, pCreateInfo, pAllocator, pShaderModule);
+    ShaderModule createShaderModule(const(VkShaderModuleCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkShaderModule h;
+        vulkan.vkCreateShaderModule(handle, pCreateInfo, pAllocator, &h);
+        return new ShaderModule(h, this);
     }
-    VkResult createPipelineCache(const(VkPipelineCacheCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkPipelineCache* pPipelineCache) {
-        return vulkan.vkCreatePipelineCache(handle, pCreateInfo, pAllocator, pPipelineCache);
+    PipelineCache createPipelineCache(const(VkPipelineCacheCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkPipelineCache h;
+        vulkan.vkCreatePipelineCache(handle, pCreateInfo, pAllocator, &h);
+        return new PipelineCache(h, this);
     }
-    VkResult createComputePipelines(VkPipelineCache pipelineCache, uint createInfoCount, const(VkComputePipelineCreateInfo)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator, VkPipeline* pPipelines) {
-        return vulkan.vkCreateComputePipelines(handle, pipelineCache, createInfoCount, pCreateInfos, pAllocator, pPipelines);
+    Pipeline createComputePipelines(VkPipelineCache pipelineCache, uint createInfoCount, const(VkComputePipelineCreateInfo)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator) {
+        VkPipeline h;
+        vulkan.vkCreateComputePipelines(handle, pipelineCache, createInfoCount, pCreateInfos, pAllocator, &h);
+        return new Pipeline(h, this);
     }
-    VkResult createPipelineLayout(const(VkPipelineLayoutCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkPipelineLayout* pPipelineLayout) {
-        return vulkan.vkCreatePipelineLayout(handle, pCreateInfo, pAllocator, pPipelineLayout);
+    PipelineLayout createPipelineLayout(const(VkPipelineLayoutCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkPipelineLayout h;
+        vulkan.vkCreatePipelineLayout(handle, pCreateInfo, pAllocator, &h);
+        return new PipelineLayout(h, this);
     }
-    VkResult createSampler(const(VkSamplerCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkSampler* pSampler) {
-        return vulkan.vkCreateSampler(handle, pCreateInfo, pAllocator, pSampler);
+    Sampler createSampler(const(VkSamplerCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkSampler h;
+        vulkan.vkCreateSampler(handle, pCreateInfo, pAllocator, &h);
+        return new Sampler(h, this);
     }
-    VkResult createDescriptorSetLayout(const(VkDescriptorSetLayoutCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDescriptorSetLayout* pSetLayout) {
-        return vulkan.vkCreateDescriptorSetLayout(handle, pCreateInfo, pAllocator, pSetLayout);
+    DescriptorSetLayout createDescriptorSetLayout(const(VkDescriptorSetLayoutCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkDescriptorSetLayout h;
+        vulkan.vkCreateDescriptorSetLayout(handle, pCreateInfo, pAllocator, &h);
+        return new DescriptorSetLayout(h, this);
     }
-    VkResult createDescriptorPool(const(VkDescriptorPoolCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDescriptorPool* pDescriptorPool) {
-        return vulkan.vkCreateDescriptorPool(handle, pCreateInfo, pAllocator, pDescriptorPool);
+    DescriptorPool createDescriptorPool(const(VkDescriptorPoolCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkDescriptorPool h;
+        vulkan.vkCreateDescriptorPool(handle, pCreateInfo, pAllocator, &h);
+        return new DescriptorPool(h, this);
     }
-    VkResult allocateDescriptorSets(const(VkDescriptorSetAllocateInfo)* pAllocateInfo, VkDescriptorSet* pDescriptorSets) {
-        return vulkan.vkAllocateDescriptorSets(handle, pAllocateInfo, pDescriptorSets);
+    DescriptorSet allocateDescriptorSets(const(VkDescriptorSetAllocateInfo)* pAllocateInfo) {
+        VkDescriptorSet h;
+        vulkan.vkAllocateDescriptorSets(handle, pAllocateInfo, &h);
+        return new DescriptorSet(h, this);
     }
     VkResult freeDescriptorSets(VkDescriptorPool descriptorPool, uint descriptorSetCount, const(VkDescriptorSet)* pDescriptorSets) {
         return vulkan.vkFreeDescriptorSets(handle, descriptorPool, descriptorSetCount, pDescriptorSets);
@@ -1185,14 +1223,20 @@ class Device {
     void updateDescriptorSets(uint descriptorWriteCount, const(VkWriteDescriptorSet)* pDescriptorWrites, uint descriptorCopyCount, const(VkCopyDescriptorSet)* pDescriptorCopies) {
         vulkan.vkUpdateDescriptorSets(handle, descriptorWriteCount, pDescriptorWrites, descriptorCopyCount, pDescriptorCopies);
     }
-    VkResult createGraphicsPipelines(VkPipelineCache pipelineCache, uint createInfoCount, const(VkGraphicsPipelineCreateInfo)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator, VkPipeline* pPipelines) {
-        return vulkan.vkCreateGraphicsPipelines(handle, pipelineCache, createInfoCount, pCreateInfos, pAllocator, pPipelines);
+    Pipeline createGraphicsPipelines(VkPipelineCache pipelineCache, uint createInfoCount, const(VkGraphicsPipelineCreateInfo)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator) {
+        VkPipeline h;
+        vulkan.vkCreateGraphicsPipelines(handle, pipelineCache, createInfoCount, pCreateInfos, pAllocator, &h);
+        return new Pipeline(h, this);
     }
-    VkResult createFramebuffer(const(VkFramebufferCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkFramebuffer* pFramebuffer) {
-        return vulkan.vkCreateFramebuffer(handle, pCreateInfo, pAllocator, pFramebuffer);
+    Framebuffer createFramebuffer(const(VkFramebufferCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkFramebuffer h;
+        vulkan.vkCreateFramebuffer(handle, pCreateInfo, pAllocator, &h);
+        return new Framebuffer(h, this);
     }
-    VkResult createRenderPass(const(VkRenderPassCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkRenderPass* pRenderPass) {
-        return vulkan.vkCreateRenderPass(handle, pCreateInfo, pAllocator, pRenderPass);
+    RenderPass createRenderPass(const(VkRenderPassCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkRenderPass h;
+        vulkan.vkCreateRenderPass(handle, pCreateInfo, pAllocator, &h);
+        return new RenderPass(h, this);
     }
     void getRenderAreaGranularity(VkRenderPass renderPass, VkExtent2D* pGranularity) {
         vulkan.vkGetRenderAreaGranularity(handle, renderPass, pGranularity);
@@ -1218,14 +1262,18 @@ class Device {
     void getDeviceQueue2(const(VkDeviceQueueInfo2)* pQueueInfo, VkQueue* pQueue) {
         vulkan.vkGetDeviceQueue2(handle, pQueueInfo, pQueue);
     }
-    VkResult createDescriptorUpdateTemplate(const(VkDescriptorUpdateTemplateCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDescriptorUpdateTemplate* pDescriptorUpdateTemplate) {
-        return vulkan.vkCreateDescriptorUpdateTemplate(handle, pCreateInfo, pAllocator, pDescriptorUpdateTemplate);
+    DescriptorUpdateTemplate createDescriptorUpdateTemplate(const(VkDescriptorUpdateTemplateCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkDescriptorUpdateTemplate h;
+        vulkan.vkCreateDescriptorUpdateTemplate(handle, pCreateInfo, pAllocator, &h);
+        return new DescriptorUpdateTemplate(h, this);
     }
     void getDescriptorSetLayoutSupport(const(VkDescriptorSetLayoutCreateInfo)* pCreateInfo, VkDescriptorSetLayoutSupport* pSupport) {
         vulkan.vkGetDescriptorSetLayoutSupport(handle, pCreateInfo, pSupport);
     }
-    VkResult createSamplerYcbcrConversion(const(VkSamplerYcbcrConversionCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkSamplerYcbcrConversion* pYcbcrConversion) {
-        return vulkan.vkCreateSamplerYcbcrConversion(handle, pCreateInfo, pAllocator, pYcbcrConversion);
+    SamplerYcbcrConversion createSamplerYcbcrConversion(const(VkSamplerYcbcrConversionCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkSamplerYcbcrConversion h;
+        vulkan.vkCreateSamplerYcbcrConversion(handle, pCreateInfo, pAllocator, &h);
+        return new SamplerYcbcrConversion(h, this);
     }
     VkResult waitSemaphores(const(VkSemaphoreWaitInfo)* pWaitInfo, ulong timeout) {
         return vulkan.vkWaitSemaphores(handle, pWaitInfo, timeout);
@@ -1242,11 +1290,15 @@ class Device {
     uint64_t getDeviceMemoryOpaqueCaptureAddress(const(VkDeviceMemoryOpaqueCaptureAddressInfo)* pInfo) {
         return vulkan.vkGetDeviceMemoryOpaqueCaptureAddress(handle, pInfo);
     }
-    VkResult createRenderPass2(const(VkRenderPassCreateInfo2)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkRenderPass* pRenderPass) {
-        return vulkan.vkCreateRenderPass2(handle, pCreateInfo, pAllocator, pRenderPass);
+    RenderPass createRenderPass2(const(VkRenderPassCreateInfo2)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkRenderPass h;
+        vulkan.vkCreateRenderPass2(handle, pCreateInfo, pAllocator, &h);
+        return new RenderPass(h, this);
     }
-    VkResult createPrivateDataSlot(const(VkPrivateDataSlotCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkPrivateDataSlot* pPrivateDataSlot) {
-        return vulkan.vkCreatePrivateDataSlot(handle, pCreateInfo, pAllocator, pPrivateDataSlot);
+    PrivateDataSlot createPrivateDataSlot(const(VkPrivateDataSlotCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkPrivateDataSlot h;
+        vulkan.vkCreatePrivateDataSlot(handle, pCreateInfo, pAllocator, &h);
+        return new PrivateDataSlot(h, this);
     }
     VkResult setPrivateData(VkObjectType objectType, ulong objectHandle, VkPrivateDataSlot privateDataSlot, ulong data) {
         return vulkan.vkSetPrivateData(handle, objectType, objectHandle, privateDataSlot, data);
@@ -1281,8 +1333,10 @@ class Device {
     void getRenderingAreaGranularity(const(VkRenderingAreaInfo)* pRenderingAreaInfo, VkExtent2D* pGranularity) {
         vulkan.vkGetRenderingAreaGranularity(handle, pRenderingAreaInfo, pGranularity);
     }
-    VkResult createSwapchainKHR(const(VkSwapchainCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkSwapchainKHR* pSwapchain) {
-        return vulkan.vkCreateSwapchainKHR(handle, pCreateInfo, pAllocator, pSwapchain);
+    SwapchainKHR createSwapchainKHR(const(VkSwapchainCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkSwapchainKHR h;
+        vulkan.vkCreateSwapchainKHR(handle, pCreateInfo, pAllocator, &h);
+        return new SwapchainKHR(h, this);
     }
     VkResult getSwapchainImagesKHR(VkSwapchainKHR swapchain, uint* pSwapchainImageCount, VkImage* pSwapchainImages) {
         return vulkan.vkGetSwapchainImagesKHR(handle, swapchain, pSwapchainImageCount, pSwapchainImages);
@@ -1296,11 +1350,15 @@ class Device {
     VkResult acquireNextImage2KHR(const(VkAcquireNextImageInfoKHR)* pAcquireInfo, uint* pImageIndex) {
         return vulkan.vkAcquireNextImage2KHR(handle, pAcquireInfo, pImageIndex);
     }
-    VkResult createSharedSwapchainsKHR(uint swapchainCount, const(VkSwapchainCreateInfoKHR)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator, VkSwapchainKHR* pSwapchains) {
-        return vulkan.vkCreateSharedSwapchainsKHR(handle, swapchainCount, pCreateInfos, pAllocator, pSwapchains);
+    SwapchainKHR createSharedSwapchainsKHR(uint swapchainCount, const(VkSwapchainCreateInfoKHR)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator) {
+        VkSwapchainKHR h;
+        vulkan.vkCreateSharedSwapchainsKHR(handle, swapchainCount, pCreateInfos, pAllocator, &h);
+        return new SwapchainKHR(h, this);
     }
-    VkResult createVideoSessionKHR(const(VkVideoSessionCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkVideoSessionKHR* pVideoSession) {
-        return vulkan.vkCreateVideoSessionKHR(handle, pCreateInfo, pAllocator, pVideoSession);
+    VideoSessionKHR createVideoSessionKHR(const(VkVideoSessionCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkVideoSessionKHR h;
+        vulkan.vkCreateVideoSessionKHR(handle, pCreateInfo, pAllocator, &h);
+        return new VideoSessionKHR(h, this);
     }
     VkResult getVideoSessionMemoryRequirementsKHR(VkVideoSessionKHR videoSession, uint* pMemoryRequirementsCount, VkVideoSessionMemoryRequirementsKHR* pMemoryRequirements) {
         return vulkan.vkGetVideoSessionMemoryRequirementsKHR(handle, videoSession, pMemoryRequirementsCount, pMemoryRequirements);
@@ -1308,8 +1366,10 @@ class Device {
     VkResult bindVideoSessionMemoryKHR(VkVideoSessionKHR videoSession, uint bindSessionMemoryInfoCount, const(VkBindVideoSessionMemoryInfoKHR)* pBindSessionMemoryInfos) {
         return vulkan.vkBindVideoSessionMemoryKHR(handle, videoSession, bindSessionMemoryInfoCount, pBindSessionMemoryInfos);
     }
-    VkResult createVideoSessionParametersKHR(const(VkVideoSessionParametersCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkVideoSessionParametersKHR* pVideoSessionParameters) {
-        return vulkan.vkCreateVideoSessionParametersKHR(handle, pCreateInfo, pAllocator, pVideoSessionParameters);
+    VideoSessionParametersKHR createVideoSessionParametersKHR(const(VkVideoSessionParametersCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkVideoSessionParametersKHR h;
+        vulkan.vkCreateVideoSessionParametersKHR(handle, pCreateInfo, pAllocator, &h);
+        return new VideoSessionParametersKHR(h, this);
     }
     void getDeviceGroupPeerMemoryFeaturesKHR(uint heapIndex, uint localDeviceIndex, uint remoteDeviceIndex, VkPeerMemoryFeatureFlags* pPeerMemoryFeatures) {
         vulkan.vkGetDeviceGroupPeerMemoryFeaturesKHR(handle, heapIndex, localDeviceIndex, remoteDeviceIndex, pPeerMemoryFeatures);
@@ -1326,11 +1386,15 @@ class Device {
     VkResult getSemaphoreFdKHR(const(VkSemaphoreGetFdInfoKHR)* pGetFdInfo, int* pFd) {
         return vulkan.vkGetSemaphoreFdKHR(handle, pGetFdInfo, pFd);
     }
-    VkResult createDescriptorUpdateTemplateKHR(const(VkDescriptorUpdateTemplateCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDescriptorUpdateTemplate* pDescriptorUpdateTemplate) {
-        return vulkan.vkCreateDescriptorUpdateTemplateKHR(handle, pCreateInfo, pAllocator, pDescriptorUpdateTemplate);
+    DescriptorUpdateTemplate createDescriptorUpdateTemplateKHR(const(VkDescriptorUpdateTemplateCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkDescriptorUpdateTemplate h;
+        vulkan.vkCreateDescriptorUpdateTemplateKHR(handle, pCreateInfo, pAllocator, &h);
+        return new DescriptorUpdateTemplate(h, this);
     }
-    VkResult createRenderPass2KHR(const(VkRenderPassCreateInfo2)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkRenderPass* pRenderPass) {
-        return vulkan.vkCreateRenderPass2KHR(handle, pCreateInfo, pAllocator, pRenderPass);
+    RenderPass createRenderPass2KHR(const(VkRenderPassCreateInfo2)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkRenderPass h;
+        vulkan.vkCreateRenderPass2KHR(handle, pCreateInfo, pAllocator, &h);
+        return new RenderPass(h, this);
     }
     VkResult getSwapchainStatusKHR(VkSwapchainKHR swapchain) {
         return vulkan.vkGetSwapchainStatusKHR(handle, swapchain);
@@ -1356,8 +1420,10 @@ class Device {
     void getImageSparseMemoryRequirements2KHR(const(VkImageSparseMemoryRequirementsInfo2)* pInfo, uint* pSparseMemoryRequirementCount, VkSparseImageMemoryRequirements2* pSparseMemoryRequirements) {
         vulkan.vkGetImageSparseMemoryRequirements2KHR(handle, pInfo, pSparseMemoryRequirementCount, pSparseMemoryRequirements);
     }
-    VkResult createSamplerYcbcrConversionKHR(const(VkSamplerYcbcrConversionCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkSamplerYcbcrConversion* pYcbcrConversion) {
-        return vulkan.vkCreateSamplerYcbcrConversionKHR(handle, pCreateInfo, pAllocator, pYcbcrConversion);
+    SamplerYcbcrConversion createSamplerYcbcrConversionKHR(const(VkSamplerYcbcrConversionCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkSamplerYcbcrConversion h;
+        vulkan.vkCreateSamplerYcbcrConversionKHR(handle, pCreateInfo, pAllocator, &h);
+        return new SamplerYcbcrConversion(h, this);
     }
     VkResult bindBufferMemory2KHR(uint bindInfoCount, const(VkBindBufferMemoryInfo)* pBindInfos) {
         return vulkan.vkBindBufferMemory2KHR(handle, bindInfoCount, pBindInfos);
@@ -1386,8 +1452,10 @@ class Device {
     uint64_t getDeviceMemoryOpaqueCaptureAddressKHR(const(VkDeviceMemoryOpaqueCaptureAddressInfo)* pInfo) {
         return vulkan.vkGetDeviceMemoryOpaqueCaptureAddressKHR(handle, pInfo);
     }
-    VkResult createDeferredOperationKHR(const(VkAllocationCallbacks)* pAllocator, VkDeferredOperationKHR* pDeferredOperation) {
-        return vulkan.vkCreateDeferredOperationKHR(handle, pAllocator, pDeferredOperation);
+    DeferredOperationKHR createDeferredOperationKHR(const(VkAllocationCallbacks)* pAllocator) {
+        VkDeferredOperationKHR h;
+        vulkan.vkCreateDeferredOperationKHR(handle, pAllocator, &h);
+        return new DeferredOperationKHR(h, this);
     }
     uint32_t getDeferredOperationMaxConcurrencyKHR(VkDeferredOperationKHR operation) {
         return vulkan.vkGetDeferredOperationMaxConcurrencyKHR(handle, operation);
@@ -1428,8 +1496,10 @@ class Device {
     VkResult waitForPresent2KHR(VkSwapchainKHR swapchain, const(VkPresentWait2InfoKHR)* pPresentWait2Info) {
         return vulkan.vkWaitForPresent2KHR(handle, swapchain, pPresentWait2Info);
     }
-    VkResult createPipelineBinariesKHR(const(VkPipelineBinaryCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkPipelineBinaryHandlesInfoKHR* pBinaries) {
-        return vulkan.vkCreatePipelineBinariesKHR(handle, pCreateInfo, pAllocator, pBinaries);
+    PipelineBinaryHandlesInfoKHR createPipelineBinariesKHR(const(VkPipelineBinaryCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkPipelineBinaryHandlesInfoKHR h;
+        vulkan.vkCreatePipelineBinariesKHR(handle, pCreateInfo, pAllocator, &h);
+        return new PipelineBinaryHandlesInfoKHR(h, this);
     }
     VkResult getPipelineKeyKHR(const(VkPipelineCreateInfoKHR)* pPipelineCreateInfo, VkPipelineBinaryKeyKHR* pPipelineKey) {
         return vulkan.vkGetPipelineKeyKHR(handle, pPipelineCreateInfo, pPipelineKey);
@@ -1452,11 +1522,15 @@ class Device {
     VkResult debugMarkerSetObjectNameEXT(const(VkDebugMarkerObjectNameInfoEXT)* pNameInfo) {
         return vulkan.vkDebugMarkerSetObjectNameEXT(handle, pNameInfo);
     }
-    VkResult createCuModuleNVX(const(VkCuModuleCreateInfoNVX)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkCuModuleNVX* pModule) {
-        return vulkan.vkCreateCuModuleNVX(handle, pCreateInfo, pAllocator, pModule);
+    CuModuleNVX createCuModuleNVX(const(VkCuModuleCreateInfoNVX)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkCuModuleNVX h;
+        vulkan.vkCreateCuModuleNVX(handle, pCreateInfo, pAllocator, &h);
+        return new CuModuleNVX(h, this);
     }
-    VkResult createCuFunctionNVX(const(VkCuFunctionCreateInfoNVX)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkCuFunctionNVX* pFunction) {
-        return vulkan.vkCreateCuFunctionNVX(handle, pCreateInfo, pAllocator, pFunction);
+    CuFunctionNVX createCuFunctionNVX(const(VkCuFunctionCreateInfoNVX)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkCuFunctionNVX h;
+        vulkan.vkCreateCuFunctionNVX(handle, pCreateInfo, pAllocator, &h);
+        return new CuFunctionNVX(h, this);
     }
     uint32_t getImageViewHandleNVX(const(VkImageViewHandleInfoNVX)* pInfo) {
         return vulkan.vkGetImageViewHandleNVX(handle, pInfo);
@@ -1494,8 +1568,10 @@ class Device {
     VkResult setDebugUtilsObjectTagEXT(const(VkDebugUtilsObjectTagInfoEXT)* pTagInfo) {
         return vulkan.vkSetDebugUtilsObjectTagEXT(handle, pTagInfo);
     }
-    VkResult createValidationCacheEXT(const(VkValidationCacheCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkValidationCacheEXT* pValidationCache) {
-        return vulkan.vkCreateValidationCacheEXT(handle, pCreateInfo, pAllocator, pValidationCache);
+    ValidationCacheEXT createValidationCacheEXT(const(VkValidationCacheCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkValidationCacheEXT h;
+        vulkan.vkCreateValidationCacheEXT(handle, pCreateInfo, pAllocator, &h);
+        return new ValidationCacheEXT(h, this);
     }
     VkResult mergeValidationCachesEXT(VkValidationCacheEXT dstCache, uint srcCacheCount, const(VkValidationCacheEXT)* pSrcCaches) {
         return vulkan.vkMergeValidationCachesEXT(handle, dstCache, srcCacheCount, pSrcCaches);
@@ -1503,8 +1579,10 @@ class Device {
     VkResult getValidationCacheDataEXT(VkValidationCacheEXT validationCache, size_t* pDataSize, void* pData) {
         return vulkan.vkGetValidationCacheDataEXT(handle, validationCache, pDataSize, pData);
     }
-    VkResult createAccelerationStructureNV(const(VkAccelerationStructureCreateInfoNV)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkAccelerationStructureNV* pAccelerationStructure) {
-        return vulkan.vkCreateAccelerationStructureNV(handle, pCreateInfo, pAllocator, pAccelerationStructure);
+    AccelerationStructureNV createAccelerationStructureNV(const(VkAccelerationStructureCreateInfoNV)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkAccelerationStructureNV h;
+        vulkan.vkCreateAccelerationStructureNV(handle, pCreateInfo, pAllocator, &h);
+        return new AccelerationStructureNV(h, this);
     }
     void getAccelerationStructureMemoryRequirementsNV(const(VkAccelerationStructureMemoryRequirementsInfoNV)* pInfo, VkMemoryRequirements2KHR* pMemoryRequirements) {
         vulkan.vkGetAccelerationStructureMemoryRequirementsNV(handle, pInfo, pMemoryRequirements);
@@ -1512,8 +1590,10 @@ class Device {
     VkResult bindAccelerationStructureMemoryNV(uint bindInfoCount, const(VkBindAccelerationStructureMemoryInfoNV)* pBindInfos) {
         return vulkan.vkBindAccelerationStructureMemoryNV(handle, bindInfoCount, pBindInfos);
     }
-    VkResult createRayTracingPipelinesNV(VkPipelineCache pipelineCache, uint createInfoCount, const(VkRayTracingPipelineCreateInfoNV)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator, VkPipeline* pPipelines) {
-        return vulkan.vkCreateRayTracingPipelinesNV(handle, pipelineCache, createInfoCount, pCreateInfos, pAllocator, pPipelines);
+    Pipeline createRayTracingPipelinesNV(VkPipelineCache pipelineCache, uint createInfoCount, const(VkRayTracingPipelineCreateInfoNV)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator) {
+        VkPipeline h;
+        vulkan.vkCreateRayTracingPipelinesNV(handle, pipelineCache, createInfoCount, pCreateInfos, pAllocator, &h);
+        return new Pipeline(h, this);
     }
     VkResult getRayTracingShaderGroupHandlesKHR(VkPipeline pipeline, uint firstGroup, uint groupCount, size_t dataSize, void* pData) {
         return vulkan.vkGetRayTracingShaderGroupHandlesKHR(handle, pipeline, firstGroup, groupCount, dataSize, pData);
@@ -1581,11 +1661,15 @@ class Device {
     void getGeneratedCommandsMemoryRequirementsNV(const(VkGeneratedCommandsMemoryRequirementsInfoNV)* pInfo, VkMemoryRequirements2* pMemoryRequirements) {
         vulkan.vkGetGeneratedCommandsMemoryRequirementsNV(handle, pInfo, pMemoryRequirements);
     }
-    VkResult createIndirectCommandsLayoutNV(const(VkIndirectCommandsLayoutCreateInfoNV)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkIndirectCommandsLayoutNV* pIndirectCommandsLayout) {
-        return vulkan.vkCreateIndirectCommandsLayoutNV(handle, pCreateInfo, pAllocator, pIndirectCommandsLayout);
+    IndirectCommandsLayoutNV createIndirectCommandsLayoutNV(const(VkIndirectCommandsLayoutCreateInfoNV)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkIndirectCommandsLayoutNV h;
+        vulkan.vkCreateIndirectCommandsLayoutNV(handle, pCreateInfo, pAllocator, &h);
+        return new IndirectCommandsLayoutNV(h, this);
     }
-    VkResult createPrivateDataSlotEXT(const(VkPrivateDataSlotCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkPrivateDataSlot* pPrivateDataSlot) {
-        return vulkan.vkCreatePrivateDataSlotEXT(handle, pCreateInfo, pAllocator, pPrivateDataSlot);
+    PrivateDataSlot createPrivateDataSlotEXT(const(VkPrivateDataSlotCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkPrivateDataSlot h;
+        vulkan.vkCreatePrivateDataSlotEXT(handle, pCreateInfo, pAllocator, &h);
+        return new PrivateDataSlot(h, this);
     }
     VkResult setPrivateDataEXT(VkObjectType objectType, ulong objectHandle, VkPrivateDataSlot privateDataSlot, ulong data) {
         return vulkan.vkSetPrivateDataEXT(handle, objectType, objectHandle, privateDataSlot, data);
@@ -1623,8 +1707,10 @@ class Device {
     VkResult getPipelinePropertiesEXT(const(VkPipelineInfoEXT)* pPipelineInfo, VkBaseOutStructure* pPipelineProperties) {
         return vulkan.vkGetPipelinePropertiesEXT(handle, pPipelineInfo, pPipelineProperties);
     }
-    VkResult createMicromapEXT(const(VkMicromapCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkMicromapEXT* pMicromap) {
-        return vulkan.vkCreateMicromapEXT(handle, pCreateInfo, pAllocator, pMicromap);
+    MicromapEXT createMicromapEXT(const(VkMicromapCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkMicromapEXT h;
+        vulkan.vkCreateMicromapEXT(handle, pCreateInfo, pAllocator, &h);
+        return new MicromapEXT(h, this);
     }
     VkResult buildMicromapsEXT(VkDeferredOperationKHR deferredOperation, uint infoCount, const(VkMicromapBuildInfoEXT)* pInfos) {
         return vulkan.vkBuildMicromapsEXT(handle, deferredOperation, infoCount, pInfos);
@@ -1656,11 +1742,15 @@ class Device {
     VkDeviceAddress getPipelineIndirectDeviceAddressNV(const(VkPipelineIndirectDeviceAddressInfoNV)* pInfo) {
         return vulkan.vkGetPipelineIndirectDeviceAddressNV(handle, pInfo);
     }
-    VkResult createTensorARM(const(VkTensorCreateInfoARM)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkTensorARM* pTensor) {
-        return vulkan.vkCreateTensorARM(handle, pCreateInfo, pAllocator, pTensor);
+    TensorARM createTensorARM(const(VkTensorCreateInfoARM)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkTensorARM h;
+        vulkan.vkCreateTensorARM(handle, pCreateInfo, pAllocator, &h);
+        return new TensorARM(h, this);
     }
-    VkResult createTensorViewARM(const(VkTensorViewCreateInfoARM)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkTensorViewARM* pView) {
-        return vulkan.vkCreateTensorViewARM(handle, pCreateInfo, pAllocator, pView);
+    TensorViewARM createTensorViewARM(const(VkTensorViewCreateInfoARM)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkTensorViewARM h;
+        vulkan.vkCreateTensorViewARM(handle, pCreateInfo, pAllocator, &h);
+        return new TensorViewARM(h, this);
     }
     void getTensorMemoryRequirementsARM(const(VkTensorMemoryRequirementsInfoARM)* pInfo, VkMemoryRequirements2* pMemoryRequirements) {
         vulkan.vkGetTensorMemoryRequirementsARM(handle, pInfo, pMemoryRequirements);
@@ -1674,8 +1764,10 @@ class Device {
     VkResult getTensorViewOpaqueCaptureDescriptorDataARM(const(VkTensorViewCaptureDescriptorDataInfoARM)* pInfo, void* pData) {
         return vulkan.vkGetTensorViewOpaqueCaptureDescriptorDataARM(handle, pInfo, pData);
     }
-    VkResult createOpticalFlowSessionNV(const(VkOpticalFlowSessionCreateInfoNV)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkOpticalFlowSessionNV* pSession) {
-        return vulkan.vkCreateOpticalFlowSessionNV(handle, pCreateInfo, pAllocator, pSession);
+    OpticalFlowSessionNV createOpticalFlowSessionNV(const(VkOpticalFlowSessionCreateInfoNV)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkOpticalFlowSessionNV h;
+        vulkan.vkCreateOpticalFlowSessionNV(handle, pCreateInfo, pAllocator, &h);
+        return new OpticalFlowSessionNV(h, this);
     }
     VkResult bindOpticalFlowSessionImageNV(VkOpticalFlowSessionNV session, VkOpticalFlowSessionBindingPointNV bindingPoint, VkImageView view, VkImageLayout layout) {
         return vulkan.vkBindOpticalFlowSessionImageNV(handle, session, bindingPoint, view, layout);
@@ -1683,8 +1775,10 @@ class Device {
     void antiLagUpdateAMD(const(VkAntiLagDataAMD)* pData) {
         vulkan.vkAntiLagUpdateAMD(handle, pData);
     }
-    VkResult createShadersEXT(uint createInfoCount, const(VkShaderCreateInfoEXT)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator, VkShaderEXT* pShaders) {
-        return vulkan.vkCreateShadersEXT(handle, createInfoCount, pCreateInfos, pAllocator, pShaders);
+    ShaderEXT createShadersEXT(uint createInfoCount, const(VkShaderCreateInfoEXT)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator) {
+        VkShaderEXT h;
+        vulkan.vkCreateShadersEXT(handle, createInfoCount, pCreateInfos, pAllocator, &h);
+        return new ShaderEXT(h, this);
     }
     VkResult getShaderBinaryDataEXT(VkShaderEXT shader, size_t* pDataSize, void* pData) {
         return vulkan.vkGetShaderBinaryDataEXT(handle, shader, pDataSize, pData);
@@ -1707,11 +1801,15 @@ class Device {
     void getLatencyTimingsNV(VkSwapchainKHR swapchain, VkGetLatencyMarkerInfoNV* pLatencyMarkerInfo) {
         vulkan.vkGetLatencyTimingsNV(handle, swapchain, pLatencyMarkerInfo);
     }
-    VkResult createDataGraphPipelinesARM(VkDeferredOperationKHR deferredOperation, VkPipelineCache pipelineCache, uint createInfoCount, const(VkDataGraphPipelineCreateInfoARM)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator, VkPipeline* pPipelines) {
-        return vulkan.vkCreateDataGraphPipelinesARM(handle, deferredOperation, pipelineCache, createInfoCount, pCreateInfos, pAllocator, pPipelines);
+    Pipeline createDataGraphPipelinesARM(VkDeferredOperationKHR deferredOperation, VkPipelineCache pipelineCache, uint createInfoCount, const(VkDataGraphPipelineCreateInfoARM)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator) {
+        VkPipeline h;
+        vulkan.vkCreateDataGraphPipelinesARM(handle, deferredOperation, pipelineCache, createInfoCount, pCreateInfos, pAllocator, &h);
+        return new Pipeline(h, this);
     }
-    VkResult createDataGraphPipelineSessionARM(const(VkDataGraphPipelineSessionCreateInfoARM)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDataGraphPipelineSessionARM* pSession) {
-        return vulkan.vkCreateDataGraphPipelineSessionARM(handle, pCreateInfo, pAllocator, pSession);
+    DataGraphPipelineSessionARM createDataGraphPipelineSessionARM(const(VkDataGraphPipelineSessionCreateInfoARM)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkDataGraphPipelineSessionARM h;
+        vulkan.vkCreateDataGraphPipelineSessionARM(handle, pCreateInfo, pAllocator, &h);
+        return new DataGraphPipelineSessionARM(h, this);
     }
     VkResult getDataGraphPipelineSessionBindPointRequirementsARM(const(VkDataGraphPipelineSessionBindPointRequirementsInfoARM)* pInfo, uint* pBindPointRequirementCount, VkDataGraphPipelineSessionBindPointRequirementARM* pBindPointRequirements) {
         return vulkan.vkGetDataGraphPipelineSessionBindPointRequirementsARM(handle, pInfo, pBindPointRequirementCount, pBindPointRequirements);
@@ -1728,8 +1826,10 @@ class Device {
     VkResult getDataGraphPipelinePropertiesARM(const(VkDataGraphPipelineInfoARM)* pPipelineInfo, uint propertiesCount, VkDataGraphPipelinePropertyQueryResultARM* pProperties) {
         return vulkan.vkGetDataGraphPipelinePropertiesARM(handle, pPipelineInfo, propertiesCount, pProperties);
     }
-    VkResult createExternalComputeQueueNV(const(VkExternalComputeQueueCreateInfoNV)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkExternalComputeQueueNV* pExternalQueue) {
-        return vulkan.vkCreateExternalComputeQueueNV(handle, pCreateInfo, pAllocator, pExternalQueue);
+    ExternalComputeQueueNV createExternalComputeQueueNV(const(VkExternalComputeQueueCreateInfoNV)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkExternalComputeQueueNV h;
+        vulkan.vkCreateExternalComputeQueueNV(handle, pCreateInfo, pAllocator, &h);
+        return new ExternalComputeQueueNV(h, this);
     }
     void getClusterAccelerationStructureBuildSizesNV(const(VkClusterAccelerationStructureInputInfoNV)* pInfo, VkAccelerationStructureBuildSizesInfoKHR* pSizeInfo) {
         vulkan.vkGetClusterAccelerationStructureBuildSizesNV(handle, pInfo, pSizeInfo);
@@ -1740,11 +1840,15 @@ class Device {
     void getGeneratedCommandsMemoryRequirementsEXT(const(VkGeneratedCommandsMemoryRequirementsInfoEXT)* pInfo, VkMemoryRequirements2* pMemoryRequirements) {
         vulkan.vkGetGeneratedCommandsMemoryRequirementsEXT(handle, pInfo, pMemoryRequirements);
     }
-    VkResult createIndirectCommandsLayoutEXT(const(VkIndirectCommandsLayoutCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkIndirectCommandsLayoutEXT* pIndirectCommandsLayout) {
-        return vulkan.vkCreateIndirectCommandsLayoutEXT(handle, pCreateInfo, pAllocator, pIndirectCommandsLayout);
+    IndirectCommandsLayoutEXT createIndirectCommandsLayoutEXT(const(VkIndirectCommandsLayoutCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkIndirectCommandsLayoutEXT h;
+        vulkan.vkCreateIndirectCommandsLayoutEXT(handle, pCreateInfo, pAllocator, &h);
+        return new IndirectCommandsLayoutEXT(h, this);
     }
-    VkResult createIndirectExecutionSetEXT(const(VkIndirectExecutionSetCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkIndirectExecutionSetEXT* pIndirectExecutionSet) {
-        return vulkan.vkCreateIndirectExecutionSetEXT(handle, pCreateInfo, pAllocator, pIndirectExecutionSet);
+    IndirectExecutionSetEXT createIndirectExecutionSetEXT(const(VkIndirectExecutionSetCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkIndirectExecutionSetEXT h;
+        vulkan.vkCreateIndirectExecutionSetEXT(handle, pCreateInfo, pAllocator, &h);
+        return new IndirectExecutionSetEXT(h, this);
     }
     void updateIndirectExecutionSetPipelineEXT(VkIndirectExecutionSetEXT indirectExecutionSet, uint executionSetWriteCount, const(VkWriteIndirectExecutionSetPipelineEXT)* pExecutionSetWrites) {
         vulkan.vkUpdateIndirectExecutionSetPipelineEXT(handle, indirectExecutionSet, executionSetWriteCount, pExecutionSetWrites);
@@ -1752,8 +1856,10 @@ class Device {
     void updateIndirectExecutionSetShaderEXT(VkIndirectExecutionSetEXT indirectExecutionSet, uint executionSetWriteCount, const(VkWriteIndirectExecutionSetShaderEXT)* pExecutionSetWrites) {
         vulkan.vkUpdateIndirectExecutionSetShaderEXT(handle, indirectExecutionSet, executionSetWriteCount, pExecutionSetWrites);
     }
-    VkResult createAccelerationStructureKHR(const(VkAccelerationStructureCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkAccelerationStructureKHR* pAccelerationStructure) {
-        return vulkan.vkCreateAccelerationStructureKHR(handle, pCreateInfo, pAllocator, pAccelerationStructure);
+    AccelerationStructureKHR createAccelerationStructureKHR(const(VkAccelerationStructureCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkAccelerationStructureKHR h;
+        vulkan.vkCreateAccelerationStructureKHR(handle, pCreateInfo, pAllocator, &h);
+        return new AccelerationStructureKHR(h, this);
     }
     VkResult buildAccelerationStructuresKHR(VkDeferredOperationKHR deferredOperation, uint infoCount, const(VkAccelerationStructureBuildGeometryInfoKHR)* pInfos, const(VkAccelerationStructureBuildRangeInfoKHR*)* ppBuildRangeInfos) {
         return vulkan.vkBuildAccelerationStructuresKHR(handle, deferredOperation, infoCount, pInfos, ppBuildRangeInfos);
@@ -1779,8 +1885,10 @@ class Device {
     void getAccelerationStructureBuildSizesKHR(VkAccelerationStructureBuildTypeKHR buildType, const(VkAccelerationStructureBuildGeometryInfoKHR)* pBuildInfo, const(uint)* pMaxPrimitiveCounts, VkAccelerationStructureBuildSizesInfoKHR* pSizeInfo) {
         vulkan.vkGetAccelerationStructureBuildSizesKHR(handle, buildType, pBuildInfo, pMaxPrimitiveCounts, pSizeInfo);
     }
-    VkResult createRayTracingPipelinesKHR(VkDeferredOperationKHR deferredOperation, VkPipelineCache pipelineCache, uint createInfoCount, const(VkRayTracingPipelineCreateInfoKHR)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator, VkPipeline* pPipelines) {
-        return vulkan.vkCreateRayTracingPipelinesKHR(handle, deferredOperation, pipelineCache, createInfoCount, pCreateInfos, pAllocator, pPipelines);
+    Pipeline createRayTracingPipelinesKHR(VkDeferredOperationKHR deferredOperation, VkPipelineCache pipelineCache, uint createInfoCount, const(VkRayTracingPipelineCreateInfoKHR)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator) {
+        VkPipeline h;
+        vulkan.vkCreateRayTracingPipelinesKHR(handle, deferredOperation, pipelineCache, createInfoCount, pCreateInfos, pAllocator, &h);
+        return new Pipeline(h, this);
     }
     VkResult getRayTracingCaptureReplayShaderGroupHandlesKHR(VkPipeline pipeline, uint firstGroup, uint groupCount, size_t dataSize, void* pData) {
         return vulkan.vkGetRayTracingCaptureReplayShaderGroupHandlesKHR(handle, pipeline, firstGroup, groupCount, dataSize, pData);
@@ -1795,11 +1903,11 @@ class DeviceBufferMemoryRequirements {
     this(VkDeviceBufferMemoryRequirements handle) {
         this.handle = handle;
     }
-    void getDeviceBufferMemoryRequirements(VkDevice device, const(VkDeviceBufferMemoryRequirements)* pInfo, VkMemoryRequirements2* pMemoryRequirements) {
-        vulkan.vkGetDeviceBufferMemoryRequirements(device, pInfo, pMemoryRequirements);
+    void getDeviceBufferMemoryRequirements(VkDevice device, VkMemoryRequirements2* pMemoryRequirements) {
+        vulkan.vkGetDeviceBufferMemoryRequirements(device, handle, pMemoryRequirements);
     }
-    void getDeviceBufferMemoryRequirementsKHR(VkDevice device, const(VkDeviceBufferMemoryRequirements)* pInfo, VkMemoryRequirements2* pMemoryRequirements) {
-        vulkan.vkGetDeviceBufferMemoryRequirementsKHR(device, pInfo, pMemoryRequirements);
+    void getDeviceBufferMemoryRequirementsKHR(VkDevice device, VkMemoryRequirements2* pMemoryRequirements) {
+        vulkan.vkGetDeviceBufferMemoryRequirementsKHR(device, handle, pMemoryRequirements);
     }
 }
 
@@ -1808,8 +1916,8 @@ class DeviceGroupPresentCapabilitiesKHR {
     this(VkDeviceGroupPresentCapabilitiesKHR handle) {
         this.handle = handle;
     }
-    VkResult getDeviceGroupPresentCapabilitiesKHR(VkDevice device, VkDeviceGroupPresentCapabilitiesKHR* pDeviceGroupPresentCapabilities) {
-        return vulkan.vkGetDeviceGroupPresentCapabilitiesKHR(device, pDeviceGroupPresentCapabilities);
+    VkResult getDeviceGroupPresentCapabilitiesKHR(VkDevice device) {
+        return vulkan.vkGetDeviceGroupPresentCapabilitiesKHR(device, handle);
     }
 }
 
@@ -1818,11 +1926,11 @@ class DeviceImageMemoryRequirements {
     this(VkDeviceImageMemoryRequirements handle) {
         this.handle = handle;
     }
-    void getDeviceImageMemoryRequirements(VkDevice device, const(VkDeviceImageMemoryRequirements)* pInfo, VkMemoryRequirements2* pMemoryRequirements) {
-        vulkan.vkGetDeviceImageMemoryRequirements(device, pInfo, pMemoryRequirements);
+    void getDeviceImageMemoryRequirements(VkDevice device, VkMemoryRequirements2* pMemoryRequirements) {
+        vulkan.vkGetDeviceImageMemoryRequirements(device, handle, pMemoryRequirements);
     }
-    void getDeviceImageMemoryRequirementsKHR(VkDevice device, const(VkDeviceImageMemoryRequirements)* pInfo, VkMemoryRequirements2* pMemoryRequirements) {
-        vulkan.vkGetDeviceImageMemoryRequirementsKHR(device, pInfo, pMemoryRequirements);
+    void getDeviceImageMemoryRequirementsKHR(VkDevice device, VkMemoryRequirements2* pMemoryRequirements) {
+        vulkan.vkGetDeviceImageMemoryRequirementsKHR(device, handle, pMemoryRequirements);
     }
 }
 
@@ -1833,11 +1941,11 @@ class DeviceMemory {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void getDeviceMemoryCommitment(VkDeviceMemory memory, VkDeviceSize* pCommittedMemoryInBytes) {
-        vulkan.vkGetDeviceMemoryCommitment(parentRef.handle, memory, pCommittedMemoryInBytes);
+    void getDeviceMemoryCommitment(VkDeviceSize* pCommittedMemoryInBytes) {
+        vulkan.vkGetDeviceMemoryCommitment(parentRef.handle, handle, pCommittedMemoryInBytes);
     }
-    void setDeviceMemoryPriorityEXT(VkDeviceMemory memory, float priority) {
-        vulkan.vkSetDeviceMemoryPriorityEXT(parentRef.handle, memory, priority);
+    void setDeviceMemoryPriorityEXT(float priority) {
+        vulkan.vkSetDeviceMemoryPriorityEXT(parentRef.handle, handle, priority);
     }
 }
 
@@ -1846,8 +1954,8 @@ class DeviceTensorMemoryRequirementsARM {
     this(VkDeviceTensorMemoryRequirementsARM handle) {
         this.handle = handle;
     }
-    void getDeviceTensorMemoryRequirementsARM(VkDevice device, const(VkDeviceTensorMemoryRequirementsARM)* pInfo, VkMemoryRequirements2* pMemoryRequirements) {
-        vulkan.vkGetDeviceTensorMemoryRequirementsARM(device, pInfo, pMemoryRequirements);
+    void getDeviceTensorMemoryRequirementsARM(VkDevice device, VkMemoryRequirements2* pMemoryRequirements) {
+        vulkan.vkGetDeviceTensorMemoryRequirementsARM(device, handle, pMemoryRequirements);
     }
 }
 
@@ -1858,17 +1966,17 @@ class Event {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void destroyEvent(VkEvent event, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyEvent(parentRef.handle, event, pAllocator);
+    void destroyEvent(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyEvent(parentRef.handle, handle, pAllocator);
     }
-    VkResult getEventStatus(VkEvent event) {
-        return vulkan.vkGetEventStatus(parentRef.handle, event);
+    VkResult getEventStatus() {
+        return vulkan.vkGetEventStatus(parentRef.handle, handle);
     }
-    VkResult setEvent(VkEvent event) {
-        return vulkan.vkSetEvent(parentRef.handle, event);
+    VkResult setEvent() {
+        return vulkan.vkSetEvent(parentRef.handle, handle);
     }
-    VkResult resetEvent(VkEvent event) {
-        return vulkan.vkResetEvent(parentRef.handle, event);
+    VkResult resetEvent() {
+        return vulkan.vkResetEvent(parentRef.handle, handle);
     }
 }
 
@@ -1877,8 +1985,8 @@ class ExternalComputeQueueNV {
     this(VkExternalComputeQueueNV handle) {
         this.handle = handle;
     }
-    void destroyExternalComputeQueueNV(VkDevice device, VkExternalComputeQueueNV externalQueue, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyExternalComputeQueueNV(device, externalQueue, pAllocator);
+    void destroyExternalComputeQueueNV(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyExternalComputeQueueNV(device, handle, pAllocator);
     }
     void getExternalComputeQueueDataNV(VkExternalComputeQueueDataParamsNV* params, void* pData) {
         vulkan.vkGetExternalComputeQueueDataNV(handle, params, pData);
@@ -1892,11 +2000,11 @@ class Fence {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void destroyFence(VkFence fence, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyFence(parentRef.handle, fence, pAllocator);
+    void destroyFence(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyFence(parentRef.handle, handle, pAllocator);
     }
-    VkResult getFenceStatus(VkFence fence) {
-        return vulkan.vkGetFenceStatus(parentRef.handle, fence);
+    VkResult getFenceStatus() {
+        return vulkan.vkGetFenceStatus(parentRef.handle, handle);
     }
 }
 
@@ -1905,23 +2013,23 @@ class Format {
     this(VkFormat handle) {
         this.handle = handle;
     }
-    void getPhysicalDeviceFormatProperties(VkPhysicalDevice physicalDevice, VkFormat format, VkFormatProperties* pFormatProperties) {
-        vulkan.vkGetPhysicalDeviceFormatProperties(physicalDevice, format, pFormatProperties);
+    void getPhysicalDeviceFormatProperties(VkPhysicalDevice physicalDevice, VkFormatProperties* pFormatProperties) {
+        vulkan.vkGetPhysicalDeviceFormatProperties(physicalDevice, handle, pFormatProperties);
     }
-    VkResult getPhysicalDeviceImageFormatProperties(VkPhysicalDevice physicalDevice, VkFormat format, VkImageType type, VkImageTiling tiling, VkImageUsageFlags usage, VkImageCreateFlags flags, VkImageFormatProperties* pImageFormatProperties) {
-        return vulkan.vkGetPhysicalDeviceImageFormatProperties(physicalDevice, format, type, tiling, usage, flags, pImageFormatProperties);
+    VkResult getPhysicalDeviceImageFormatProperties(VkPhysicalDevice physicalDevice, VkImageType type, VkImageTiling tiling, VkImageUsageFlags usage, VkImageCreateFlags flags, VkImageFormatProperties* pImageFormatProperties) {
+        return vulkan.vkGetPhysicalDeviceImageFormatProperties(physicalDevice, handle, type, tiling, usage, flags, pImageFormatProperties);
     }
-    void getPhysicalDeviceSparseImageFormatProperties(VkPhysicalDevice physicalDevice, VkFormat format, VkImageType type, VkSampleCountFlagBits samples, VkImageUsageFlags usage, VkImageTiling tiling, uint* pPropertyCount, VkSparseImageFormatProperties* pProperties) {
-        vulkan.vkGetPhysicalDeviceSparseImageFormatProperties(physicalDevice, format, type, samples, usage, tiling, pPropertyCount, pProperties);
+    void getPhysicalDeviceSparseImageFormatProperties(VkPhysicalDevice physicalDevice, VkImageType type, VkSampleCountFlagBits samples, VkImageUsageFlags usage, VkImageTiling tiling, uint* pPropertyCount, VkSparseImageFormatProperties* pProperties) {
+        vulkan.vkGetPhysicalDeviceSparseImageFormatProperties(physicalDevice, handle, type, samples, usage, tiling, pPropertyCount, pProperties);
     }
-    void getPhysicalDeviceFormatProperties2(VkPhysicalDevice physicalDevice, VkFormat format, VkFormatProperties2* pFormatProperties) {
-        vulkan.vkGetPhysicalDeviceFormatProperties2(physicalDevice, format, pFormatProperties);
+    void getPhysicalDeviceFormatProperties2(VkPhysicalDevice physicalDevice, VkFormatProperties2* pFormatProperties) {
+        vulkan.vkGetPhysicalDeviceFormatProperties2(physicalDevice, handle, pFormatProperties);
     }
-    void getPhysicalDeviceFormatProperties2KHR(VkPhysicalDevice physicalDevice, VkFormat format, VkFormatProperties2* pFormatProperties) {
-        vulkan.vkGetPhysicalDeviceFormatProperties2KHR(physicalDevice, format, pFormatProperties);
+    void getPhysicalDeviceFormatProperties2KHR(VkPhysicalDevice physicalDevice, VkFormatProperties2* pFormatProperties) {
+        vulkan.vkGetPhysicalDeviceFormatProperties2KHR(physicalDevice, handle, pFormatProperties);
     }
-    VkResult getPhysicalDeviceExternalImageFormatPropertiesNV(VkPhysicalDevice physicalDevice, VkFormat format, VkImageType type, VkImageTiling tiling, VkImageUsageFlags usage, VkImageCreateFlags flags, VkExternalMemoryHandleTypeFlagsNV externalHandleType, VkExternalImageFormatPropertiesNV* pExternalImageFormatProperties) {
-        return vulkan.vkGetPhysicalDeviceExternalImageFormatPropertiesNV(physicalDevice, format, type, tiling, usage, flags, externalHandleType, pExternalImageFormatProperties);
+    VkResult getPhysicalDeviceExternalImageFormatPropertiesNV(VkPhysicalDevice physicalDevice, VkImageType type, VkImageTiling tiling, VkImageUsageFlags usage, VkImageCreateFlags flags, VkExternalMemoryHandleTypeFlagsNV externalHandleType, VkExternalImageFormatPropertiesNV* pExternalImageFormatProperties) {
+        return vulkan.vkGetPhysicalDeviceExternalImageFormatPropertiesNV(physicalDevice, handle, type, tiling, usage, flags, externalHandleType, pExternalImageFormatProperties);
     }
 }
 
@@ -1932,11 +2040,11 @@ class Framebuffer {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void destroyFramebuffer(VkFramebuffer framebuffer, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyFramebuffer(parentRef.handle, framebuffer, pAllocator);
+    void destroyFramebuffer(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyFramebuffer(parentRef.handle, handle, pAllocator);
     }
-    VkResult getFramebufferTilePropertiesQCOM(VkFramebuffer framebuffer, uint* pPropertiesCount, VkTilePropertiesQCOM* pProperties) {
-        return vulkan.vkGetFramebufferTilePropertiesQCOM(parentRef.handle, framebuffer, pPropertiesCount, pProperties);
+    VkResult getFramebufferTilePropertiesQCOM(uint* pPropertiesCount, VkTilePropertiesQCOM* pProperties) {
+        return vulkan.vkGetFramebufferTilePropertiesQCOM(parentRef.handle, handle, pPropertiesCount, pProperties);
     }
 }
 
@@ -1947,32 +2055,32 @@ class Image {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    VkResult bindImageMemory(VkImage image, VkDeviceMemory memory, VkDeviceSize memoryOffset) {
-        return vulkan.vkBindImageMemory(parentRef.handle, image, memory, memoryOffset);
+    VkResult bindImageMemory(VkDeviceMemory memory, VkDeviceSize memoryOffset) {
+        return vulkan.vkBindImageMemory(parentRef.handle, handle, memory, memoryOffset);
     }
-    void getImageMemoryRequirements(VkImage image, VkMemoryRequirements* pMemoryRequirements) {
-        vulkan.vkGetImageMemoryRequirements(parentRef.handle, image, pMemoryRequirements);
+    void getImageMemoryRequirements(VkMemoryRequirements* pMemoryRequirements) {
+        vulkan.vkGetImageMemoryRequirements(parentRef.handle, handle, pMemoryRequirements);
     }
-    void getImageSparseMemoryRequirements(VkImage image, uint* pSparseMemoryRequirementCount, VkSparseImageMemoryRequirements* pSparseMemoryRequirements) {
-        vulkan.vkGetImageSparseMemoryRequirements(parentRef.handle, image, pSparseMemoryRequirementCount, pSparseMemoryRequirements);
+    void getImageSparseMemoryRequirements(uint* pSparseMemoryRequirementCount, VkSparseImageMemoryRequirements* pSparseMemoryRequirements) {
+        vulkan.vkGetImageSparseMemoryRequirements(parentRef.handle, handle, pSparseMemoryRequirementCount, pSparseMemoryRequirements);
     }
-    void destroyImage(VkImage image, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyImage(parentRef.handle, image, pAllocator);
+    void destroyImage(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyImage(parentRef.handle, handle, pAllocator);
     }
-    void getImageSubresourceLayout(VkImage image, const(VkImageSubresource)* pSubresource, VkSubresourceLayout* pLayout) {
-        vulkan.vkGetImageSubresourceLayout(parentRef.handle, image, pSubresource, pLayout);
+    void getImageSubresourceLayout(const(VkImageSubresource)* pSubresource, VkSubresourceLayout* pLayout) {
+        vulkan.vkGetImageSubresourceLayout(parentRef.handle, handle, pSubresource, pLayout);
     }
-    void getImageSubresourceLayout2(VkImage image, const(VkImageSubresource2)* pSubresource, VkSubresourceLayout2* pLayout) {
-        vulkan.vkGetImageSubresourceLayout2(parentRef.handle, image, pSubresource, pLayout);
+    void getImageSubresourceLayout2(const(VkImageSubresource2)* pSubresource, VkSubresourceLayout2* pLayout) {
+        vulkan.vkGetImageSubresourceLayout2(parentRef.handle, handle, pSubresource, pLayout);
     }
-    void getImageSubresourceLayout2KHR(VkImage image, const(VkImageSubresource2)* pSubresource, VkSubresourceLayout2* pLayout) {
-        vulkan.vkGetImageSubresourceLayout2KHR(parentRef.handle, image, pSubresource, pLayout);
+    void getImageSubresourceLayout2KHR(const(VkImageSubresource2)* pSubresource, VkSubresourceLayout2* pLayout) {
+        vulkan.vkGetImageSubresourceLayout2KHR(parentRef.handle, handle, pSubresource, pLayout);
     }
-    VkResult getImageDrmFormatModifierPropertiesEXT(VkImage image, VkImageDrmFormatModifierPropertiesEXT* pProperties) {
-        return vulkan.vkGetImageDrmFormatModifierPropertiesEXT(parentRef.handle, image, pProperties);
+    VkResult getImageDrmFormatModifierPropertiesEXT(VkImageDrmFormatModifierPropertiesEXT* pProperties) {
+        return vulkan.vkGetImageDrmFormatModifierPropertiesEXT(parentRef.handle, handle, pProperties);
     }
-    void getImageSubresourceLayout2EXT(VkImage image, const(VkImageSubresource2)* pSubresource, VkSubresourceLayout2* pLayout) {
-        vulkan.vkGetImageSubresourceLayout2EXT(parentRef.handle, image, pSubresource, pLayout);
+    void getImageSubresourceLayout2EXT(const(VkImageSubresource2)* pSubresource, VkSubresourceLayout2* pLayout) {
+        vulkan.vkGetImageSubresourceLayout2EXT(parentRef.handle, handle, pSubresource, pLayout);
     }
 }
 
@@ -1983,11 +2091,11 @@ class ImageView {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void destroyImageView(VkImageView imageView, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyImageView(parentRef.handle, imageView, pAllocator);
+    void destroyImageView(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyImageView(parentRef.handle, handle, pAllocator);
     }
-    VkResult getImageViewAddressNVX(VkImageView imageView, VkImageViewAddressPropertiesNVX* pProperties) {
-        return vulkan.vkGetImageViewAddressNVX(parentRef.handle, imageView, pProperties);
+    VkResult getImageViewAddressNVX(VkImageViewAddressPropertiesNVX* pProperties) {
+        return vulkan.vkGetImageViewAddressNVX(parentRef.handle, handle, pProperties);
     }
 }
 
@@ -1996,8 +2104,8 @@ class IndirectCommandsLayoutEXT {
     this(VkIndirectCommandsLayoutEXT handle) {
         this.handle = handle;
     }
-    void destroyIndirectCommandsLayoutEXT(VkDevice device, VkIndirectCommandsLayoutEXT indirectCommandsLayout, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyIndirectCommandsLayoutEXT(device, indirectCommandsLayout, pAllocator);
+    void destroyIndirectCommandsLayoutEXT(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyIndirectCommandsLayoutEXT(device, handle, pAllocator);
     }
 }
 
@@ -2006,8 +2114,8 @@ class IndirectCommandsLayoutNV {
     this(VkIndirectCommandsLayoutNV handle) {
         this.handle = handle;
     }
-    void destroyIndirectCommandsLayoutNV(VkDevice device, VkIndirectCommandsLayoutNV indirectCommandsLayout, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyIndirectCommandsLayoutNV(device, indirectCommandsLayout, pAllocator);
+    void destroyIndirectCommandsLayoutNV(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyIndirectCommandsLayoutNV(device, handle, pAllocator);
     }
 }
 
@@ -2016,8 +2124,8 @@ class IndirectExecutionSetEXT {
     this(VkIndirectExecutionSetEXT handle) {
         this.handle = handle;
     }
-    void destroyIndirectExecutionSetEXT(VkDevice device, VkIndirectExecutionSetEXT indirectExecutionSet, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyIndirectExecutionSetEXT(device, indirectExecutionSet, pAllocator);
+    void destroyIndirectExecutionSetEXT(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyIndirectExecutionSetEXT(device, handle, pAllocator);
     }
 }
 
@@ -2038,26 +2146,34 @@ class Instance {
     VkResult enumeratePhysicalDeviceGroups(uint* pPhysicalDeviceGroupCount, VkPhysicalDeviceGroupProperties* pPhysicalDeviceGroupProperties) {
         return vulkan.vkEnumeratePhysicalDeviceGroups(handle, pPhysicalDeviceGroupCount, pPhysicalDeviceGroupProperties);
     }
-    VkResult createDisplayPlaneSurfaceKHR(const(VkDisplaySurfaceCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkSurfaceKHR* pSurface) {
-        return vulkan.vkCreateDisplayPlaneSurfaceKHR(handle, pCreateInfo, pAllocator, pSurface);
+    SurfaceKHR createDisplayPlaneSurfaceKHR(const(VkDisplaySurfaceCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkSurfaceKHR h;
+        vulkan.vkCreateDisplayPlaneSurfaceKHR(handle, pCreateInfo, pAllocator, &h);
+        return new SurfaceKHR(h, this);
     }
     VkResult enumeratePhysicalDeviceGroupsKHR(uint* pPhysicalDeviceGroupCount, VkPhysicalDeviceGroupProperties* pPhysicalDeviceGroupProperties) {
         return vulkan.vkEnumeratePhysicalDeviceGroupsKHR(handle, pPhysicalDeviceGroupCount, pPhysicalDeviceGroupProperties);
     }
-    VkResult createDebugReportCallbackEXT(const(VkDebugReportCallbackCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDebugReportCallbackEXT* pCallback) {
-        return vulkan.vkCreateDebugReportCallbackEXT(handle, pCreateInfo, pAllocator, pCallback);
+    DebugReportCallbackEXT createDebugReportCallbackEXT(const(VkDebugReportCallbackCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkDebugReportCallbackEXT h;
+        vulkan.vkCreateDebugReportCallbackEXT(handle, pCreateInfo, pAllocator, &h);
+        return new DebugReportCallbackEXT(h, this);
     }
     void debugReportMessageEXT(VkDebugReportFlagsEXT flags, VkDebugReportObjectTypeEXT objectType, ulong object, size_t location, int messageCode, const(char)* pLayerPrefix, const(char)* pMessage) {
         vulkan.vkDebugReportMessageEXT(handle, flags, objectType, object, location, messageCode, pLayerPrefix, pMessage);
     }
-    VkResult createDebugUtilsMessengerEXT(const(VkDebugUtilsMessengerCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDebugUtilsMessengerEXT* pMessenger) {
-        return vulkan.vkCreateDebugUtilsMessengerEXT(handle, pCreateInfo, pAllocator, pMessenger);
+    DebugUtilsMessengerEXT createDebugUtilsMessengerEXT(const(VkDebugUtilsMessengerCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkDebugUtilsMessengerEXT h;
+        vulkan.vkCreateDebugUtilsMessengerEXT(handle, pCreateInfo, pAllocator, &h);
+        return new DebugUtilsMessengerEXT(h, this);
     }
     void submitDebugUtilsMessageEXT(VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity, VkDebugUtilsMessageTypeFlagsEXT messageTypes, const(VkDebugUtilsMessengerCallbackDataEXT)* pCallbackData) {
         vulkan.vkSubmitDebugUtilsMessageEXT(handle, messageSeverity, messageTypes, pCallbackData);
     }
-    VkResult createHeadlessSurfaceEXT(const(VkHeadlessSurfaceCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkSurfaceKHR* pSurface) {
-        return vulkan.vkCreateHeadlessSurfaceEXT(handle, pCreateInfo, pAllocator, pSurface);
+    SurfaceKHR createHeadlessSurfaceEXT(const(VkHeadlessSurfaceCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkSurfaceKHR h;
+        vulkan.vkCreateHeadlessSurfaceEXT(handle, pCreateInfo, pAllocator, &h);
+        return new SurfaceKHR(h, this);
     }
 }
 
@@ -2066,8 +2182,10 @@ class InstanceCreateInfo {
     this(VkInstanceCreateInfo handle) {
         this.handle = handle;
     }
-    VkResult createInstance(const(VkAllocationCallbacks)* pAllocator, VkInstance* pInstance) {
-        return vulkan.vkCreateInstance(handle, pAllocator, pInstance);
+    Instance createInstance(const(VkAllocationCallbacks)* pAllocator) {
+        VkInstance h;
+        vulkan.vkCreateInstance(handle, pAllocator, &h);
+        return new Instance(h, this);
     }
 }
 
@@ -2076,8 +2194,8 @@ class MicromapEXT {
     this(VkMicromapEXT handle) {
         this.handle = handle;
     }
-    void destroyMicromapEXT(VkDevice device, VkMicromapEXT micromap, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyMicromapEXT(device, micromap, pAllocator);
+    void destroyMicromapEXT(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyMicromapEXT(device, handle, pAllocator);
     }
 }
 
@@ -2086,8 +2204,8 @@ class OpticalFlowSessionNV {
     this(VkOpticalFlowSessionNV handle) {
         this.handle = handle;
     }
-    void destroyOpticalFlowSessionNV(VkDevice device, VkOpticalFlowSessionNV session, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyOpticalFlowSessionNV(device, session, pAllocator);
+    void destroyOpticalFlowSessionNV(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyOpticalFlowSessionNV(device, handle, pAllocator);
     }
 }
 
@@ -2096,8 +2214,8 @@ class PerformanceConfigurationINTEL {
     this(VkPerformanceConfigurationINTEL handle) {
         this.handle = handle;
     }
-    VkResult releasePerformanceConfigurationINTEL(VkDevice device, VkPerformanceConfigurationINTEL configuration) {
-        return vulkan.vkReleasePerformanceConfigurationINTEL(device, configuration);
+    VkResult releasePerformanceConfigurationINTEL(VkDevice device) {
+        return vulkan.vkReleasePerformanceConfigurationINTEL(device, handle);
     }
 }
 
@@ -2109,8 +2227,10 @@ class PhysicalDevice {
     void getPhysicalDeviceQueueFamilyProperties(uint* pQueueFamilyPropertyCount, VkQueueFamilyProperties* pQueueFamilyProperties) {
         vulkan.vkGetPhysicalDeviceQueueFamilyProperties(handle, pQueueFamilyPropertyCount, pQueueFamilyProperties);
     }
-    VkResult createDevice(const(VkDeviceCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDevice* pDevice) {
-        return vulkan.vkCreateDevice(handle, pCreateInfo, pAllocator, pDevice);
+    Device createDevice(const(VkDeviceCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkDevice h;
+        vulkan.vkCreateDevice(handle, pCreateInfo, pAllocator, &h);
+        return new Device(h, this);
     }
     VkResult enumerateDeviceExtensionProperties(const(char)* pLayerName, uint* pPropertyCount, VkExtensionProperties* pProperties) {
         return vulkan.vkEnumerateDeviceExtensionProperties(handle, pLayerName, pPropertyCount, pProperties);
@@ -2166,8 +2286,10 @@ class PhysicalDevice {
     VkResult getDisplayModePropertiesKHR(VkDisplayKHR display, uint* pPropertyCount, VkDisplayModePropertiesKHR* pProperties) {
         return vulkan.vkGetDisplayModePropertiesKHR(handle, display, pPropertyCount, pProperties);
     }
-    VkResult createDisplayModeKHR(VkDisplayKHR display, const(VkDisplayModeCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDisplayModeKHR* pMode) {
-        return vulkan.vkCreateDisplayModeKHR(handle, display, pCreateInfo, pAllocator, pMode);
+    DisplayModeKHR createDisplayModeKHR(VkDisplayKHR display, const(VkDisplayModeCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator) {
+        VkDisplayModeKHR h;
+        vulkan.vkCreateDisplayModeKHR(handle, display, pCreateInfo, pAllocator, &h);
+        return new DisplayModeKHR(h, this);
     }
     VkResult getDisplayPlaneCapabilitiesKHR(VkDisplayModeKHR mode, uint planeIndex, VkDisplayPlaneCapabilitiesKHR* pCapabilities) {
         return vulkan.vkGetDisplayPlaneCapabilitiesKHR(handle, mode, planeIndex, pCapabilities);
@@ -2287,8 +2409,8 @@ class PhysicalDeviceFeatures {
     this(VkPhysicalDeviceFeatures handle) {
         this.handle = handle;
     }
-    void getPhysicalDeviceFeatures(VkPhysicalDevice physicalDevice, VkPhysicalDeviceFeatures* pFeatures) {
-        vulkan.vkGetPhysicalDeviceFeatures(physicalDevice, pFeatures);
+    void getPhysicalDeviceFeatures(VkPhysicalDevice physicalDevice) {
+        vulkan.vkGetPhysicalDeviceFeatures(physicalDevice, handle);
     }
 }
 
@@ -2297,11 +2419,11 @@ class PhysicalDeviceFeatures2 {
     this(VkPhysicalDeviceFeatures2 handle) {
         this.handle = handle;
     }
-    void getPhysicalDeviceFeatures2(VkPhysicalDevice physicalDevice, VkPhysicalDeviceFeatures2* pFeatures) {
-        vulkan.vkGetPhysicalDeviceFeatures2(physicalDevice, pFeatures);
+    void getPhysicalDeviceFeatures2(VkPhysicalDevice physicalDevice) {
+        vulkan.vkGetPhysicalDeviceFeatures2(physicalDevice, handle);
     }
-    void getPhysicalDeviceFeatures2KHR(VkPhysicalDevice physicalDevice, VkPhysicalDeviceFeatures2* pFeatures) {
-        vulkan.vkGetPhysicalDeviceFeatures2KHR(physicalDevice, pFeatures);
+    void getPhysicalDeviceFeatures2KHR(VkPhysicalDevice physicalDevice) {
+        vulkan.vkGetPhysicalDeviceFeatures2KHR(physicalDevice, handle);
     }
 }
 
@@ -2310,8 +2432,8 @@ class PhysicalDeviceMemoryProperties {
     this(VkPhysicalDeviceMemoryProperties handle) {
         this.handle = handle;
     }
-    void getPhysicalDeviceMemoryProperties(VkPhysicalDevice physicalDevice, VkPhysicalDeviceMemoryProperties* pMemoryProperties) {
-        vulkan.vkGetPhysicalDeviceMemoryProperties(physicalDevice, pMemoryProperties);
+    void getPhysicalDeviceMemoryProperties(VkPhysicalDevice physicalDevice) {
+        vulkan.vkGetPhysicalDeviceMemoryProperties(physicalDevice, handle);
     }
 }
 
@@ -2320,11 +2442,11 @@ class PhysicalDeviceMemoryProperties2 {
     this(VkPhysicalDeviceMemoryProperties2 handle) {
         this.handle = handle;
     }
-    void getPhysicalDeviceMemoryProperties2(VkPhysicalDevice physicalDevice, VkPhysicalDeviceMemoryProperties2* pMemoryProperties) {
-        vulkan.vkGetPhysicalDeviceMemoryProperties2(physicalDevice, pMemoryProperties);
+    void getPhysicalDeviceMemoryProperties2(VkPhysicalDevice physicalDevice) {
+        vulkan.vkGetPhysicalDeviceMemoryProperties2(physicalDevice, handle);
     }
-    void getPhysicalDeviceMemoryProperties2KHR(VkPhysicalDevice physicalDevice, VkPhysicalDeviceMemoryProperties2* pMemoryProperties) {
-        vulkan.vkGetPhysicalDeviceMemoryProperties2KHR(physicalDevice, pMemoryProperties);
+    void getPhysicalDeviceMemoryProperties2KHR(VkPhysicalDevice physicalDevice) {
+        vulkan.vkGetPhysicalDeviceMemoryProperties2KHR(physicalDevice, handle);
     }
 }
 
@@ -2333,8 +2455,8 @@ class PhysicalDeviceProperties {
     this(VkPhysicalDeviceProperties handle) {
         this.handle = handle;
     }
-    void getPhysicalDeviceProperties(VkPhysicalDevice physicalDevice, VkPhysicalDeviceProperties* pProperties) {
-        vulkan.vkGetPhysicalDeviceProperties(physicalDevice, pProperties);
+    void getPhysicalDeviceProperties(VkPhysicalDevice physicalDevice) {
+        vulkan.vkGetPhysicalDeviceProperties(physicalDevice, handle);
     }
 }
 
@@ -2343,11 +2465,11 @@ class PhysicalDeviceProperties2 {
     this(VkPhysicalDeviceProperties2 handle) {
         this.handle = handle;
     }
-    void getPhysicalDeviceProperties2(VkPhysicalDevice physicalDevice, VkPhysicalDeviceProperties2* pProperties) {
-        vulkan.vkGetPhysicalDeviceProperties2(physicalDevice, pProperties);
+    void getPhysicalDeviceProperties2(VkPhysicalDevice physicalDevice) {
+        vulkan.vkGetPhysicalDeviceProperties2(physicalDevice, handle);
     }
-    void getPhysicalDeviceProperties2KHR(VkPhysicalDevice physicalDevice, VkPhysicalDeviceProperties2* pProperties) {
-        vulkan.vkGetPhysicalDeviceProperties2KHR(physicalDevice, pProperties);
+    void getPhysicalDeviceProperties2KHR(VkPhysicalDevice physicalDevice) {
+        vulkan.vkGetPhysicalDeviceProperties2KHR(physicalDevice, handle);
     }
 }
 
@@ -2358,8 +2480,8 @@ class Pipeline {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void destroyPipeline(VkPipeline pipeline, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyPipeline(parentRef.handle, pipeline, pAllocator);
+    void destroyPipeline(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyPipeline(parentRef.handle, handle, pAllocator);
     }
 }
 
@@ -2368,8 +2490,8 @@ class PipelineBinaryKHR {
     this(VkPipelineBinaryKHR handle) {
         this.handle = handle;
     }
-    void destroyPipelineBinaryKHR(VkDevice device, VkPipelineBinaryKHR pipelineBinary, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyPipelineBinaryKHR(device, pipelineBinary, pAllocator);
+    void destroyPipelineBinaryKHR(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyPipelineBinaryKHR(device, handle, pAllocator);
     }
 }
 
@@ -2378,14 +2500,14 @@ class PipelineCache {
     this(VkPipelineCache handle) {
         this.handle = handle;
     }
-    void destroyPipelineCache(VkDevice device, VkPipelineCache pipelineCache, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyPipelineCache(device, pipelineCache, pAllocator);
+    void destroyPipelineCache(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyPipelineCache(device, handle, pAllocator);
     }
-    VkResult getPipelineCacheData(VkDevice device, VkPipelineCache pipelineCache, size_t* pDataSize, void* pData) {
-        return vulkan.vkGetPipelineCacheData(device, pipelineCache, pDataSize, pData);
+    VkResult getPipelineCacheData(VkDevice device, size_t* pDataSize, void* pData) {
+        return vulkan.vkGetPipelineCacheData(device, handle, pDataSize, pData);
     }
-    VkResult mergePipelineCaches(VkDevice device, VkPipelineCache dstCache, uint srcCacheCount, const(VkPipelineCache)* pSrcCaches) {
-        return vulkan.vkMergePipelineCaches(device, dstCache, srcCacheCount, pSrcCaches);
+    VkResult mergePipelineCaches(VkDevice device, uint srcCacheCount, const(VkPipelineCache)* pSrcCaches) {
+        return vulkan.vkMergePipelineCaches(device, handle, srcCacheCount, pSrcCaches);
     }
 }
 
@@ -2396,8 +2518,8 @@ class PipelineLayout {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void destroyPipelineLayout(VkPipelineLayout pipelineLayout, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyPipelineLayout(parentRef.handle, pipelineLayout, pAllocator);
+    void destroyPipelineLayout(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyPipelineLayout(parentRef.handle, handle, pAllocator);
     }
 }
 
@@ -2406,11 +2528,11 @@ class PrivateDataSlot {
     this(VkPrivateDataSlot handle) {
         this.handle = handle;
     }
-    void destroyPrivateDataSlot(VkDevice device, VkPrivateDataSlot privateDataSlot, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyPrivateDataSlot(device, privateDataSlot, pAllocator);
+    void destroyPrivateDataSlot(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyPrivateDataSlot(device, handle, pAllocator);
     }
-    void destroyPrivateDataSlotEXT(VkDevice device, VkPrivateDataSlot privateDataSlot, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyPrivateDataSlotEXT(device, privateDataSlot, pAllocator);
+    void destroyPrivateDataSlotEXT(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyPrivateDataSlotEXT(device, handle, pAllocator);
     }
 }
 
@@ -2421,17 +2543,17 @@ class QueryPool {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void destroyQueryPool(VkQueryPool queryPool, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyQueryPool(parentRef.handle, queryPool, pAllocator);
+    void destroyQueryPool(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyQueryPool(parentRef.handle, handle, pAllocator);
     }
-    VkResult getQueryPoolResults(VkQueryPool queryPool, uint firstQuery, uint queryCount, size_t dataSize, void* pData, VkDeviceSize stride, VkQueryResultFlags flags) {
-        return vulkan.vkGetQueryPoolResults(parentRef.handle, queryPool, firstQuery, queryCount, dataSize, pData, stride, flags);
+    VkResult getQueryPoolResults(uint firstQuery, uint queryCount, size_t dataSize, void* pData, VkDeviceSize stride, VkQueryResultFlags flags) {
+        return vulkan.vkGetQueryPoolResults(parentRef.handle, handle, firstQuery, queryCount, dataSize, pData, stride, flags);
     }
-    void resetQueryPool(VkQueryPool queryPool, uint firstQuery, uint queryCount) {
-        vulkan.vkResetQueryPool(parentRef.handle, queryPool, firstQuery, queryCount);
+    void resetQueryPool(uint firstQuery, uint queryCount) {
+        vulkan.vkResetQueryPool(parentRef.handle, handle, firstQuery, queryCount);
     }
-    void resetQueryPoolEXT(VkQueryPool queryPool, uint firstQuery, uint queryCount) {
-        vulkan.vkResetQueryPoolEXT(parentRef.handle, queryPool, firstQuery, queryCount);
+    void resetQueryPoolEXT(uint firstQuery, uint queryCount) {
+        vulkan.vkResetQueryPoolEXT(parentRef.handle, handle, firstQuery, queryCount);
     }
 }
 
@@ -2490,8 +2612,8 @@ class RenderPass {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void destroyRenderPass(VkRenderPass renderPass, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyRenderPass(parentRef.handle, renderPass, pAllocator);
+    void destroyRenderPass(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyRenderPass(parentRef.handle, handle, pAllocator);
     }
 }
 
@@ -2502,8 +2624,8 @@ class Sampler {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void destroySampler(VkSampler sampler, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroySampler(parentRef.handle, sampler, pAllocator);
+    void destroySampler(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroySampler(parentRef.handle, handle, pAllocator);
     }
 }
 
@@ -2512,11 +2634,11 @@ class SamplerYcbcrConversion {
     this(VkSamplerYcbcrConversion handle) {
         this.handle = handle;
     }
-    void destroySamplerYcbcrConversion(VkDevice device, VkSamplerYcbcrConversion ycbcrConversion, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroySamplerYcbcrConversion(device, ycbcrConversion, pAllocator);
+    void destroySamplerYcbcrConversion(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroySamplerYcbcrConversion(device, handle, pAllocator);
     }
-    void destroySamplerYcbcrConversionKHR(VkDevice device, VkSamplerYcbcrConversion ycbcrConversion, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroySamplerYcbcrConversionKHR(device, ycbcrConversion, pAllocator);
+    void destroySamplerYcbcrConversionKHR(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroySamplerYcbcrConversionKHR(device, handle, pAllocator);
     }
 }
 
@@ -2527,14 +2649,14 @@ class Semaphore {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void destroySemaphore(VkSemaphore semaphore, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroySemaphore(parentRef.handle, semaphore, pAllocator);
+    void destroySemaphore(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroySemaphore(parentRef.handle, handle, pAllocator);
     }
-    VkResult getSemaphoreCounterValue(VkSemaphore semaphore, ulong* pValue) {
-        return vulkan.vkGetSemaphoreCounterValue(parentRef.handle, semaphore, pValue);
+    VkResult getSemaphoreCounterValue(ulong* pValue) {
+        return vulkan.vkGetSemaphoreCounterValue(parentRef.handle, handle, pValue);
     }
-    VkResult getSemaphoreCounterValueKHR(VkSemaphore semaphore, ulong* pValue) {
-        return vulkan.vkGetSemaphoreCounterValueKHR(parentRef.handle, semaphore, pValue);
+    VkResult getSemaphoreCounterValueKHR(ulong* pValue) {
+        return vulkan.vkGetSemaphoreCounterValueKHR(parentRef.handle, handle, pValue);
     }
 }
 
@@ -2543,8 +2665,8 @@ class ShaderEXT {
     this(VkShaderEXT handle) {
         this.handle = handle;
     }
-    void destroyShaderEXT(VkDevice device, VkShaderEXT shader, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyShaderEXT(device, shader, pAllocator);
+    void destroyShaderEXT(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyShaderEXT(device, handle, pAllocator);
     }
 }
 
@@ -2555,11 +2677,11 @@ class ShaderModule {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void destroyShaderModule(VkShaderModule shaderModule, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyShaderModule(parentRef.handle, shaderModule, pAllocator);
+    void destroyShaderModule(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyShaderModule(parentRef.handle, handle, pAllocator);
     }
-    void getShaderModuleIdentifierEXT(VkShaderModule shaderModule, VkShaderModuleIdentifierEXT* pIdentifier) {
-        vulkan.vkGetShaderModuleIdentifierEXT(parentRef.handle, shaderModule, pIdentifier);
+    void getShaderModuleIdentifierEXT(VkShaderModuleIdentifierEXT* pIdentifier) {
+        vulkan.vkGetShaderModuleIdentifierEXT(parentRef.handle, handle, pIdentifier);
     }
 }
 
@@ -2568,8 +2690,8 @@ class ShaderModuleCreateInfo {
     this(VkShaderModuleCreateInfo handle) {
         this.handle = handle;
     }
-    void getShaderModuleCreateInfoIdentifierEXT(VkDevice device, const(VkShaderModuleCreateInfo)* pCreateInfo, VkShaderModuleIdentifierEXT* pIdentifier) {
-        vulkan.vkGetShaderModuleCreateInfoIdentifierEXT(device, pCreateInfo, pIdentifier);
+    void getShaderModuleCreateInfoIdentifierEXT(VkDevice device, VkShaderModuleIdentifierEXT* pIdentifier) {
+        vulkan.vkGetShaderModuleCreateInfoIdentifierEXT(device, handle, pIdentifier);
     }
 }
 
@@ -2580,8 +2702,8 @@ class SurfaceKHR {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void destroySurfaceKHR(VkSurfaceKHR surface, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroySurfaceKHR(parentRef.handle, surface, pAllocator);
+    void destroySurfaceKHR(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroySurfaceKHR(parentRef.handle, handle, pAllocator);
     }
 }
 
@@ -2592,8 +2714,8 @@ class SwapchainKHR {
         this.handle = handle;
         this.parentRef = parentRef;
     }
-    void destroySwapchainKHR(VkSwapchainKHR swapchain, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroySwapchainKHR(parentRef.handle, swapchain, pAllocator);
+    void destroySwapchainKHR(const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroySwapchainKHR(parentRef.handle, handle, pAllocator);
     }
 }
 
@@ -2602,8 +2724,8 @@ class TensorARM {
     this(VkTensorARM handle) {
         this.handle = handle;
     }
-    void destroyTensorARM(VkDevice device, VkTensorARM tensor, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyTensorARM(device, tensor, pAllocator);
+    void destroyTensorARM(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyTensorARM(device, handle, pAllocator);
     }
 }
 
@@ -2612,8 +2734,8 @@ class TensorViewARM {
     this(VkTensorViewARM handle) {
         this.handle = handle;
     }
-    void destroyTensorViewARM(VkDevice device, VkTensorViewARM tensorView, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyTensorViewARM(device, tensorView, pAllocator);
+    void destroyTensorViewARM(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyTensorViewARM(device, handle, pAllocator);
     }
 }
 
@@ -2622,8 +2744,8 @@ class ValidationCacheEXT {
     this(VkValidationCacheEXT handle) {
         this.handle = handle;
     }
-    void destroyValidationCacheEXT(VkDevice device, VkValidationCacheEXT validationCache, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyValidationCacheEXT(device, validationCache, pAllocator);
+    void destroyValidationCacheEXT(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyValidationCacheEXT(device, handle, pAllocator);
     }
 }
 
@@ -2632,8 +2754,8 @@ class VideoSessionKHR {
     this(VkVideoSessionKHR handle) {
         this.handle = handle;
     }
-    void destroyVideoSessionKHR(VkDevice device, VkVideoSessionKHR videoSession, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyVideoSessionKHR(device, videoSession, pAllocator);
+    void destroyVideoSessionKHR(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyVideoSessionKHR(device, handle, pAllocator);
     }
 }
 
@@ -2642,11 +2764,11 @@ class VideoSessionParametersKHR {
     this(VkVideoSessionParametersKHR handle) {
         this.handle = handle;
     }
-    VkResult updateVideoSessionParametersKHR(VkDevice device, VkVideoSessionParametersKHR videoSessionParameters, const(VkVideoSessionParametersUpdateInfoKHR)* pUpdateInfo) {
-        return vulkan.vkUpdateVideoSessionParametersKHR(device, videoSessionParameters, pUpdateInfo);
+    VkResult updateVideoSessionParametersKHR(VkDevice device, const(VkVideoSessionParametersUpdateInfoKHR)* pUpdateInfo) {
+        return vulkan.vkUpdateVideoSessionParametersKHR(device, handle, pUpdateInfo);
     }
-    void destroyVideoSessionParametersKHR(VkDevice device, VkVideoSessionParametersKHR videoSessionParameters, const(VkAllocationCallbacks)* pAllocator) {
-        vulkan.vkDestroyVideoSessionParametersKHR(device, videoSessionParameters, pAllocator);
+    void destroyVideoSessionParametersKHR(VkDevice device, const(VkAllocationCallbacks)* pAllocator) {
+        vulkan.vkDestroyVideoSessionParametersKHR(device, handle, pAllocator);
     }
 }
 
