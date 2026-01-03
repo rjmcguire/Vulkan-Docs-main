@@ -1,0 +1,276 @@
+#!/usr/bin/env python3
+#
+# Copyright 2025 The Khronos Group Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+import os
+import re
+import sys
+from dgenerator import DOutputGenerator, DGeneratorOptions, write
+
+class DOOOutputGenerator(DOutputGenerator):
+    """Generates Object-Oriented D wrappers for Vulkan API."""
+
+    def __init__(self,
+                 errFile=sys.stderr,
+                 warnFile=sys.stderr,
+                 diagFile=sys.stderr):
+        super().__init__(errFile, warnFile, diagFile)
+        self.classes = {}   # Map HandleName -> { 'methods': [cmdinfo], 'parent': parentHandleName }
+        self.cmd_params = {} # Map global map of cmd params for easy lookup
+        
+        # Explicit Parent Hierarchy
+        self.PARENTS = {
+            'VkDevice': 'VkPhysicalDevice',
+            'VkQueue': 'VkDevice',
+            'VkCommandBuffer': 'VkDevice', # Or VkCommandPool? Device is safer for general ops
+            'VkDeviceMemory': 'VkDevice',
+            'VkBuffer': 'VkDevice',
+            'VkImage': 'VkDevice',
+            'VkImageView': 'VkDevice',
+            'VkShaderModule': 'VkDevice',
+            'VkPipeline': 'VkDevice',
+            'VkPipelineLayout': 'VkDevice',
+            'VkSampler': 'VkDevice',
+            'VkDescriptorSet': 'VkDevice',
+            'VkDescriptorSetLayout': 'VkDevice',
+            'VkFence': 'VkDevice',
+            'VkSemaphore': 'VkDevice',
+            'VkEvent': 'VkDevice',
+            'VkQueryPool': 'VkDevice',
+            'VkFramebuffer': 'VkDevice',
+            'VkRenderPass': 'VkDevice',
+            'VkCommandPool': 'VkDevice',
+            'VkDescriptorPool': 'VkDevice',
+            'VkSwapchainKHR': 'VkDevice',
+            'VkSurfaceKHR': 'VkInstance',
+            'VkDebugUtilsMessengerEXT': 'VkInstance',
+        }
+        
+        # Initialize default classes including a global one
+        self.classes['Global'] = {'methods': [], 'parent': None}
+
+    def beginFile(self, genOpts):
+        # We don't call super().beginFile because we don't want the flat API header
+        # Instead we just setup our internal state
+        self.genOpts = genOpts
+        self.outFile = None # Will set later or ignore
+        
+        # Open file manually since we write everything at end
+        filename = genOpts.filename
+        if genOpts.directory:
+            filename = os.path.join(genOpts.directory, filename)
+        self.outFile = open(filename, 'w', encoding='utf-8')
+        
+        write("module vulkan_oo;", file=self.outFile)
+        write("public import vulkan;", file=self.outFile)
+        
+        write("\n// Forward declarations", file=self.outFile)
+        for clsName in sorted(self.PARENTS.keys()):
+            simpleName = clsName[2:] if clsName.startswith('Vk') else clsName
+            write(f"class {simpleName};", file=self.outFile)
+        # Also ensure common ones are there
+        for base in ['Instance', 'Device', 'PhysicalDevice', 'Queue', 'CommandBuffer']:
+            write(f"class {base};", file=self.outFile)
+        
+        # We will write classes at endFile
+        
+    def endFile(self):
+        # Generate all classes
+        
+        # Sorted to ensure forward declarations or consistent order
+        for clsName in sorted(self.classes.keys()):
+            self.genClass(clsName, self.classes[clsName])
+            
+        self.outFile.close()
+
+    def genClass(self, clsName, clsInfo):
+        if clsName == 'Global':
+             # Generate static Vulkan class? or just loop?
+             # For now, let's skip Global or print it as static
+             return
+
+        # Simplify class name: VkDevice -> Device
+        simpleName = clsName
+        if simpleName.startswith('Vk'):
+            simpleName = simpleName[2:]
+            
+        write(f"\nclass {simpleName} {{", file=self.outFile)
+        write(f"    {clsName} handle;", file=self.outFile)
+        
+        # Parent Logic
+        parentHandle = self.PARENTS.get(clsName)
+        simpleParent = None
+        if parentHandle:
+             simpleParent = parentHandle[2:] if parentHandle.startswith('Vk') else parentHandle
+             write(f"    {simpleParent} parentRef;", file=self.outFile)
+        
+        # Constructor
+        if simpleParent:
+             write(f"    this({clsName} handle, {simpleParent} parentRef) {{", file=self.outFile)
+             write(f"        this.handle = handle;", file=self.outFile)
+             write(f"        this.parentRef = parentRef;", file=self.outFile)
+             write(f"    }}", file=self.outFile)
+        else:
+             write(f"    this({clsName} handle) {{", file=self.outFile)
+             write(f"        this.handle = handle;", file=self.outFile)
+             write(f"    }}", file=self.outFile)
+        
+        for cmd in clsInfo['methods']:
+            self.genMethod(cmd, clsName)
+            
+        write("}", file=self.outFile)
+
+    def beginFeature(self, interface, emit):
+        # We process things, but don't let parent write to sections or file
+        super().beginFeature(interface, emit)
+
+    def endFeature(self):
+        # Do nothing to prevent parent from writing accumulated sections
+        pass
+
+    # Override all type-generation methods to do nothing
+    def genType(self, typeinfo, name, alias):
+        pass
+    def genStruct(self, typeinfo, name, alias):
+        pass
+    def genGroup(self, groupinfo, name, alias):
+        pass
+    def genEnum(self, enuminfo, name, alias):
+        pass
+    def genBitmask(self, bitmaskinfo, name, alias):
+        pass
+
+    def genMethod(self, cmdName, ownerHandle):
+        # 1. Get parameters and Return Type
+        params = self.cmd_params[cmdName]
+        proto = self.cmd_params[cmdName + '_proto']
+        
+        # Parse return type
+        # Get full text "VkResult vkCreateInstance"
+        fullProto = "".join(proto.itertext())
+        # Split by command name to get prefix "VkResult "
+        retType = fullProto.split(cmdName)[0].strip()
+        
+        # Map return type? Usually valid D types or Handles
+        # For simplicity, if it's 'void', we don't return.
+        hasReturn = (retType != 'void')
+        
+        # 2. Determine method name
+        # Strip 'vk'
+        methodName = cmdName[2:]
+        # Strip owner name if present at start (e.g. DeviceWaitIdle -> WaitIdle)
+        simpleOwner = ownerHandle[2:] if ownerHandle.startswith('Vk') else ownerHandle
+        if methodName.startswith(simpleOwner):
+            methodName = methodName[len(simpleOwner):]
+        # Lowercase first char
+        methodName = methodName[0].lower() + methodName[1:]
+        
+        # 3. Build signature
+        dParams = []
+        cCallArgs = []
+        
+        # We need to find the "this" parameter index
+        # Usually index 0, unless it's a "create" method on a parent, then it's effectively "this" too?
+        skipIndex = 0 
+        
+        for i, param in enumerate(params):
+            paramName = param.find('name').text
+            
+            # Use self.makeDParamDecl(param) from parent
+            decl = self.makeDParamDecl(param) # This returns "Type Name"
+            
+            # Heuristic for detecting "this" handle parameter
+            # If it's the first param, check if it matches owner OR if we are a factory method
+            
+            if i == skipIndex:
+                 pType = param.find('type').text
+                 if pType == ownerHandle:
+                     # Standard method: vkDeviceWaitIdle(device)
+                     cCallArgs.append("handle")
+                     continue
+                 elif ownerHandle in self.PARENTS and self.PARENTS[ownerHandle] == pType:
+                     # Factory Method? NO. 
+                     # If I am 'Image' (ownerHandle=VkImage), and param0 is 'VkDevice' (Parent)
+                     # Then this method belongs to Image, but consumes Parent.
+                     # "this.parentRef"
+                     cCallArgs.append("parentRef.handle") 
+                     continue
+                 elif pType == ownerHandle: # Redundant check but catching cases
+                     cCallArgs.append("handle")
+                     continue
+                 # What if it's a unrelated handle? e.g. vkBindBuffer(device, buffer...)
+                 # If owner is 'VkBuffer' (child), param 0 is Device.
+                 # cCallArgs.append("parentRef.handle") ??
+                 # Assuming strict hierarchy: Buffer->Device.
+                 
+                 # Let's trust PARENTS lookups
+                 if ownerHandle in self.PARENTS:
+                     parentType = self.PARENTS[ownerHandle]
+                     if pType == parentType:
+                         cCallArgs.append("parentRef.handle")
+                         continue
+                         
+            dParams.append(decl)
+            cCallArgs.append(paramName)
+            
+        retDecl = retType + " " if hasReturn else "void "
+        write(f"    {retDecl}{methodName}({', '.join(dParams)}) {{", file=self.outFile)
+        
+        callPrefix = "return " if hasReturn else ""
+        write(f"        {callPrefix}vulkan.{cmdName}({', '.join(cCallArgs)});", file=self.outFile)
+        write(f"    }}", file=self.outFile)
+
+    def genCmd(self, cmdinfo, name, alias):
+        # Store command for processing at end of file
+        super().genCmd(cmdinfo, name, alias) # Let parent track generated names if needed
+        
+        params = cmdinfo.elem.findall('param')
+        self.cmd_params[name] = params
+        
+        # Store proto for return type
+        self.cmd_params[name + '_proto'] = cmdinfo.elem.find('proto')
+        
+        # Determine Owner
+        # 1. vkCmd... -> CommandBuffer (always)
+        if name.startswith('vkCmd'):
+            owner = 'VkCommandBuffer'
+            
+        # 2. vkCreate... / vkAllocate... -> Parent is the owner (Factory)
+        elif name.startswith('vkCreate') or name.startswith('vkAllocate'):
+            if params:
+                owner = params[0].find('type').text
+        
+        # 3. Operations with explicit subjects in name (e.g. vkGetImageMemoryRequirements)
+        else:
+             # Heuristic: Find a handle type that matches a part of the command name
+             # and is present in the parameters.
+             found_owner = None
+             
+             # Search through parameters to find a "subject" handle
+             for i, p in enumerate(params):
+                 pType = p.find('type').text
+                 if pType.startswith('Vk'):
+                     # If the command name contains the handle name (minus Vk)
+                     # e.g. GetImage... contains Image
+                     simplePType = pType[2:]
+                     if simplePType in name:
+                         # We prefer index 1 if index 0 is Device/Instance
+                         if i == 0:
+                             found_owner = pType
+                         elif i == 1 and params[0].find('type').text in ('VkDevice', 'VkInstance', 'VkPhysicalDevice'):
+                             found_owner = pType
+                             break # Prefer index 1 as subject
+                             
+             if found_owner:
+                 owner = found_owner
+             elif params:
+                 # Fallback to dispatch handle
+                 owner = params[0].find('type').text
+
+        # Register method
+        if owner not in self.classes:
+            self.classes[owner] = {'methods': [], 'parent': None} 
+            
+        self.classes[owner]['methods'].append(name)

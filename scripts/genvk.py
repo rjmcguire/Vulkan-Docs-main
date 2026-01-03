@@ -17,6 +17,7 @@ sys.path.append(os.path.abspath(os.path.dirname(__file__)))
 
 from cgenerator import CGeneratorOptions, COutputGenerator
 from dgenerator import DGeneratorOptions, DOutputGenerator
+from doogenerator import DOOOutputGenerator
 from reflib import logDiag, logWarn, logErr, setLogFile
 from reg import Registry
 from apiconventions import APIConventions
@@ -652,6 +653,39 @@ def makeGenOpts(args):
             misracppstyle     = misracppstyle,
             appendHandleId    = True)
         ]
+
+    genOpts['vulkan_oo.d'] = [
+          DOOOutputGenerator,
+          DGeneratorOptions(
+            conventions       = conventions,
+            filename          = 'vulkan_oo.d',
+            directory         = directory,
+            genpath           = None,
+            apiname           = defaultAPIName,
+            mergeApiNames     = mergeApiNames,
+            mergeInternalApis = mergeInternalApis,
+            profile           = None,
+            versions          = featuresPat,
+            emitversions      = featuresPat,
+            defaultExtensions = defaultExtensions,
+            addExtensions     = addExtensionsPat,
+            removeExtensions  = removeExtensionsPat,
+            emitExtensions    = emitExtensionsPat,
+            prefixText        = prefixStrings + vkPrefixStrings,
+            genFuncPointers   = True,
+            # Pass dummy C args to avoid base class error since DGeneratorOptions handles them
+            protectFile       = protectFile,
+            protectFeature    = False,
+            protectProto      = '#ifndef',
+            protectProtoStr   = 'VK_NO_PROTOTYPES',
+            apicall           = 'VKAPI_ATTR ',
+            apientry          = 'VKAPI_CALL ',
+            apientryp         = 'VKAPI_PTR *',
+            alignFuncParam    = 48,
+            misracstyle       = misracstyle,
+            misracppstyle     = misracppstyle)
+        ]
+
     genOpts['vulkan.d'] = [
           DOutputGenerator,
           DGeneratorOptions(
