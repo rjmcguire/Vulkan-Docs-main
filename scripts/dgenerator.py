@@ -24,6 +24,14 @@ class DGeneratorOptions(GeneratorOptions):
                  apientry='',
                  apientryp='',
                  alignFuncParam=0,
+                 appendHandleId=False,
+                 # Arguments ignored by D generator but passed by genvk.py
+                 protectFile=None,
+                 protectFeature=None,
+                 protectProto=None,
+                 protectProtoStr=None,
+                 misracstyle=None,
+                 misracppstyle=None,
                  **kwargs
                  ):
         super().__init__(**kwargs)
@@ -33,6 +41,7 @@ class DGeneratorOptions(GeneratorOptions):
         self.apientry = apientry
         self.apientryp = apientryp
         self.alignFuncParam = alignFuncParam
+        self.appendHandleId = appendHandleId
         self.codeGenerator = True
 
 
@@ -68,9 +77,15 @@ class DOutputGenerator(OutputGenerator):
         self.global_cmds = []
         self.instance_cmds = []
         self.device_cmds = []
+        
+        self.handle_types = set()
 
     def mapDType(self, typeName):
         """Map C types to D types."""
+        # Optional Handle ID suffix
+        if self.genOpts.appendHandleId and typeName in self.handle_types:
+            return typeName + 'Id'
+            
         mapping = {
             'uint32_t': 'uint',
             'uint64_t': 'ulong',
@@ -389,6 +404,9 @@ class DOutputGenerator(OutputGenerator):
                             params.append(self.mapDType(p))
                 body = f"alias {name} = {ret_type} function({', '.join(params)});"
         elif category == 'handle':
+            self.handle_types.add(name)
+            if self.genOpts.appendHandleId:
+                name = name + 'Id'
             # Always use opaque pointers for strict type safety
             body = f"struct {name}_handle; alias {name} = {name}_handle*;"
         elif category == 'basetype':
