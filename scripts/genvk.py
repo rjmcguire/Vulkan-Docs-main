@@ -686,6 +686,39 @@ def makeGenOpts(args):
             misracppstyle     = misracppstyle)
         ]
 
+    genOpts['vulkan_oo_ids.d'] = [
+          DOOOutputGenerator,
+          DGeneratorOptions(
+            conventions       = conventions,
+            filename          = 'vulkan_oo_ids.d',
+            directory         = directory,
+            genpath           = None,
+            apiname           = defaultAPIName,
+            mergeApiNames     = mergeApiNames,
+            mergeInternalApis = mergeInternalApis,
+            profile           = None,
+            versions          = featuresPat,
+            emitversions      = featuresPat,
+            defaultExtensions = defaultExtensions,
+            addExtensions     = addExtensionsPat,
+            removeExtensions  = removeExtensionsPat,
+            emitExtensions    = emitExtensionsPat,
+            prefixText        = prefixStrings + vkPrefixStrings,
+            genFuncPointers   = True,
+            # Pass dummy C args to avoid base class error since DGeneratorOptions handles them
+            protectFile       = protectFile,
+            protectFeature    = False,
+            protectProto      = '#ifndef',
+            protectProtoStr   = 'VK_NO_PROTOTYPES',
+            apicall           = 'VKAPI_ATTR ',
+            apientry          = 'VKAPI_CALL ',
+            apientryp         = 'VKAPI_PTR *',
+            alignFuncParam    = 48,
+            misracstyle       = misracstyle,
+            misracppstyle     = misracppstyle,
+            appendHandleId    = True)
+        ]
+
     genOpts['vulkan.d'] = [
           DOutputGenerator,
           DGeneratorOptions(

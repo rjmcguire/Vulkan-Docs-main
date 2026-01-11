@@ -51,6 +51,19 @@ class DOOOutputGenerator(DOutputGenerator):
         # Initialize default classes including a global one
         self.classes['Global'] = {'methods': [], 'parent': None}
 
+    def getHandleType(self, handleName):
+        """Returns the handle type name, optionally appending Id."""
+        if self.genOpts.appendHandleId and handleName in self.PARENTS:
+            return handleName + 'Id'
+        # Also check if it looks like a handle but isn't in PARENTS (unlikely for dispatchable, but possible)
+        if self.genOpts.appendHandleId and handleName.startswith('Vk') and not handleName.endswith('Id'):
+             # Heuristic: if it's in PARENTS or we know it's a handle
+             # Ideally we check self.handle_types from parent, but that requires successful parsing
+             # For now, rely on PARENTS keys which cover all dispatchable and most nondispatchable handles.
+             pass
+        # Actually, self.PARENTS only has the mapping. Let's assume if it is a key in PARENTS it is a handle.
+        return handleName
+
     def beginFile(self, genOpts):
         # We don't call super().beginFile because we don't want the flat API header
         # Instead we just setup our internal state
@@ -63,8 +76,17 @@ class DOOOutputGenerator(DOutputGenerator):
             filename = os.path.join(genOpts.directory, filename)
         self.outFile = open(filename, 'w', encoding='utf-8')
         
-        write("module vulkan_oo;", file=self.outFile)
-        write("public import vulkan;", file=self.outFile)
+        # Module name is filename without extension
+        moduleName = os.path.splitext(filename)[0]
+        # if path involved, split
+        moduleName = os.path.basename(moduleName)
+        
+        write(f"module {moduleName};", file=self.outFile)
+        
+        if genOpts.appendHandleId:
+             write("public import vulkan_ids;", file=self.outFile)
+        else:
+             write("public import vulkan;", file=self.outFile)
         
         write("\n// Forward declarations", file=self.outFile)
         for clsName in sorted(self.PARENTS.keys()):
@@ -97,7 +119,10 @@ class DOOOutputGenerator(DOutputGenerator):
             simpleName = simpleName[2:]
             
         write(f"\nclass {simpleName} {{", file=self.outFile)
-        write(f"    {clsName} handle;", file=self.outFile)
+        
+        # Handle Type
+        handleType = self.getHandleType(clsName)
+        write(f"    {handleType} handle;", file=self.outFile)
         
         # Parent Logic
         parentHandle = self.PARENTS.get(clsName)
@@ -108,12 +133,12 @@ class DOOOutputGenerator(DOutputGenerator):
         
         # Constructor
         if simpleParent:
-             write(f"    this({clsName} handle, {simpleParent} parentRef) {{", file=self.outFile)
+             write(f"    this({handleType} handle, {simpleParent} parentRef) {{", file=self.outFile)
              write(f"        this.handle = handle;", file=self.outFile)
              write(f"        this.parentRef = parentRef;", file=self.outFile)
              write(f"    }}", file=self.outFile)
         else:
-             write(f"    this({clsName} handle) {{", file=self.outFile)
+             write(f"    this({handleType} handle) {{", file=self.outFile)
              write(f"        this.handle = handle;", file=self.outFile)
              write(f"    }}", file=self.outFile)
         
@@ -206,6 +231,12 @@ class DOOOutputGenerator(DOutputGenerator):
                 continue
                 
             # Use self.makeDParamDecl(param) from parent
+            # BUT we need to intercept handle types in params!
+            # Since makeDParamDecl is in dgenerator.py and we don't want to duplicate it ALL,
+            # we rely on it. However, dgenerator.py's makeDParamDecl uses mapDType.
+            # DOutputGenerator.mapDType checks self.genOpts.appendHandleId and adds Id suffix.
+            # So dParams should be correct automatically if we passed appendHandleId to options!
+            
             decl = self.makeDParamDecl(param) # This returns "Type Name"
             
             # Heuristic for detecting parent handle parameter
@@ -219,15 +250,29 @@ class DOOOutputGenerator(DOutputGenerator):
             
         # Return Type Transformation
         effectiveRetType = retType
+        
+        # Logic for factory return types
         if factoryHandle:
             # simpleName = Image
+            # output handle type?
+            # factoryHandle is like VkImage. 
+            # We want to return 'Image' class.
             effectiveRetType = factoryHandle[2:] if factoryHandle.startswith('Vk') else factoryHandle
-            
+        
+        # Also need to handle regular return types that are handles? 
+        # e.g. VkResult is fine. But what if it returns VkImage handle directly? (rare in Vulkan)
+        
         retDecl = effectiveRetType + " " if (hasReturn or factoryHandle) else "void "
         write(f"    {retDecl}{methodName}({', '.join(dParams)}) {{", file=self.outFile)
         
         if factoryHandle:
-            write(f"        {factoryHandle} h;", file=self.outFile)
+            # factoryHandle needs to be the actual C type.
+            # If appendHandleId is on, makeDParamDecl returns VkImageId.
+            # But here we are declaring a local variable to pass to C.
+            # vulkan_ids functions expect VkImageId*.
+            
+            localHandleType = self.getHandleType(factoryHandle)
+            write(f"        {localHandleType} h;", file=self.outFile)
             write(f"        vulkan.{cmdName}({', '.join(cCallArgs)});", file=self.outFile)
             # return new Image(h, this)
             write(f"        return new {effectiveRetType}(h, this);", file=self.outFile)
