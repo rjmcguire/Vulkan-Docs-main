@@ -32,6 +32,9 @@ class DGeneratorOptions(GeneratorOptions):
                  protectProtoStr=None,
                  misracstyle=None,
                  misracppstyle=None,
+                 moduleName='vulkan_api',
+                 imports=None,
+                 manualVideoTypes=False,
                  **kwargs
                  ):
         super().__init__(**kwargs)
@@ -42,6 +45,9 @@ class DGeneratorOptions(GeneratorOptions):
         self.apientryp = apientryp
         self.alignFuncParam = alignFuncParam
         self.appendHandleId = appendHandleId
+        self.moduleName = moduleName
+        self.imports = imports if imports else []
+        self.manualVideoTypes = manualVideoTypes
         self.codeGenerator = True
 
 
@@ -220,8 +226,10 @@ class DOutputGenerator(OutputGenerator):
             for s in genOpts.prefixText:
                 write(s, file=self.outFile)
         self.newline()
-        write('module vulkan_api;', file=self.outFile)
+        write(f'module {genOpts.moduleName};', file=self.outFile)
         self.newline()
+        for imp in genOpts.imports:
+             write(f'public import {imp};', file=self.outFile)
         write('import std.bitmanip;', file=self.outFile)
         write("import std.string;", file=self.outFile)
         write("import core.sys.windows.windows;", file=self.outFile)
@@ -419,6 +427,10 @@ class DOutputGenerator(OutputGenerator):
                 body = f"alias {name} = {self.mapDType(type_inner.text)};"
         elif category is None and requires and requires.startswith('vk_video/'):
             # External video codec types - provide opaque definitions for compilation
+            # unless we are manually handling them (e.g. by importing a video module)
+            if self.genOpts.manualVideoTypes:
+                 return
+
             if any(x in name for x in ('Idc', 'Profile', 'Level', 'Type', 'SliceType')):
                 body = f"alias {name} = int;"
             else:

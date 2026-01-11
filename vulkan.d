@@ -10,48 +10,75 @@
 */
 
 
-module vulkan;
+module vulkan_api;
+
+public import vulkan_video;
+import std.bitmanip;
+import std.string;
+import core.sys.windows.windows;
+import core.sys.posix.dlfcn;
+
+extern(System) void sharedStub() {
+    import std.stdio;
+    stderr.writeln("Missing symbol called");
+    assert(0, "Attempted to call a missing Vulkan function");
+}
 
 extern(System):
 
 
 // VK_VERSION_1_0
 enum VK_USE_64_BIT_PTR_DEFINES = 1;
-enum VK_NULL_HANDLE = nullptr;
+enum VK_NULL_HANDLE = null;
+enum VK_FALSE = 0;
+enum VK_LOD_CLAMP_NONE = 1000.0F;
+enum VK_QUEUE_FAMILY_IGNORED = ~0U;
+enum VK_REMAINING_ARRAY_LAYERS = ~0U;
+enum VK_REMAINING_MIP_LEVELS = ~0U;
+enum VK_TRUE = 1;
+enum VK_WHOLE_SIZE = ~0uL;
+enum VK_MAX_MEMORY_TYPES = 32;
+enum VK_MAX_PHYSICAL_DEVICE_NAME_SIZE = 256;
+enum VK_UUID_SIZE = 16;
+enum VK_MAX_EXTENSION_NAME_SIZE = 256;
+enum VK_MAX_DESCRIPTION_SIZE = 256;
+enum VK_MAX_MEMORY_HEAPS = 16;
 uint VK_MAKE_API_VERSION(uint variant, uint major, uint minor, uint patch) { return (variant << 29) | (major << 22) | (minor << 12) | patch; }
-enum VK_API_VERSION = VK_MAKE_API_VERSION(0, 1, 0, 0) // Patch version should always be set to 0;
+enum VK_API_VERSION = VK_MAKE_API_VERSION(0, 1, 0, 0);
 enum VK_HEADER_VERSION = 337;
 enum VK_HEADER_VERSION_COMPLETE = VK_MAKE_API_VERSION(0, 1, 4, VK_HEADER_VERSION);
+enum VK_ATTACHMENT_UNUSED = ~0U;
+enum VK_SUBPASS_EXTERNAL = ~0U;
 alias VkBool32 = uint;
 alias VkDeviceAddress = ulong;
 alias VkDeviceSize = ulong;
 alias VkFlags = uint;
 alias VkSampleMask = uint;
-alias VkBuffer = ulong;
-alias VkImage = ulong;
+struct VkBuffer_handle; alias VkBuffer = VkBuffer_handle*;
+struct VkImage_handle; alias VkImage = VkImage_handle*;
 struct VkInstance_handle; alias VkInstance = VkInstance_handle*;
 struct VkPhysicalDevice_handle; alias VkPhysicalDevice = VkPhysicalDevice_handle*;
 struct VkDevice_handle; alias VkDevice = VkDevice_handle*;
 struct VkQueue_handle; alias VkQueue = VkQueue_handle*;
-alias VkSemaphore = ulong;
+struct VkSemaphore_handle; alias VkSemaphore = VkSemaphore_handle*;
 struct VkCommandBuffer_handle; alias VkCommandBuffer = VkCommandBuffer_handle*;
-alias VkFence = ulong;
-alias VkDeviceMemory = ulong;
-alias VkQueryPool = ulong;
-alias VkImageView = ulong;
-alias VkCommandPool = ulong;
-alias VkRenderPass = ulong;
-alias VkFramebuffer = ulong;
-alias VkEvent = ulong;
-alias VkBufferView = ulong;
-alias VkShaderModule = ulong;
-alias VkPipelineCache = ulong;
-alias VkPipelineLayout = ulong;
-alias VkPipeline = ulong;
-alias VkDescriptorSetLayout = ulong;
-alias VkSampler = ulong;
-alias VkDescriptorSet = ulong;
-alias VkDescriptorPool = ulong;
+struct VkFence_handle; alias VkFence = VkFence_handle*;
+struct VkDeviceMemory_handle; alias VkDeviceMemory = VkDeviceMemory_handle*;
+struct VkQueryPool_handle; alias VkQueryPool = VkQueryPool_handle*;
+struct VkImageView_handle; alias VkImageView = VkImageView_handle*;
+struct VkCommandPool_handle; alias VkCommandPool = VkCommandPool_handle*;
+struct VkRenderPass_handle; alias VkRenderPass = VkRenderPass_handle*;
+struct VkFramebuffer_handle; alias VkFramebuffer = VkFramebuffer_handle*;
+struct VkEvent_handle; alias VkEvent = VkEvent_handle*;
+struct VkBufferView_handle; alias VkBufferView = VkBufferView_handle*;
+struct VkShaderModule_handle; alias VkShaderModule = VkShaderModule_handle*;
+struct VkPipelineCache_handle; alias VkPipelineCache = VkPipelineCache_handle*;
+struct VkPipelineLayout_handle; alias VkPipelineLayout = VkPipelineLayout_handle*;
+struct VkPipeline_handle; alias VkPipeline = VkPipeline_handle*;
+struct VkDescriptorSetLayout_handle; alias VkDescriptorSetLayout = VkDescriptorSetLayout_handle*;
+struct VkSampler_handle; alias VkSampler = VkSampler_handle*;
+struct VkDescriptorSet_handle; alias VkDescriptorSet = VkDescriptorSet_handle*;
+struct VkDescriptorPool_handle; alias VkDescriptorPool = VkDescriptorPool_handle*;
 enum VkResult {
     VK_SUCCESS = 0,
     VK_NOT_READY = 1,
@@ -4149,147 +4176,150 @@ alias PFN_vkCmdResolveImage = void function(VkCommandBuffer commandBuffer, VkIma
 alias PFN_vkCmdBeginRenderPass = void function(VkCommandBuffer commandBuffer, const(VkRenderPassBeginInfo)* pRenderPassBegin, VkSubpassContents contents);
 alias PFN_vkCmdNextSubpass = void function(VkCommandBuffer commandBuffer, VkSubpassContents contents);
 alias PFN_vkCmdEndRenderPass = void function(VkCommandBuffer commandBuffer);
-VkResult vkCreateInstance(const(VkInstanceCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkInstance* pInstance);
-void vkDestroyInstance(VkInstance instance, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkEnumeratePhysicalDevices(VkInstance instance, uint* pPhysicalDeviceCount, VkPhysicalDevice* pPhysicalDevices);
-void vkGetPhysicalDeviceFeatures(VkPhysicalDevice physicalDevice, VkPhysicalDeviceFeatures* pFeatures);
-void vkGetPhysicalDeviceFormatProperties(VkPhysicalDevice physicalDevice, VkFormat format, VkFormatProperties* pFormatProperties);
-VkResult vkGetPhysicalDeviceImageFormatProperties(VkPhysicalDevice physicalDevice, VkFormat format, VkImageType type, VkImageTiling tiling, VkImageUsageFlags usage, VkImageCreateFlags flags, VkImageFormatProperties* pImageFormatProperties);
-void vkGetPhysicalDeviceProperties(VkPhysicalDevice physicalDevice, VkPhysicalDeviceProperties* pProperties);
-void vkGetPhysicalDeviceQueueFamilyProperties(VkPhysicalDevice physicalDevice, uint* pQueueFamilyPropertyCount, VkQueueFamilyProperties* pQueueFamilyProperties);
-void vkGetPhysicalDeviceMemoryProperties(VkPhysicalDevice physicalDevice, VkPhysicalDeviceMemoryProperties* pMemoryProperties);
-PFN_vkVoidFunction vkGetInstanceProcAddr(VkInstance instance, const(char)* pName);
-PFN_vkVoidFunction vkGetDeviceProcAddr(VkDevice device, const(char)* pName);
-VkResult vkCreateDevice(VkPhysicalDevice physicalDevice, const(VkDeviceCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDevice* pDevice);
-void vkDestroyDevice(VkDevice device, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkEnumerateInstanceExtensionProperties(const(char)* pLayerName, uint* pPropertyCount, VkExtensionProperties* pProperties);
-VkResult vkEnumerateDeviceExtensionProperties(VkPhysicalDevice physicalDevice, const(char)* pLayerName, uint* pPropertyCount, VkExtensionProperties* pProperties);
-VkResult vkEnumerateInstanceLayerProperties(uint* pPropertyCount, VkLayerProperties* pProperties);
-VkResult vkEnumerateDeviceLayerProperties(VkPhysicalDevice physicalDevice, uint* pPropertyCount, VkLayerProperties* pProperties);
-void vkGetDeviceQueue(VkDevice device, uint queueFamilyIndex, uint queueIndex, VkQueue* pQueue);
-VkResult vkQueueSubmit(VkQueue queue, uint submitCount, const(VkSubmitInfo)* pSubmits, VkFence fence);
-VkResult vkQueueWaitIdle(VkQueue queue);
-VkResult vkDeviceWaitIdle(VkDevice device);
-VkResult vkAllocateMemory(VkDevice device, const(VkMemoryAllocateInfo)* pAllocateInfo, const(VkAllocationCallbacks)* pAllocator, VkDeviceMemory* pMemory);
-void vkFreeMemory(VkDevice device, VkDeviceMemory memory, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkMapMemory(VkDevice device, VkDeviceMemory memory, VkDeviceSize offset, VkDeviceSize size, VkMemoryMapFlags flags, void** ppData);
-void vkUnmapMemory(VkDevice device, VkDeviceMemory memory);
-VkResult vkFlushMappedMemoryRanges(VkDevice device, uint memoryRangeCount, const(VkMappedMemoryRange)* pMemoryRanges);
-VkResult vkInvalidateMappedMemoryRanges(VkDevice device, uint memoryRangeCount, const(VkMappedMemoryRange)* pMemoryRanges);
-void vkGetDeviceMemoryCommitment(VkDevice device, VkDeviceMemory memory, VkDeviceSize* pCommittedMemoryInBytes);
-VkResult vkBindBufferMemory(VkDevice device, VkBuffer buffer, VkDeviceMemory memory, VkDeviceSize memoryOffset);
-VkResult vkBindImageMemory(VkDevice device, VkImage image, VkDeviceMemory memory, VkDeviceSize memoryOffset);
-void vkGetBufferMemoryRequirements(VkDevice device, VkBuffer buffer, VkMemoryRequirements* pMemoryRequirements);
-void vkGetImageMemoryRequirements(VkDevice device, VkImage image, VkMemoryRequirements* pMemoryRequirements);
-void vkGetImageSparseMemoryRequirements(VkDevice device, VkImage image, uint* pSparseMemoryRequirementCount, VkSparseImageMemoryRequirements* pSparseMemoryRequirements);
-void vkGetPhysicalDeviceSparseImageFormatProperties(VkPhysicalDevice physicalDevice, VkFormat format, VkImageType type, VkSampleCountFlagBits samples, VkImageUsageFlags usage, VkImageTiling tiling, uint* pPropertyCount, VkSparseImageFormatProperties* pProperties);
-VkResult vkQueueBindSparse(VkQueue queue, uint bindInfoCount, const(VkBindSparseInfo)* pBindInfo, VkFence fence);
-VkResult vkCreateFence(VkDevice device, const(VkFenceCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkFence* pFence);
-void vkDestroyFence(VkDevice device, VkFence fence, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkResetFences(VkDevice device, uint fenceCount, const(VkFence)* pFences);
-VkResult vkGetFenceStatus(VkDevice device, VkFence fence);
-VkResult vkWaitForFences(VkDevice device, uint fenceCount, const(VkFence)* pFences, VkBool32 waitAll, ulong timeout);
-VkResult vkCreateSemaphore(VkDevice device, const(VkSemaphoreCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkSemaphore* pSemaphore);
-void vkDestroySemaphore(VkDevice device, VkSemaphore semaphore, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkCreateQueryPool(VkDevice device, const(VkQueryPoolCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkQueryPool* pQueryPool);
-void vkDestroyQueryPool(VkDevice device, VkQueryPool queryPool, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkGetQueryPoolResults(VkDevice device, VkQueryPool queryPool, uint firstQuery, uint queryCount, size_t dataSize, void* pData, VkDeviceSize stride, VkQueryResultFlags flags);
-VkResult vkCreateBuffer(VkDevice device, const(VkBufferCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkBuffer* pBuffer);
-void vkDestroyBuffer(VkDevice device, VkBuffer buffer, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkCreateImage(VkDevice device, const(VkImageCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkImage* pImage);
-void vkDestroyImage(VkDevice device, VkImage image, const(VkAllocationCallbacks)* pAllocator);
-void vkGetImageSubresourceLayout(VkDevice device, VkImage image, const(VkImageSubresource)* pSubresource, VkSubresourceLayout* pLayout);
-VkResult vkCreateImageView(VkDevice device, const(VkImageViewCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkImageView* pView);
-void vkDestroyImageView(VkDevice device, VkImageView imageView, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkCreateCommandPool(VkDevice device, const(VkCommandPoolCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkCommandPool* pCommandPool);
-void vkDestroyCommandPool(VkDevice device, VkCommandPool commandPool, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkResetCommandPool(VkDevice device, VkCommandPool commandPool, VkCommandPoolResetFlags flags);
-VkResult vkAllocateCommandBuffers(VkDevice device, const(VkCommandBufferAllocateInfo)* pAllocateInfo, VkCommandBuffer* pCommandBuffers);
-void vkFreeCommandBuffers(VkDevice device, VkCommandPool commandPool, uint commandBufferCount, const(VkCommandBuffer)* pCommandBuffers);
-VkResult vkBeginCommandBuffer(VkCommandBuffer commandBuffer, const(VkCommandBufferBeginInfo)* pBeginInfo);
-VkResult vkEndCommandBuffer(VkCommandBuffer commandBuffer);
-VkResult vkResetCommandBuffer(VkCommandBuffer commandBuffer, VkCommandBufferResetFlags flags);
-void vkCmdCopyBuffer(VkCommandBuffer commandBuffer, VkBuffer srcBuffer, VkBuffer dstBuffer, uint regionCount, const(VkBufferCopy)* pRegions);
-void vkCmdCopyImage(VkCommandBuffer commandBuffer, VkImage srcImage, VkImageLayout srcImageLayout, VkImage dstImage, VkImageLayout dstImageLayout, uint regionCount, const(VkImageCopy)* pRegions);
-void vkCmdCopyBufferToImage(VkCommandBuffer commandBuffer, VkBuffer srcBuffer, VkImage dstImage, VkImageLayout dstImageLayout, uint regionCount, const(VkBufferImageCopy)* pRegions);
-void vkCmdCopyImageToBuffer(VkCommandBuffer commandBuffer, VkImage srcImage, VkImageLayout srcImageLayout, VkBuffer dstBuffer, uint regionCount, const(VkBufferImageCopy)* pRegions);
-void vkCmdUpdateBuffer(VkCommandBuffer commandBuffer, VkBuffer dstBuffer, VkDeviceSize dstOffset, VkDeviceSize dataSize, const(void)* pData);
-void vkCmdFillBuffer(VkCommandBuffer commandBuffer, VkBuffer dstBuffer, VkDeviceSize dstOffset, VkDeviceSize size, uint data);
-void vkCmdPipelineBarrier(VkCommandBuffer commandBuffer, VkPipelineStageFlags srcStageMask, VkPipelineStageFlags dstStageMask, VkDependencyFlags dependencyFlags, uint memoryBarrierCount, const(VkMemoryBarrier)* pMemoryBarriers, uint bufferMemoryBarrierCount, const(VkBufferMemoryBarrier)* pBufferMemoryBarriers, uint imageMemoryBarrierCount, const(VkImageMemoryBarrier)* pImageMemoryBarriers);
-void vkCmdBeginQuery(VkCommandBuffer commandBuffer, VkQueryPool queryPool, uint query, VkQueryControlFlags flags);
-void vkCmdEndQuery(VkCommandBuffer commandBuffer, VkQueryPool queryPool, uint query);
-void vkCmdResetQueryPool(VkCommandBuffer commandBuffer, VkQueryPool queryPool, uint firstQuery, uint queryCount);
-void vkCmdWriteTimestamp(VkCommandBuffer commandBuffer, VkPipelineStageFlagBits pipelineStage, VkQueryPool queryPool, uint query);
-void vkCmdCopyQueryPoolResults(VkCommandBuffer commandBuffer, VkQueryPool queryPool, uint firstQuery, uint queryCount, VkBuffer dstBuffer, VkDeviceSize dstOffset, VkDeviceSize stride, VkQueryResultFlags flags);
-void vkCmdExecuteCommands(VkCommandBuffer commandBuffer, uint commandBufferCount, const(VkCommandBuffer)* pCommandBuffers);
-VkResult vkCreateEvent(VkDevice device, const(VkEventCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkEvent* pEvent);
-void vkDestroyEvent(VkDevice device, VkEvent event, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkGetEventStatus(VkDevice device, VkEvent event);
-VkResult vkSetEvent(VkDevice device, VkEvent event);
-VkResult vkResetEvent(VkDevice device, VkEvent event);
-VkResult vkCreateBufferView(VkDevice device, const(VkBufferViewCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkBufferView* pView);
-void vkDestroyBufferView(VkDevice device, VkBufferView bufferView, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkCreateShaderModule(VkDevice device, const(VkShaderModuleCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkShaderModule* pShaderModule);
-void vkDestroyShaderModule(VkDevice device, VkShaderModule shaderModule, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkCreatePipelineCache(VkDevice device, const(VkPipelineCacheCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkPipelineCache* pPipelineCache);
-void vkDestroyPipelineCache(VkDevice device, VkPipelineCache pipelineCache, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkGetPipelineCacheData(VkDevice device, VkPipelineCache pipelineCache, size_t* pDataSize, void* pData);
-VkResult vkMergePipelineCaches(VkDevice device, VkPipelineCache dstCache, uint srcCacheCount, const(VkPipelineCache)* pSrcCaches);
-VkResult vkCreateComputePipelines(VkDevice device, VkPipelineCache pipelineCache, uint createInfoCount, const(VkComputePipelineCreateInfo)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator, VkPipeline* pPipelines);
-void vkDestroyPipeline(VkDevice device, VkPipeline pipeline, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkCreatePipelineLayout(VkDevice device, const(VkPipelineLayoutCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkPipelineLayout* pPipelineLayout);
-void vkDestroyPipelineLayout(VkDevice device, VkPipelineLayout pipelineLayout, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkCreateSampler(VkDevice device, const(VkSamplerCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkSampler* pSampler);
-void vkDestroySampler(VkDevice device, VkSampler sampler, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkCreateDescriptorSetLayout(VkDevice device, const(VkDescriptorSetLayoutCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDescriptorSetLayout* pSetLayout);
-void vkDestroyDescriptorSetLayout(VkDevice device, VkDescriptorSetLayout descriptorSetLayout, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkCreateDescriptorPool(VkDevice device, const(VkDescriptorPoolCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDescriptorPool* pDescriptorPool);
-void vkDestroyDescriptorPool(VkDevice device, VkDescriptorPool descriptorPool, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkResetDescriptorPool(VkDevice device, VkDescriptorPool descriptorPool, VkDescriptorPoolResetFlags flags);
-VkResult vkAllocateDescriptorSets(VkDevice device, const(VkDescriptorSetAllocateInfo)* pAllocateInfo, VkDescriptorSet* pDescriptorSets);
-VkResult vkFreeDescriptorSets(VkDevice device, VkDescriptorPool descriptorPool, uint descriptorSetCount, const(VkDescriptorSet)* pDescriptorSets);
-void vkUpdateDescriptorSets(VkDevice device, uint descriptorWriteCount, const(VkWriteDescriptorSet)* pDescriptorWrites, uint descriptorCopyCount, const(VkCopyDescriptorSet)* pDescriptorCopies);
-void vkCmdBindPipeline(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipeline pipeline);
-void vkCmdBindDescriptorSets(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipelineLayout layout, uint firstSet, uint descriptorSetCount, const(VkDescriptorSet)* pDescriptorSets, uint dynamicOffsetCount, const(uint)* pDynamicOffsets);
-void vkCmdClearColorImage(VkCommandBuffer commandBuffer, VkImage image, VkImageLayout imageLayout, const(VkClearColorValue)* pColor, uint rangeCount, const(VkImageSubresourceRange)* pRanges);
-void vkCmdDispatch(VkCommandBuffer commandBuffer, uint groupCountX, uint groupCountY, uint groupCountZ);
-void vkCmdDispatchIndirect(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset);
-void vkCmdSetEvent(VkCommandBuffer commandBuffer, VkEvent event, VkPipelineStageFlags stageMask);
-void vkCmdResetEvent(VkCommandBuffer commandBuffer, VkEvent event, VkPipelineStageFlags stageMask);
-void vkCmdWaitEvents(VkCommandBuffer commandBuffer, uint eventCount, const(VkEvent)* pEvents, VkPipelineStageFlags srcStageMask, VkPipelineStageFlags dstStageMask, uint memoryBarrierCount, const(VkMemoryBarrier)* pMemoryBarriers, uint bufferMemoryBarrierCount, const(VkBufferMemoryBarrier)* pBufferMemoryBarriers, uint imageMemoryBarrierCount, const(VkImageMemoryBarrier)* pImageMemoryBarriers);
-void vkCmdPushConstants(VkCommandBuffer commandBuffer, VkPipelineLayout layout, VkShaderStageFlags stageFlags, uint offset, uint size, const(void)* pValues);
-VkResult vkCreateGraphicsPipelines(VkDevice device, VkPipelineCache pipelineCache, uint createInfoCount, const(VkGraphicsPipelineCreateInfo)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator, VkPipeline* pPipelines);
-VkResult vkCreateFramebuffer(VkDevice device, const(VkFramebufferCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkFramebuffer* pFramebuffer);
-void vkDestroyFramebuffer(VkDevice device, VkFramebuffer framebuffer, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkCreateRenderPass(VkDevice device, const(VkRenderPassCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkRenderPass* pRenderPass);
-void vkDestroyRenderPass(VkDevice device, VkRenderPass renderPass, const(VkAllocationCallbacks)* pAllocator);
-void vkGetRenderAreaGranularity(VkDevice device, VkRenderPass renderPass, VkExtent2D* pGranularity);
-void vkCmdSetViewport(VkCommandBuffer commandBuffer, uint firstViewport, uint viewportCount, const(VkViewport)* pViewports);
-void vkCmdSetScissor(VkCommandBuffer commandBuffer, uint firstScissor, uint scissorCount, const(VkRect2D)* pScissors);
-void vkCmdSetLineWidth(VkCommandBuffer commandBuffer, float lineWidth);
-void vkCmdSetDepthBias(VkCommandBuffer commandBuffer, float depthBiasConstantFactor, float depthBiasClamp, float depthBiasSlopeFactor);
-void vkCmdSetBlendConstants(VkCommandBuffer commandBuffer, const(float[4]) blendConstants);
-void vkCmdSetDepthBounds(VkCommandBuffer commandBuffer, float minDepthBounds, float maxDepthBounds);
-void vkCmdSetStencilCompareMask(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask, uint compareMask);
-void vkCmdSetStencilWriteMask(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask, uint writeMask);
-void vkCmdSetStencilReference(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask, uint reference);
-void vkCmdBindIndexBuffer(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, VkIndexType indexType);
-void vkCmdBindVertexBuffers(VkCommandBuffer commandBuffer, uint firstBinding, uint bindingCount, const(VkBuffer)* pBuffers, const(VkDeviceSize)* pOffsets);
-void vkCmdDraw(VkCommandBuffer commandBuffer, uint vertexCount, uint instanceCount, uint firstVertex, uint firstInstance);
-void vkCmdDrawIndexed(VkCommandBuffer commandBuffer, uint indexCount, uint instanceCount, uint firstIndex, int vertexOffset, uint firstInstance);
-void vkCmdDrawIndirect(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, uint drawCount, uint stride);
-void vkCmdDrawIndexedIndirect(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, uint drawCount, uint stride);
-void vkCmdBlitImage(VkCommandBuffer commandBuffer, VkImage srcImage, VkImageLayout srcImageLayout, VkImage dstImage, VkImageLayout dstImageLayout, uint regionCount, const(VkImageBlit)* pRegions, VkFilter filter);
-void vkCmdClearDepthStencilImage(VkCommandBuffer commandBuffer, VkImage image, VkImageLayout imageLayout, const(VkClearDepthStencilValue)* pDepthStencil, uint rangeCount, const(VkImageSubresourceRange)* pRanges);
-void vkCmdClearAttachments(VkCommandBuffer commandBuffer, uint attachmentCount, const(VkClearAttachment)* pAttachments, uint rectCount, const(VkClearRect)* pRects);
-void vkCmdResolveImage(VkCommandBuffer commandBuffer, VkImage srcImage, VkImageLayout srcImageLayout, VkImage dstImage, VkImageLayout dstImageLayout, uint regionCount, const(VkImageResolve)* pRegions);
-void vkCmdBeginRenderPass(VkCommandBuffer commandBuffer, const(VkRenderPassBeginInfo)* pRenderPassBegin, VkSubpassContents contents);
-void vkCmdNextSubpass(VkCommandBuffer commandBuffer, VkSubpassContents contents);
-void vkCmdEndRenderPass(VkCommandBuffer commandBuffer);
+__gshared PFN_vkCreateInstance vkCreateInstance;
+__gshared PFN_vkDestroyInstance vkDestroyInstance;
+__gshared PFN_vkEnumeratePhysicalDevices vkEnumeratePhysicalDevices;
+__gshared PFN_vkGetPhysicalDeviceFeatures vkGetPhysicalDeviceFeatures;
+__gshared PFN_vkGetPhysicalDeviceFormatProperties vkGetPhysicalDeviceFormatProperties;
+__gshared PFN_vkGetPhysicalDeviceImageFormatProperties vkGetPhysicalDeviceImageFormatProperties;
+__gshared PFN_vkGetPhysicalDeviceProperties vkGetPhysicalDeviceProperties;
+__gshared PFN_vkGetPhysicalDeviceQueueFamilyProperties vkGetPhysicalDeviceQueueFamilyProperties;
+__gshared PFN_vkGetPhysicalDeviceMemoryProperties vkGetPhysicalDeviceMemoryProperties;
+__gshared PFN_vkGetInstanceProcAddr vkGetInstanceProcAddr;
+__gshared PFN_vkGetDeviceProcAddr vkGetDeviceProcAddr;
+__gshared PFN_vkCreateDevice vkCreateDevice;
+__gshared PFN_vkDestroyDevice vkDestroyDevice;
+__gshared PFN_vkEnumerateInstanceExtensionProperties vkEnumerateInstanceExtensionProperties;
+__gshared PFN_vkEnumerateDeviceExtensionProperties vkEnumerateDeviceExtensionProperties;
+__gshared PFN_vkEnumerateInstanceLayerProperties vkEnumerateInstanceLayerProperties;
+__gshared PFN_vkEnumerateDeviceLayerProperties vkEnumerateDeviceLayerProperties;
+__gshared PFN_vkGetDeviceQueue vkGetDeviceQueue;
+__gshared PFN_vkQueueSubmit vkQueueSubmit;
+__gshared PFN_vkQueueWaitIdle vkQueueWaitIdle;
+__gshared PFN_vkDeviceWaitIdle vkDeviceWaitIdle;
+__gshared PFN_vkAllocateMemory vkAllocateMemory;
+__gshared PFN_vkFreeMemory vkFreeMemory;
+__gshared PFN_vkMapMemory vkMapMemory;
+__gshared PFN_vkUnmapMemory vkUnmapMemory;
+__gshared PFN_vkFlushMappedMemoryRanges vkFlushMappedMemoryRanges;
+__gshared PFN_vkInvalidateMappedMemoryRanges vkInvalidateMappedMemoryRanges;
+__gshared PFN_vkGetDeviceMemoryCommitment vkGetDeviceMemoryCommitment;
+__gshared PFN_vkBindBufferMemory vkBindBufferMemory;
+__gshared PFN_vkBindImageMemory vkBindImageMemory;
+__gshared PFN_vkGetBufferMemoryRequirements vkGetBufferMemoryRequirements;
+__gshared PFN_vkGetImageMemoryRequirements vkGetImageMemoryRequirements;
+__gshared PFN_vkGetImageSparseMemoryRequirements vkGetImageSparseMemoryRequirements;
+__gshared PFN_vkGetPhysicalDeviceSparseImageFormatProperties vkGetPhysicalDeviceSparseImageFormatProperties;
+__gshared PFN_vkQueueBindSparse vkQueueBindSparse;
+__gshared PFN_vkCreateFence vkCreateFence;
+__gshared PFN_vkDestroyFence vkDestroyFence;
+__gshared PFN_vkResetFences vkResetFences;
+__gshared PFN_vkGetFenceStatus vkGetFenceStatus;
+__gshared PFN_vkWaitForFences vkWaitForFences;
+__gshared PFN_vkCreateSemaphore vkCreateSemaphore;
+__gshared PFN_vkDestroySemaphore vkDestroySemaphore;
+__gshared PFN_vkCreateQueryPool vkCreateQueryPool;
+__gshared PFN_vkDestroyQueryPool vkDestroyQueryPool;
+__gshared PFN_vkGetQueryPoolResults vkGetQueryPoolResults;
+__gshared PFN_vkCreateBuffer vkCreateBuffer;
+__gshared PFN_vkDestroyBuffer vkDestroyBuffer;
+__gshared PFN_vkCreateImage vkCreateImage;
+__gshared PFN_vkDestroyImage vkDestroyImage;
+__gshared PFN_vkGetImageSubresourceLayout vkGetImageSubresourceLayout;
+__gshared PFN_vkCreateImageView vkCreateImageView;
+__gshared PFN_vkDestroyImageView vkDestroyImageView;
+__gshared PFN_vkCreateCommandPool vkCreateCommandPool;
+__gshared PFN_vkDestroyCommandPool vkDestroyCommandPool;
+__gshared PFN_vkResetCommandPool vkResetCommandPool;
+__gshared PFN_vkAllocateCommandBuffers vkAllocateCommandBuffers;
+__gshared PFN_vkFreeCommandBuffers vkFreeCommandBuffers;
+__gshared PFN_vkBeginCommandBuffer vkBeginCommandBuffer;
+__gshared PFN_vkEndCommandBuffer vkEndCommandBuffer;
+__gshared PFN_vkResetCommandBuffer vkResetCommandBuffer;
+__gshared PFN_vkCmdCopyBuffer vkCmdCopyBuffer;
+__gshared PFN_vkCmdCopyImage vkCmdCopyImage;
+__gshared PFN_vkCmdCopyBufferToImage vkCmdCopyBufferToImage;
+__gshared PFN_vkCmdCopyImageToBuffer vkCmdCopyImageToBuffer;
+__gshared PFN_vkCmdUpdateBuffer vkCmdUpdateBuffer;
+__gshared PFN_vkCmdFillBuffer vkCmdFillBuffer;
+__gshared PFN_vkCmdPipelineBarrier vkCmdPipelineBarrier;
+__gshared PFN_vkCmdBeginQuery vkCmdBeginQuery;
+__gshared PFN_vkCmdEndQuery vkCmdEndQuery;
+__gshared PFN_vkCmdResetQueryPool vkCmdResetQueryPool;
+__gshared PFN_vkCmdWriteTimestamp vkCmdWriteTimestamp;
+__gshared PFN_vkCmdCopyQueryPoolResults vkCmdCopyQueryPoolResults;
+__gshared PFN_vkCmdExecuteCommands vkCmdExecuteCommands;
+__gshared PFN_vkCreateEvent vkCreateEvent;
+__gshared PFN_vkDestroyEvent vkDestroyEvent;
+__gshared PFN_vkGetEventStatus vkGetEventStatus;
+__gshared PFN_vkSetEvent vkSetEvent;
+__gshared PFN_vkResetEvent vkResetEvent;
+__gshared PFN_vkCreateBufferView vkCreateBufferView;
+__gshared PFN_vkDestroyBufferView vkDestroyBufferView;
+__gshared PFN_vkCreateShaderModule vkCreateShaderModule;
+__gshared PFN_vkDestroyShaderModule vkDestroyShaderModule;
+__gshared PFN_vkCreatePipelineCache vkCreatePipelineCache;
+__gshared PFN_vkDestroyPipelineCache vkDestroyPipelineCache;
+__gshared PFN_vkGetPipelineCacheData vkGetPipelineCacheData;
+__gshared PFN_vkMergePipelineCaches vkMergePipelineCaches;
+__gshared PFN_vkCreateComputePipelines vkCreateComputePipelines;
+__gshared PFN_vkDestroyPipeline vkDestroyPipeline;
+__gshared PFN_vkCreatePipelineLayout vkCreatePipelineLayout;
+__gshared PFN_vkDestroyPipelineLayout vkDestroyPipelineLayout;
+__gshared PFN_vkCreateSampler vkCreateSampler;
+__gshared PFN_vkDestroySampler vkDestroySampler;
+__gshared PFN_vkCreateDescriptorSetLayout vkCreateDescriptorSetLayout;
+__gshared PFN_vkDestroyDescriptorSetLayout vkDestroyDescriptorSetLayout;
+__gshared PFN_vkCreateDescriptorPool vkCreateDescriptorPool;
+__gshared PFN_vkDestroyDescriptorPool vkDestroyDescriptorPool;
+__gshared PFN_vkResetDescriptorPool vkResetDescriptorPool;
+__gshared PFN_vkAllocateDescriptorSets vkAllocateDescriptorSets;
+__gshared PFN_vkFreeDescriptorSets vkFreeDescriptorSets;
+__gshared PFN_vkUpdateDescriptorSets vkUpdateDescriptorSets;
+__gshared PFN_vkCmdBindPipeline vkCmdBindPipeline;
+__gshared PFN_vkCmdBindDescriptorSets vkCmdBindDescriptorSets;
+__gshared PFN_vkCmdClearColorImage vkCmdClearColorImage;
+__gshared PFN_vkCmdDispatch vkCmdDispatch;
+__gshared PFN_vkCmdDispatchIndirect vkCmdDispatchIndirect;
+__gshared PFN_vkCmdSetEvent vkCmdSetEvent;
+__gshared PFN_vkCmdResetEvent vkCmdResetEvent;
+__gshared PFN_vkCmdWaitEvents vkCmdWaitEvents;
+__gshared PFN_vkCmdPushConstants vkCmdPushConstants;
+__gshared PFN_vkCreateGraphicsPipelines vkCreateGraphicsPipelines;
+__gshared PFN_vkCreateFramebuffer vkCreateFramebuffer;
+__gshared PFN_vkDestroyFramebuffer vkDestroyFramebuffer;
+__gshared PFN_vkCreateRenderPass vkCreateRenderPass;
+__gshared PFN_vkDestroyRenderPass vkDestroyRenderPass;
+__gshared PFN_vkGetRenderAreaGranularity vkGetRenderAreaGranularity;
+__gshared PFN_vkCmdSetViewport vkCmdSetViewport;
+__gshared PFN_vkCmdSetScissor vkCmdSetScissor;
+__gshared PFN_vkCmdSetLineWidth vkCmdSetLineWidth;
+__gshared PFN_vkCmdSetDepthBias vkCmdSetDepthBias;
+__gshared PFN_vkCmdSetBlendConstants vkCmdSetBlendConstants;
+__gshared PFN_vkCmdSetDepthBounds vkCmdSetDepthBounds;
+__gshared PFN_vkCmdSetStencilCompareMask vkCmdSetStencilCompareMask;
+__gshared PFN_vkCmdSetStencilWriteMask vkCmdSetStencilWriteMask;
+__gshared PFN_vkCmdSetStencilReference vkCmdSetStencilReference;
+__gshared PFN_vkCmdBindIndexBuffer vkCmdBindIndexBuffer;
+__gshared PFN_vkCmdBindVertexBuffers vkCmdBindVertexBuffers;
+__gshared PFN_vkCmdDraw vkCmdDraw;
+__gshared PFN_vkCmdDrawIndexed vkCmdDrawIndexed;
+__gshared PFN_vkCmdDrawIndirect vkCmdDrawIndirect;
+__gshared PFN_vkCmdDrawIndexedIndirect vkCmdDrawIndexedIndirect;
+__gshared PFN_vkCmdBlitImage vkCmdBlitImage;
+__gshared PFN_vkCmdClearDepthStencilImage vkCmdClearDepthStencilImage;
+__gshared PFN_vkCmdClearAttachments vkCmdClearAttachments;
+__gshared PFN_vkCmdResolveImage vkCmdResolveImage;
+__gshared PFN_vkCmdBeginRenderPass vkCmdBeginRenderPass;
+__gshared PFN_vkCmdNextSubpass vkCmdNextSubpass;
+__gshared PFN_vkCmdEndRenderPass vkCmdEndRenderPass;
 
 // VK_VERSION_1_1
-alias VkDescriptorUpdateTemplate = ulong;
-alias VkSamplerYcbcrConversion = ulong;
+enum VK_MAX_DEVICE_GROUP_SIZE = 32;
+enum VK_LUID_SIZE = 8;
+enum VK_QUEUE_FAMILY_EXTERNAL = ~1U;
+struct VkDescriptorUpdateTemplate_handle; alias VkDescriptorUpdateTemplate = VkDescriptorUpdateTemplate_handle*;
+struct VkSamplerYcbcrConversion_handle; alias VkSamplerYcbcrConversion = VkSamplerYcbcrConversion_handle*;
 enum VkPeerMemoryFeatureFlagBits {
     VK_PEER_MEMORY_FEATURE_COPY_SRC_BIT = 0x00000001,
     VK_PEER_MEMORY_FEATURE_COPY_DST_BIT = 0x00000002,
@@ -4440,7 +4470,7 @@ enum VkChromaLocation {
 enum VkPointClippingBehavior {
     VK_POINT_CLIPPING_BEHAVIOR_ALL_CLIP_PLANES = 0,
     VK_POINT_CLIPPING_BEHAVIOR_USER_CLIP_PLANES_ONLY = 1,
-    VK_POINT_CLIPPING_BEHAVIOR_ALL_CLIP_PLANES_KHR = VK_POINT_CLIPPING_BEHAVIOR_AL_CLIP_PLANES,
+    VK_POINT_CLIPPING_BEHAVIOR_ALL_CLIP_PLANES_KHR = VK_POINT_CLIPPING_BEHAVIOR_ALL_CLIP_PLANES,
     VK_POINT_CLIPPING_BEHAVIOR_USER_CLIP_PLANES_ONLY_KHR = VK_POINT_CLIPPING_BEHAVIOR_USER_CLIP_PLANES_ONLY,
 }
 enum VkTessellationDomainOrigin {
@@ -4908,36 +4938,38 @@ alias PFN_vkUpdateDescriptorSetWithTemplate = void function(VkDevice device, VkD
 alias PFN_vkGetDescriptorSetLayoutSupport = void function(VkDevice device, const(VkDescriptorSetLayoutCreateInfo)* pCreateInfo, VkDescriptorSetLayoutSupport* pSupport);
 alias PFN_vkCreateSamplerYcbcrConversion = VkResult function(VkDevice device, const(VkSamplerYcbcrConversionCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkSamplerYcbcrConversion* pYcbcrConversion);
 alias PFN_vkDestroySamplerYcbcrConversion = void function(VkDevice device, VkSamplerYcbcrConversion ycbcrConversion, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkEnumerateInstanceVersion(uint* pApiVersion);
-VkResult vkBindBufferMemory2(VkDevice device, uint bindInfoCount, const(VkBindBufferMemoryInfo)* pBindInfos);
-VkResult vkBindImageMemory2(VkDevice device, uint bindInfoCount, const(VkBindImageMemoryInfo)* pBindInfos);
-void vkGetDeviceGroupPeerMemoryFeatures(VkDevice device, uint heapIndex, uint localDeviceIndex, uint remoteDeviceIndex, VkPeerMemoryFeatureFlags* pPeerMemoryFeatures);
-void vkCmdSetDeviceMask(VkCommandBuffer commandBuffer, uint deviceMask);
-VkResult vkEnumeratePhysicalDeviceGroups(VkInstance instance, uint* pPhysicalDeviceGroupCount, VkPhysicalDeviceGroupProperties* pPhysicalDeviceGroupProperties);
-void vkGetImageMemoryRequirements2(VkDevice device, const(VkImageMemoryRequirementsInfo2)* pInfo, VkMemoryRequirements2* pMemoryRequirements);
-void vkGetBufferMemoryRequirements2(VkDevice device, const(VkBufferMemoryRequirementsInfo2)* pInfo, VkMemoryRequirements2* pMemoryRequirements);
-void vkGetImageSparseMemoryRequirements2(VkDevice device, const(VkImageSparseMemoryRequirementsInfo2)* pInfo, uint* pSparseMemoryRequirementCount, VkSparseImageMemoryRequirements2* pSparseMemoryRequirements);
-void vkGetPhysicalDeviceFeatures2(VkPhysicalDevice physicalDevice, VkPhysicalDeviceFeatures2* pFeatures);
-void vkGetPhysicalDeviceProperties2(VkPhysicalDevice physicalDevice, VkPhysicalDeviceProperties2* pProperties);
-void vkGetPhysicalDeviceFormatProperties2(VkPhysicalDevice physicalDevice, VkFormat format, VkFormatProperties2* pFormatProperties);
-VkResult vkGetPhysicalDeviceImageFormatProperties2(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceImageFormatInfo2)* pImageFormatInfo, VkImageFormatProperties2* pImageFormatProperties);
-void vkGetPhysicalDeviceQueueFamilyProperties2(VkPhysicalDevice physicalDevice, uint* pQueueFamilyPropertyCount, VkQueueFamilyProperties2* pQueueFamilyProperties);
-void vkGetPhysicalDeviceMemoryProperties2(VkPhysicalDevice physicalDevice, VkPhysicalDeviceMemoryProperties2* pMemoryProperties);
-void vkGetPhysicalDeviceSparseImageFormatProperties2(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceSparseImageFormatInfo2)* pFormatInfo, uint* pPropertyCount, VkSparseImageFormatProperties2* pProperties);
-void vkTrimCommandPool(VkDevice device, VkCommandPool commandPool, VkCommandPoolTrimFlags flags);
-void vkGetDeviceQueue2(VkDevice device, const(VkDeviceQueueInfo2)* pQueueInfo, VkQueue* pQueue);
-void vkGetPhysicalDeviceExternalBufferProperties(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceExternalBufferInfo)* pExternalBufferInfo, VkExternalBufferProperties* pExternalBufferProperties);
-void vkGetPhysicalDeviceExternalFenceProperties(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceExternalFenceInfo)* pExternalFenceInfo, VkExternalFenceProperties* pExternalFenceProperties);
-void vkGetPhysicalDeviceExternalSemaphoreProperties(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceExternalSemaphoreInfo)* pExternalSemaphoreInfo, VkExternalSemaphoreProperties* pExternalSemaphoreProperties);
-void vkCmdDispatchBase(VkCommandBuffer commandBuffer, uint baseGroupX, uint baseGroupY, uint baseGroupZ, uint groupCountX, uint groupCountY, uint groupCountZ);
-VkResult vkCreateDescriptorUpdateTemplate(VkDevice device, const(VkDescriptorUpdateTemplateCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDescriptorUpdateTemplate* pDescriptorUpdateTemplate);
-void vkDestroyDescriptorUpdateTemplate(VkDevice device, VkDescriptorUpdateTemplate descriptorUpdateTemplate, const(VkAllocationCallbacks)* pAllocator);
-void vkUpdateDescriptorSetWithTemplate(VkDevice device, VkDescriptorSet descriptorSet, VkDescriptorUpdateTemplate descriptorUpdateTemplate, const(void)* pData);
-void vkGetDescriptorSetLayoutSupport(VkDevice device, const(VkDescriptorSetLayoutCreateInfo)* pCreateInfo, VkDescriptorSetLayoutSupport* pSupport);
-VkResult vkCreateSamplerYcbcrConversion(VkDevice device, const(VkSamplerYcbcrConversionCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkSamplerYcbcrConversion* pYcbcrConversion);
-void vkDestroySamplerYcbcrConversion(VkDevice device, VkSamplerYcbcrConversion ycbcrConversion, const(VkAllocationCallbacks)* pAllocator);
+__gshared PFN_vkEnumerateInstanceVersion vkEnumerateInstanceVersion;
+__gshared PFN_vkBindBufferMemory2 vkBindBufferMemory2;
+__gshared PFN_vkBindImageMemory2 vkBindImageMemory2;
+__gshared PFN_vkGetDeviceGroupPeerMemoryFeatures vkGetDeviceGroupPeerMemoryFeatures;
+__gshared PFN_vkCmdSetDeviceMask vkCmdSetDeviceMask;
+__gshared PFN_vkEnumeratePhysicalDeviceGroups vkEnumeratePhysicalDeviceGroups;
+__gshared PFN_vkGetImageMemoryRequirements2 vkGetImageMemoryRequirements2;
+__gshared PFN_vkGetBufferMemoryRequirements2 vkGetBufferMemoryRequirements2;
+__gshared PFN_vkGetImageSparseMemoryRequirements2 vkGetImageSparseMemoryRequirements2;
+__gshared PFN_vkGetPhysicalDeviceFeatures2 vkGetPhysicalDeviceFeatures2;
+__gshared PFN_vkGetPhysicalDeviceProperties2 vkGetPhysicalDeviceProperties2;
+__gshared PFN_vkGetPhysicalDeviceFormatProperties2 vkGetPhysicalDeviceFormatProperties2;
+__gshared PFN_vkGetPhysicalDeviceImageFormatProperties2 vkGetPhysicalDeviceImageFormatProperties2;
+__gshared PFN_vkGetPhysicalDeviceQueueFamilyProperties2 vkGetPhysicalDeviceQueueFamilyProperties2;
+__gshared PFN_vkGetPhysicalDeviceMemoryProperties2 vkGetPhysicalDeviceMemoryProperties2;
+__gshared PFN_vkGetPhysicalDeviceSparseImageFormatProperties2 vkGetPhysicalDeviceSparseImageFormatProperties2;
+__gshared PFN_vkTrimCommandPool vkTrimCommandPool;
+__gshared PFN_vkGetDeviceQueue2 vkGetDeviceQueue2;
+__gshared PFN_vkGetPhysicalDeviceExternalBufferProperties vkGetPhysicalDeviceExternalBufferProperties;
+__gshared PFN_vkGetPhysicalDeviceExternalFenceProperties vkGetPhysicalDeviceExternalFenceProperties;
+__gshared PFN_vkGetPhysicalDeviceExternalSemaphoreProperties vkGetPhysicalDeviceExternalSemaphoreProperties;
+__gshared PFN_vkCmdDispatchBase vkCmdDispatchBase;
+__gshared PFN_vkCreateDescriptorUpdateTemplate vkCreateDescriptorUpdateTemplate;
+__gshared PFN_vkDestroyDescriptorUpdateTemplate vkDestroyDescriptorUpdateTemplate;
+__gshared PFN_vkUpdateDescriptorSetWithTemplate vkUpdateDescriptorSetWithTemplate;
+__gshared PFN_vkGetDescriptorSetLayoutSupport vkGetDescriptorSetLayoutSupport;
+__gshared PFN_vkCreateSamplerYcbcrConversion vkCreateSamplerYcbcrConversion;
+__gshared PFN_vkDestroySamplerYcbcrConversion vkDestroySamplerYcbcrConversion;
 
 // VK_VERSION_1_2
+enum VK_MAX_DRIVER_NAME_SIZE = 256;
+enum VK_MAX_DRIVER_INFO_SIZE = 256;
 enum VkDriverId {
     VK_DRIVER_ID_AMD_PROPRIETARY = 1,
     VK_DRIVER_ID_AMD_OPEN_SOURCE = 2,
@@ -4985,7 +5017,7 @@ enum VkShaderFloatControlsIndependence {
     VK_SHADER_FLOAT_CONTROLS_INDEPENDENCE_ALL = 1,
     VK_SHADER_FLOAT_CONTROLS_INDEPENDENCE_NONE = 2,
     VK_SHADER_FLOAT_CONTROLS_INDEPENDENCE_32_BIT_ONLY_KHR = VK_SHADER_FLOAT_CONTROLS_INDEPENDENCE_32_BIT_ONLY,
-    VK_SHADER_FLOAT_CONTROLS_INDEPENDENCE_ALL_KHR = VK_SHADER_FLOAT_CONTROLS_INDEPENDENCE_AL,
+    VK_SHADER_FLOAT_CONTROLS_INDEPENDENCE_ALL_KHR = VK_SHADER_FLOAT_CONTROLS_INDEPENDENCE_ALL,
     VK_SHADER_FLOAT_CONTROLS_INDEPENDENCE_NONE_KHR = VK_SHADER_FLOAT_CONTROLS_INDEPENDENCE_NONE,
 }
 enum VkResolveModeFlagBits {
@@ -5555,23 +5587,23 @@ alias PFN_vkCreateRenderPass2 = VkResult function(VkDevice device, const(VkRende
 alias PFN_vkCmdBeginRenderPass2 = void function(VkCommandBuffer commandBuffer, const(VkRenderPassBeginInfo)* pRenderPassBegin, const(VkSubpassBeginInfo)* pSubpassBeginInfo);
 alias PFN_vkCmdNextSubpass2 = void function(VkCommandBuffer commandBuffer, const(VkSubpassBeginInfo)* pSubpassBeginInfo, const(VkSubpassEndInfo)* pSubpassEndInfo);
 alias PFN_vkCmdEndRenderPass2 = void function(VkCommandBuffer commandBuffer, const(VkSubpassEndInfo)* pSubpassEndInfo);
-void vkResetQueryPool(VkDevice device, VkQueryPool queryPool, uint firstQuery, uint queryCount);
-VkResult vkGetSemaphoreCounterValue(VkDevice device, VkSemaphore semaphore, ulong* pValue);
-VkResult vkWaitSemaphores(VkDevice device, const(VkSemaphoreWaitInfo)* pWaitInfo, ulong timeout);
-VkResult vkSignalSemaphore(VkDevice device, const(VkSemaphoreSignalInfo)* pSignalInfo);
-VkDeviceAddress vkGetBufferDeviceAddress(VkDevice device, const(VkBufferDeviceAddressInfo)* pInfo);
-ulong vkGetBufferOpaqueCaptureAddress(VkDevice device, const(VkBufferDeviceAddressInfo)* pInfo);
-ulong vkGetDeviceMemoryOpaqueCaptureAddress(VkDevice device, const(VkDeviceMemoryOpaqueCaptureAddressInfo)* pInfo);
-void vkCmdDrawIndirectCount(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, VkBuffer countBuffer, VkDeviceSize countBufferOffset, uint maxDrawCount, uint stride);
-void vkCmdDrawIndexedIndirectCount(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, VkBuffer countBuffer, VkDeviceSize countBufferOffset, uint maxDrawCount, uint stride);
-VkResult vkCreateRenderPass2(VkDevice device, const(VkRenderPassCreateInfo2)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkRenderPass* pRenderPass);
-void vkCmdBeginRenderPass2(VkCommandBuffer commandBuffer, const(VkRenderPassBeginInfo)* pRenderPassBegin, const(VkSubpassBeginInfo)* pSubpassBeginInfo);
-void vkCmdNextSubpass2(VkCommandBuffer commandBuffer, const(VkSubpassBeginInfo)* pSubpassBeginInfo, const(VkSubpassEndInfo)* pSubpassEndInfo);
-void vkCmdEndRenderPass2(VkCommandBuffer commandBuffer, const(VkSubpassEndInfo)* pSubpassEndInfo);
+__gshared PFN_vkResetQueryPool vkResetQueryPool;
+__gshared PFN_vkGetSemaphoreCounterValue vkGetSemaphoreCounterValue;
+__gshared PFN_vkWaitSemaphores vkWaitSemaphores;
+__gshared PFN_vkSignalSemaphore vkSignalSemaphore;
+__gshared PFN_vkGetBufferDeviceAddress vkGetBufferDeviceAddress;
+__gshared PFN_vkGetBufferOpaqueCaptureAddress vkGetBufferOpaqueCaptureAddress;
+__gshared PFN_vkGetDeviceMemoryOpaqueCaptureAddress vkGetDeviceMemoryOpaqueCaptureAddress;
+__gshared PFN_vkCmdDrawIndirectCount vkCmdDrawIndirectCount;
+__gshared PFN_vkCmdDrawIndexedIndirectCount vkCmdDrawIndexedIndirectCount;
+__gshared PFN_vkCreateRenderPass2 vkCreateRenderPass2;
+__gshared PFN_vkCmdBeginRenderPass2 vkCmdBeginRenderPass2;
+__gshared PFN_vkCmdNextSubpass2 vkCmdNextSubpass2;
+__gshared PFN_vkCmdEndRenderPass2 vkCmdEndRenderPass2;
 
 // VK_VERSION_1_3
 alias VkFlags64 = ulong;
-alias VkPrivateDataSlot = ulong;
+struct VkPrivateDataSlot_handle; alias VkPrivateDataSlot = VkPrivateDataSlot_handle*;
 enum VkToolPurposeFlagBits {
     VK_TOOL_PURPOSE_VALIDATION_BIT = 0x00000001,
     VK_TOOL_PURPOSE_PROFILING_BIT = 0x00000002,
@@ -5586,7 +5618,7 @@ enum VkToolPurposeFlagBits {
     VK_TOOL_PURPOSE_DEBUG_REPORTING_BIT_EXT = 0x00000020,
     VK_TOOL_PURPOSE_DEBUG_MARKERS_BIT_EXT = 0x00000040,
 }
-enum VkPipelineStageFlagBits2 {
+enum VkPipelineStageFlagBits2 : ulong {
     VK_PIPELINE_STAGE_2_NONE = 0,
     VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT = 0x00000001,
     VK_PIPELINE_STAGE_2_DRAW_INDIRECT_BIT = 0x00000002,
@@ -5601,7 +5633,7 @@ enum VkPipelineStageFlagBits2 {
     VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT = 0x00000400,
     VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT = 0x00000800,
     VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT = 0x00001000,
-    VK_PIPELINE_STAGE_2_TRANSFER_BIT = VK_PIPELINE_STAGE_2_AL_TRANSFER_BIT,
+    VK_PIPELINE_STAGE_2_TRANSFER_BIT = VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,
     VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT = 0x00002000,
     VK_PIPELINE_STAGE_2_HOST_BIT = 0x00004000,
     VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT = 0x00008000,
@@ -5628,12 +5660,12 @@ enum VkPipelineStageFlagBits2 {
     VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT_KHR = VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT,
     VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT_KHR = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
     VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT_KHR = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
-    VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT_KHR = VK_PIPELINE_STAGE_2_AL_TRANSFER_BIT,
-    VK_PIPELINE_STAGE_2_TRANSFER_BIT_KHR = VK_PIPELINE_STAGE_2_AL_TRANSFER_BIT,
+    VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT_KHR = VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,
+    VK_PIPELINE_STAGE_2_TRANSFER_BIT_KHR = VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,
     VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT_KHR = VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT,
     VK_PIPELINE_STAGE_2_HOST_BIT_KHR = VK_PIPELINE_STAGE_2_HOST_BIT,
-    VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT_KHR = VK_PIPELINE_STAGE_2_AL_GRAPHICS_BIT,
-    VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR = VK_PIPELINE_STAGE_2_AL_COMMANDS_BIT,
+    VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT_KHR = VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT,
+    VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT_KHR = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT,
     VK_PIPELINE_STAGE_2_COPY_BIT_KHR = VK_PIPELINE_STAGE_2_COPY_BIT,
     VK_PIPELINE_STAGE_2_RESOLVE_BIT_KHR = VK_PIPELINE_STAGE_2_RESOLVE_BIT,
     VK_PIPELINE_STAGE_2_BLIT_BIT_KHR = VK_PIPELINE_STAGE_2_BLIT_BIT,
@@ -5672,7 +5704,7 @@ enum VkPipelineStageFlagBits2 {
     VK_PIPELINE_STAGE_2_RESERVED_43_BIT_ARM = 0x80000000000uL,
     VK_PIPELINE_STAGE_2_RESERVED_48_BIT_HUAWEI = 0x1000000000000uL,
 }
-enum VkAccessFlagBits2 {
+enum VkAccessFlagBits2 : ulong {
     VK_ACCESS_2_NONE = 0,
     VK_ACCESS_2_INDIRECT_COMMAND_READ_BIT = 0x00000001,
     VK_ACCESS_2_INDEX_READ_BIT = 0x00000002,
@@ -5763,7 +5795,7 @@ enum VkSubmitFlagBits {
     VK_SUBMIT_PROTECTED_BIT = 0x00000001,
     VK_SUBMIT_PROTECTED_BIT_KHR = VK_SUBMIT_PROTECTED_BIT,
 }
-enum VkFormatFeatureFlagBits2 {
+enum VkFormatFeatureFlagBits2 : ulong {
     VK_FORMAT_FEATURE_2_SAMPLED_IMAGE_BIT = 0x00000001,
     VK_FORMAT_FEATURE_2_STORAGE_IMAGE_BIT = 0x00000002,
     VK_FORMAT_FEATURE_2_STORAGE_IMAGE_ATOMIC_BIT = 0x00000004,
@@ -6400,45 +6432,46 @@ alias PFN_vkCmdSetStencilOp = void function(VkCommandBuffer commandBuffer, VkSte
 alias PFN_vkCmdSetRasterizerDiscardEnable = void function(VkCommandBuffer commandBuffer, VkBool32 rasterizerDiscardEnable);
 alias PFN_vkCmdSetDepthBiasEnable = void function(VkCommandBuffer commandBuffer, VkBool32 depthBiasEnable);
 alias PFN_vkCmdSetPrimitiveRestartEnable = void function(VkCommandBuffer commandBuffer, VkBool32 primitiveRestartEnable);
-VkResult vkGetPhysicalDeviceToolProperties(VkPhysicalDevice physicalDevice, uint* pToolCount, VkPhysicalDeviceToolProperties* pToolProperties);
-VkResult vkCreatePrivateDataSlot(VkDevice device, const(VkPrivateDataSlotCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkPrivateDataSlot* pPrivateDataSlot);
-void vkDestroyPrivateDataSlot(VkDevice device, VkPrivateDataSlot privateDataSlot, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkSetPrivateData(VkDevice device, VkObjectType objectType, ulong objectHandle, VkPrivateDataSlot privateDataSlot, ulong data);
-void vkGetPrivateData(VkDevice device, VkObjectType objectType, ulong objectHandle, VkPrivateDataSlot privateDataSlot, ulong* pData);
-void vkCmdPipelineBarrier2(VkCommandBuffer commandBuffer, const(VkDependencyInfo)* pDependencyInfo);
-void vkCmdWriteTimestamp2(VkCommandBuffer commandBuffer, VkPipelineStageFlags2 stage, VkQueryPool queryPool, uint query);
-VkResult vkQueueSubmit2(VkQueue queue, uint submitCount, const(VkSubmitInfo2)* pSubmits, VkFence fence);
-void vkCmdCopyBuffer2(VkCommandBuffer commandBuffer, const(VkCopyBufferInfo2)* pCopyBufferInfo);
-void vkCmdCopyImage2(VkCommandBuffer commandBuffer, const(VkCopyImageInfo2)* pCopyImageInfo);
-void vkCmdCopyBufferToImage2(VkCommandBuffer commandBuffer, const(VkCopyBufferToImageInfo2)* pCopyBufferToImageInfo);
-void vkCmdCopyImageToBuffer2(VkCommandBuffer commandBuffer, const(VkCopyImageToBufferInfo2)* pCopyImageToBufferInfo);
-void vkGetDeviceBufferMemoryRequirements(VkDevice device, const(VkDeviceBufferMemoryRequirements)* pInfo, VkMemoryRequirements2* pMemoryRequirements);
-void vkGetDeviceImageMemoryRequirements(VkDevice device, const(VkDeviceImageMemoryRequirements)* pInfo, VkMemoryRequirements2* pMemoryRequirements);
-void vkGetDeviceImageSparseMemoryRequirements(VkDevice device, const(VkDeviceImageMemoryRequirements)* pInfo, uint* pSparseMemoryRequirementCount, VkSparseImageMemoryRequirements2* pSparseMemoryRequirements);
-void vkCmdSetEvent2(VkCommandBuffer commandBuffer, VkEvent event, const(VkDependencyInfo)* pDependencyInfo);
-void vkCmdResetEvent2(VkCommandBuffer commandBuffer, VkEvent event, VkPipelineStageFlags2 stageMask);
-void vkCmdWaitEvents2(VkCommandBuffer commandBuffer, uint eventCount, const(VkEvent)* pEvents, const(VkDependencyInfo)* pDependencyInfos);
-void vkCmdBlitImage2(VkCommandBuffer commandBuffer, const(VkBlitImageInfo2)* pBlitImageInfo);
-void vkCmdResolveImage2(VkCommandBuffer commandBuffer, const(VkResolveImageInfo2)* pResolveImageInfo);
-void vkCmdBeginRendering(VkCommandBuffer commandBuffer, const(VkRenderingInfo)* pRenderingInfo);
-void vkCmdEndRendering(VkCommandBuffer commandBuffer);
-void vkCmdSetCullMode(VkCommandBuffer commandBuffer, VkCullModeFlags cullMode);
-void vkCmdSetFrontFace(VkCommandBuffer commandBuffer, VkFrontFace frontFace);
-void vkCmdSetPrimitiveTopology(VkCommandBuffer commandBuffer, VkPrimitiveTopology primitiveTopology);
-void vkCmdSetViewportWithCount(VkCommandBuffer commandBuffer, uint viewportCount, const(VkViewport)* pViewports);
-void vkCmdSetScissorWithCount(VkCommandBuffer commandBuffer, uint scissorCount, const(VkRect2D)* pScissors);
-void vkCmdBindVertexBuffers2(VkCommandBuffer commandBuffer, uint firstBinding, uint bindingCount, const(VkBuffer)* pBuffers, const(VkDeviceSize)* pOffsets, const(VkDeviceSize)* pSizes, const(VkDeviceSize)* pStrides);
-void vkCmdSetDepthTestEnable(VkCommandBuffer commandBuffer, VkBool32 depthTestEnable);
-void vkCmdSetDepthWriteEnable(VkCommandBuffer commandBuffer, VkBool32 depthWriteEnable);
-void vkCmdSetDepthCompareOp(VkCommandBuffer commandBuffer, VkCompareOp depthCompareOp);
-void vkCmdSetDepthBoundsTestEnable(VkCommandBuffer commandBuffer, VkBool32 depthBoundsTestEnable);
-void vkCmdSetStencilTestEnable(VkCommandBuffer commandBuffer, VkBool32 stencilTestEnable);
-void vkCmdSetStencilOp(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask, VkStencilOp failOp, VkStencilOp passOp, VkStencilOp depthFailOp, VkCompareOp compareOp);
-void vkCmdSetRasterizerDiscardEnable(VkCommandBuffer commandBuffer, VkBool32 rasterizerDiscardEnable);
-void vkCmdSetDepthBiasEnable(VkCommandBuffer commandBuffer, VkBool32 depthBiasEnable);
-void vkCmdSetPrimitiveRestartEnable(VkCommandBuffer commandBuffer, VkBool32 primitiveRestartEnable);
+__gshared PFN_vkGetPhysicalDeviceToolProperties vkGetPhysicalDeviceToolProperties;
+__gshared PFN_vkCreatePrivateDataSlot vkCreatePrivateDataSlot;
+__gshared PFN_vkDestroyPrivateDataSlot vkDestroyPrivateDataSlot;
+__gshared PFN_vkSetPrivateData vkSetPrivateData;
+__gshared PFN_vkGetPrivateData vkGetPrivateData;
+__gshared PFN_vkCmdPipelineBarrier2 vkCmdPipelineBarrier2;
+__gshared PFN_vkCmdWriteTimestamp2 vkCmdWriteTimestamp2;
+__gshared PFN_vkQueueSubmit2 vkQueueSubmit2;
+__gshared PFN_vkCmdCopyBuffer2 vkCmdCopyBuffer2;
+__gshared PFN_vkCmdCopyImage2 vkCmdCopyImage2;
+__gshared PFN_vkCmdCopyBufferToImage2 vkCmdCopyBufferToImage2;
+__gshared PFN_vkCmdCopyImageToBuffer2 vkCmdCopyImageToBuffer2;
+__gshared PFN_vkGetDeviceBufferMemoryRequirements vkGetDeviceBufferMemoryRequirements;
+__gshared PFN_vkGetDeviceImageMemoryRequirements vkGetDeviceImageMemoryRequirements;
+__gshared PFN_vkGetDeviceImageSparseMemoryRequirements vkGetDeviceImageSparseMemoryRequirements;
+__gshared PFN_vkCmdSetEvent2 vkCmdSetEvent2;
+__gshared PFN_vkCmdResetEvent2 vkCmdResetEvent2;
+__gshared PFN_vkCmdWaitEvents2 vkCmdWaitEvents2;
+__gshared PFN_vkCmdBlitImage2 vkCmdBlitImage2;
+__gshared PFN_vkCmdResolveImage2 vkCmdResolveImage2;
+__gshared PFN_vkCmdBeginRendering vkCmdBeginRendering;
+__gshared PFN_vkCmdEndRendering vkCmdEndRendering;
+__gshared PFN_vkCmdSetCullMode vkCmdSetCullMode;
+__gshared PFN_vkCmdSetFrontFace vkCmdSetFrontFace;
+__gshared PFN_vkCmdSetPrimitiveTopology vkCmdSetPrimitiveTopology;
+__gshared PFN_vkCmdSetViewportWithCount vkCmdSetViewportWithCount;
+__gshared PFN_vkCmdSetScissorWithCount vkCmdSetScissorWithCount;
+__gshared PFN_vkCmdBindVertexBuffers2 vkCmdBindVertexBuffers2;
+__gshared PFN_vkCmdSetDepthTestEnable vkCmdSetDepthTestEnable;
+__gshared PFN_vkCmdSetDepthWriteEnable vkCmdSetDepthWriteEnable;
+__gshared PFN_vkCmdSetDepthCompareOp vkCmdSetDepthCompareOp;
+__gshared PFN_vkCmdSetDepthBoundsTestEnable vkCmdSetDepthBoundsTestEnable;
+__gshared PFN_vkCmdSetStencilTestEnable vkCmdSetStencilTestEnable;
+__gshared PFN_vkCmdSetStencilOp vkCmdSetStencilOp;
+__gshared PFN_vkCmdSetRasterizerDiscardEnable vkCmdSetRasterizerDiscardEnable;
+__gshared PFN_vkCmdSetDepthBiasEnable vkCmdSetDepthBiasEnable;
+__gshared PFN_vkCmdSetPrimitiveRestartEnable vkCmdSetPrimitiveRestartEnable;
 
 // VK_VERSION_1_4
+enum VK_MAX_GLOBAL_PRIORITY_SIZE = 16;
 enum VkPipelineRobustnessBufferBehavior {
     VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_DEVICE_DEFAULT = 0,
     VK_PIPELINE_ROBUSTNESS_BUFFER_BEHAVIOR_DISABLED = 1,
@@ -6476,7 +6509,7 @@ enum VkQueueGlobalPriority {
 enum VkMemoryUnmapFlagBits {
     VK_MEMORY_UNMAP_RESERVE_BIT_EXT = 0x00000001,
 }
-enum VkBufferUsageFlagBits2 {
+enum VkBufferUsageFlagBits2 : ulong {
     VK_BUFFER_USAGE_2_TRANSFER_SRC_BIT = 0x00000001,
     VK_BUFFER_USAGE_2_TRANSFER_DST_BIT = 0x00000002,
     VK_BUFFER_USAGE_2_UNIFORM_TEXEL_BUFFER_BIT = 0x00000004,
@@ -6531,7 +6564,7 @@ enum VkHostImageCopyFlagBits {
     VK_HOST_IMAGE_COPY_MEMCPY_BIT_EXT = VK_HOST_IMAGE_COPY_MEMCPY_BIT,
     VK_HOST_IMAGE_COPY_MEMCPY_EXT = VK_HOST_IMAGE_COPY_MEMCPY_BIT,
 }
-enum VkPipelineCreateFlagBits2 {
+enum VkPipelineCreateFlagBits2 : ulong {
     VK_PIPELINE_CREATE_2_DISABLE_OPTIMIZATION_BIT = 0x00000001,
     VK_PIPELINE_CREATE_2_ALLOW_DERIVATIVES_BIT = 0x00000002,
     VK_PIPELINE_CREATE_2_DERIVATIVE_BIT = 0x00000004,
@@ -7015,28 +7048,30 @@ alias PFN_vkCmdBindIndexBuffer2 = void function(VkCommandBuffer commandBuffer, V
 alias PFN_vkGetRenderingAreaGranularity = void function(VkDevice device, const(VkRenderingAreaInfo)* pRenderingAreaInfo, VkExtent2D* pGranularity);
 alias PFN_vkCmdSetRenderingAttachmentLocations = void function(VkCommandBuffer commandBuffer, const(VkRenderingAttachmentLocationInfo)* pLocationInfo);
 alias PFN_vkCmdSetRenderingInputAttachmentIndices = void function(VkCommandBuffer commandBuffer, const(VkRenderingInputAttachmentIndexInfo)* pInputAttachmentIndexInfo);
-VkResult vkMapMemory2(VkDevice device, const(VkMemoryMapInfo)* pMemoryMapInfo, void** ppData);
-VkResult vkUnmapMemory2(VkDevice device, const(VkMemoryUnmapInfo)* pMemoryUnmapInfo);
-void vkGetDeviceImageSubresourceLayout(VkDevice device, const(VkDeviceImageSubresourceInfo)* pInfo, VkSubresourceLayout2* pLayout);
-void vkGetImageSubresourceLayout2(VkDevice device, VkImage image, const(VkImageSubresource2)* pSubresource, VkSubresourceLayout2* pLayout);
-VkResult vkCopyMemoryToImage(VkDevice device, const(VkCopyMemoryToImageInfo)* pCopyMemoryToImageInfo);
-VkResult vkCopyImageToMemory(VkDevice device, const(VkCopyImageToMemoryInfo)* pCopyImageToMemoryInfo);
-VkResult vkCopyImageToImage(VkDevice device, const(VkCopyImageToImageInfo)* pCopyImageToImageInfo);
-VkResult vkTransitionImageLayout(VkDevice device, uint transitionCount, const(VkHostImageLayoutTransitionInfo)* pTransitions);
-void vkCmdPushDescriptorSet(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipelineLayout layout, uint set, uint descriptorWriteCount, const(VkWriteDescriptorSet)* pDescriptorWrites);
-void vkCmdPushDescriptorSetWithTemplate(VkCommandBuffer commandBuffer, VkDescriptorUpdateTemplate descriptorUpdateTemplate, VkPipelineLayout layout, uint set, const(void)* pData);
-void vkCmdBindDescriptorSets2(VkCommandBuffer commandBuffer, const(VkBindDescriptorSetsInfo)* pBindDescriptorSetsInfo);
-void vkCmdPushConstants2(VkCommandBuffer commandBuffer, const(VkPushConstantsInfo)* pPushConstantsInfo);
-void vkCmdPushDescriptorSet2(VkCommandBuffer commandBuffer, const(VkPushDescriptorSetInfo)* pPushDescriptorSetInfo);
-void vkCmdPushDescriptorSetWithTemplate2(VkCommandBuffer commandBuffer, const(VkPushDescriptorSetWithTemplateInfo)* pPushDescriptorSetWithTemplateInfo);
-void vkCmdSetLineStipple(VkCommandBuffer commandBuffer, uint lineStippleFactor, ushort lineStipplePattern);
-void vkCmdBindIndexBuffer2(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, VkDeviceSize size, VkIndexType indexType);
-void vkGetRenderingAreaGranularity(VkDevice device, const(VkRenderingAreaInfo)* pRenderingAreaInfo, VkExtent2D* pGranularity);
-void vkCmdSetRenderingAttachmentLocations(VkCommandBuffer commandBuffer, const(VkRenderingAttachmentLocationInfo)* pLocationInfo);
-void vkCmdSetRenderingInputAttachmentIndices(VkCommandBuffer commandBuffer, const(VkRenderingInputAttachmentIndexInfo)* pInputAttachmentIndexInfo);
+__gshared PFN_vkMapMemory2 vkMapMemory2;
+__gshared PFN_vkUnmapMemory2 vkUnmapMemory2;
+__gshared PFN_vkGetDeviceImageSubresourceLayout vkGetDeviceImageSubresourceLayout;
+__gshared PFN_vkGetImageSubresourceLayout2 vkGetImageSubresourceLayout2;
+__gshared PFN_vkCopyMemoryToImage vkCopyMemoryToImage;
+__gshared PFN_vkCopyImageToMemory vkCopyImageToMemory;
+__gshared PFN_vkCopyImageToImage vkCopyImageToImage;
+__gshared PFN_vkTransitionImageLayout vkTransitionImageLayout;
+__gshared PFN_vkCmdPushDescriptorSet vkCmdPushDescriptorSet;
+__gshared PFN_vkCmdPushDescriptorSetWithTemplate vkCmdPushDescriptorSetWithTemplate;
+__gshared PFN_vkCmdBindDescriptorSets2 vkCmdBindDescriptorSets2;
+__gshared PFN_vkCmdPushConstants2 vkCmdPushConstants2;
+__gshared PFN_vkCmdPushDescriptorSet2 vkCmdPushDescriptorSet2;
+__gshared PFN_vkCmdPushDescriptorSetWithTemplate2 vkCmdPushDescriptorSetWithTemplate2;
+__gshared PFN_vkCmdSetLineStipple vkCmdSetLineStipple;
+__gshared PFN_vkCmdBindIndexBuffer2 vkCmdBindIndexBuffer2;
+__gshared PFN_vkGetRenderingAreaGranularity vkGetRenderingAreaGranularity;
+__gshared PFN_vkCmdSetRenderingAttachmentLocations vkCmdSetRenderingAttachmentLocations;
+__gshared PFN_vkCmdSetRenderingInputAttachmentIndices vkCmdSetRenderingInputAttachmentIndices;
 
 // VK_KHR_surface
-alias VkSurfaceKHR = ulong;
+enum VK_KHR_SURFACE_SPEC_VERSION = 25;
+enum VK_KHR_SURFACE_EXTENSION_NAME = "VK_KHR_surface";
+struct VkSurfaceKHR_handle; alias VkSurfaceKHR = VkSurfaceKHR_handle*;
 enum VkSurfaceTransformFlagBitsKHR {
     VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR = 0x00000001,
     VK_SURFACE_TRANSFORM_ROTATE_90_BIT_KHR = 0x00000002,
@@ -7107,20 +7142,22 @@ alias PFN_vkGetPhysicalDeviceSurfaceSupportKHR = VkResult function(VkPhysicalDev
 alias PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR = VkResult function(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface, VkSurfaceCapabilitiesKHR* pSurfaceCapabilities);
 alias PFN_vkGetPhysicalDeviceSurfaceFormatsKHR = VkResult function(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface, uint* pSurfaceFormatCount, VkSurfaceFormatKHR* pSurfaceFormats);
 alias PFN_vkGetPhysicalDeviceSurfacePresentModesKHR = VkResult function(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface, uint* pPresentModeCount, VkPresentModeKHR* pPresentModes);
-void vkDestroySurfaceKHR(VkInstance instance, VkSurfaceKHR surface, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkGetPhysicalDeviceSurfaceSupportKHR(VkPhysicalDevice physicalDevice, uint queueFamilyIndex, VkSurfaceKHR surface, VkBool32* pSupported);
-VkResult vkGetPhysicalDeviceSurfaceCapabilitiesKHR(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface, VkSurfaceCapabilitiesKHR* pSurfaceCapabilities);
-VkResult vkGetPhysicalDeviceSurfaceFormatsKHR(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface, uint* pSurfaceFormatCount, VkSurfaceFormatKHR* pSurfaceFormats);
-VkResult vkGetPhysicalDeviceSurfacePresentModesKHR(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface, uint* pPresentModeCount, VkPresentModeKHR* pPresentModes);
+__gshared PFN_vkDestroySurfaceKHR vkDestroySurfaceKHR;
+__gshared PFN_vkGetPhysicalDeviceSurfaceSupportKHR vkGetPhysicalDeviceSurfaceSupportKHR;
+__gshared PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR vkGetPhysicalDeviceSurfaceCapabilitiesKHR;
+__gshared PFN_vkGetPhysicalDeviceSurfaceFormatsKHR vkGetPhysicalDeviceSurfaceFormatsKHR;
+__gshared PFN_vkGetPhysicalDeviceSurfacePresentModesKHR vkGetPhysicalDeviceSurfacePresentModesKHR;
 
 // VK_KHR_swapchain
-alias VkSwapchainKHR = ulong;
+enum VK_KHR_SWAPCHAIN_SPEC_VERSION = 70;
+enum VK_KHR_SWAPCHAIN_EXTENSION_NAME = "VK_KHR_swapchain";
+struct VkSwapchainKHR_handle; alias VkSwapchainKHR = VkSwapchainKHR_handle*;
 enum VkSwapchainCreateFlagBitsKHR {
     VK_SWAPCHAIN_CREATE_SPLIT_INSTANCE_BIND_REGIONS_BIT_KHR = 0x00000001,
     VK_SWAPCHAIN_CREATE_PROTECTED_BIT_KHR = 0x00000002,
     VK_SWAPCHAIN_CREATE_MUTABLE_FORMAT_BIT_KHR = 0x00000004,
     VK_SWAPCHAIN_CREATE_PRESENT_TIMING_BIT_EXT = 0x00000200,
-    VK_SWAPCHAIN_CREATE_DEFERRED_MEMORY_ALLOCATION_BIT_EXT = VK_SWAPCHAIN_CREATE_DEFERRED_MEMORY_ALOCATION_BIT_KHR,
+    VK_SWAPCHAIN_CREATE_DEFERRED_MEMORY_ALLOCATION_BIT_EXT = VK_SWAPCHAIN_CREATE_DEFERRED_MEMORY_ALLOCATION_BIT_KHR,
     VK_SWAPCHAIN_CREATE_RESERVED_5_BIT_EXT = 0x00000020,
     VK_SWAPCHAIN_CREATE_RESERVED_4_BIT_EXT = 0x00000010,
     VK_SWAPCHAIN_CREATE_PRESENT_ID_2_BIT_KHR = 0x00000040,
@@ -7213,19 +7250,21 @@ alias PFN_vkGetDeviceGroupPresentCapabilitiesKHR = VkResult function(VkDevice de
 alias PFN_vkGetDeviceGroupSurfacePresentModesKHR = VkResult function(VkDevice device, VkSurfaceKHR surface, VkDeviceGroupPresentModeFlagsKHR* pModes);
 alias PFN_vkGetPhysicalDevicePresentRectanglesKHR = VkResult function(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface, uint* pRectCount, VkRect2D* pRects);
 alias PFN_vkAcquireNextImage2KHR = VkResult function(VkDevice device, const(VkAcquireNextImageInfoKHR)* pAcquireInfo, uint* pImageIndex);
-VkResult vkCreateSwapchainKHR(VkDevice device, const(VkSwapchainCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkSwapchainKHR* pSwapchain);
-void vkDestroySwapchainKHR(VkDevice device, VkSwapchainKHR swapchain, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkGetSwapchainImagesKHR(VkDevice device, VkSwapchainKHR swapchain, uint* pSwapchainImageCount, VkImage* pSwapchainImages);
-VkResult vkAcquireNextImageKHR(VkDevice device, VkSwapchainKHR swapchain, ulong timeout, VkSemaphore semaphore, VkFence fence, uint* pImageIndex);
-VkResult vkQueuePresentKHR(VkQueue queue, const(VkPresentInfoKHR)* pPresentInfo);
-VkResult vkGetDeviceGroupPresentCapabilitiesKHR(VkDevice device, VkDeviceGroupPresentCapabilitiesKHR* pDeviceGroupPresentCapabilities);
-VkResult vkGetDeviceGroupSurfacePresentModesKHR(VkDevice device, VkSurfaceKHR surface, VkDeviceGroupPresentModeFlagsKHR* pModes);
-VkResult vkGetPhysicalDevicePresentRectanglesKHR(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface, uint* pRectCount, VkRect2D* pRects);
-VkResult vkAcquireNextImage2KHR(VkDevice device, const(VkAcquireNextImageInfoKHR)* pAcquireInfo, uint* pImageIndex);
+__gshared PFN_vkCreateSwapchainKHR vkCreateSwapchainKHR;
+__gshared PFN_vkDestroySwapchainKHR vkDestroySwapchainKHR;
+__gshared PFN_vkGetSwapchainImagesKHR vkGetSwapchainImagesKHR;
+__gshared PFN_vkAcquireNextImageKHR vkAcquireNextImageKHR;
+__gshared PFN_vkQueuePresentKHR vkQueuePresentKHR;
+__gshared PFN_vkGetDeviceGroupPresentCapabilitiesKHR vkGetDeviceGroupPresentCapabilitiesKHR;
+__gshared PFN_vkGetDeviceGroupSurfacePresentModesKHR vkGetDeviceGroupSurfacePresentModesKHR;
+__gshared PFN_vkGetPhysicalDevicePresentRectanglesKHR vkGetPhysicalDevicePresentRectanglesKHR;
+__gshared PFN_vkAcquireNextImage2KHR vkAcquireNextImage2KHR;
 
 // VK_KHR_display
-alias VkDisplayKHR = ulong;
-alias VkDisplayModeKHR = ulong;
+enum VK_KHR_DISPLAY_SPEC_VERSION = 23;
+enum VK_KHR_DISPLAY_EXTENSION_NAME = "VK_KHR_display";
+struct VkDisplayKHR_handle; alias VkDisplayKHR = VkDisplayKHR_handle*;
+struct VkDisplayModeKHR_handle; alias VkDisplayModeKHR = VkDisplayModeKHR_handle*;
 enum VkDisplayPlaneAlphaFlagBitsKHR {
     VK_DISPLAY_PLANE_ALPHA_OPAQUE_BIT_KHR = 0x00000001,
     VK_DISPLAY_PLANE_ALPHA_GLOBAL_BIT_KHR = 0x00000002,
@@ -7292,15 +7331,17 @@ alias PFN_vkGetDisplayModePropertiesKHR = VkResult function(VkPhysicalDevice phy
 alias PFN_vkCreateDisplayModeKHR = VkResult function(VkPhysicalDevice physicalDevice, VkDisplayKHR display, const(VkDisplayModeCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDisplayModeKHR* pMode);
 alias PFN_vkGetDisplayPlaneCapabilitiesKHR = VkResult function(VkPhysicalDevice physicalDevice, VkDisplayModeKHR mode, uint planeIndex, VkDisplayPlaneCapabilitiesKHR* pCapabilities);
 alias PFN_vkCreateDisplayPlaneSurfaceKHR = VkResult function(VkInstance instance, const(VkDisplaySurfaceCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkSurfaceKHR* pSurface);
-VkResult vkGetPhysicalDeviceDisplayPropertiesKHR(VkPhysicalDevice physicalDevice, uint* pPropertyCount, VkDisplayPropertiesKHR* pProperties);
-VkResult vkGetPhysicalDeviceDisplayPlanePropertiesKHR(VkPhysicalDevice physicalDevice, uint* pPropertyCount, VkDisplayPlanePropertiesKHR* pProperties);
-VkResult vkGetDisplayPlaneSupportedDisplaysKHR(VkPhysicalDevice physicalDevice, uint planeIndex, uint* pDisplayCount, VkDisplayKHR* pDisplays);
-VkResult vkGetDisplayModePropertiesKHR(VkPhysicalDevice physicalDevice, VkDisplayKHR display, uint* pPropertyCount, VkDisplayModePropertiesKHR* pProperties);
-VkResult vkCreateDisplayModeKHR(VkPhysicalDevice physicalDevice, VkDisplayKHR display, const(VkDisplayModeCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDisplayModeKHR* pMode);
-VkResult vkGetDisplayPlaneCapabilitiesKHR(VkPhysicalDevice physicalDevice, VkDisplayModeKHR mode, uint planeIndex, VkDisplayPlaneCapabilitiesKHR* pCapabilities);
-VkResult vkCreateDisplayPlaneSurfaceKHR(VkInstance instance, const(VkDisplaySurfaceCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkSurfaceKHR* pSurface);
+__gshared PFN_vkGetPhysicalDeviceDisplayPropertiesKHR vkGetPhysicalDeviceDisplayPropertiesKHR;
+__gshared PFN_vkGetPhysicalDeviceDisplayPlanePropertiesKHR vkGetPhysicalDeviceDisplayPlanePropertiesKHR;
+__gshared PFN_vkGetDisplayPlaneSupportedDisplaysKHR vkGetDisplayPlaneSupportedDisplaysKHR;
+__gshared PFN_vkGetDisplayModePropertiesKHR vkGetDisplayModePropertiesKHR;
+__gshared PFN_vkCreateDisplayModeKHR vkCreateDisplayModeKHR;
+__gshared PFN_vkGetDisplayPlaneCapabilitiesKHR vkGetDisplayPlaneCapabilitiesKHR;
+__gshared PFN_vkCreateDisplayPlaneSurfaceKHR vkCreateDisplayPlaneSurfaceKHR;
 
 // VK_KHR_display_swapchain
+enum VK_KHR_DISPLAY_SWAPCHAIN_SPEC_VERSION = 10;
+enum VK_KHR_DISPLAY_SWAPCHAIN_EXTENSION_NAME = "VK_KHR_display_swapchain";
 struct VkDisplayPresentInfoKHR {
     VkStructureType sType;
     const(void)* pNext;
@@ -7309,11 +7350,17 @@ struct VkDisplayPresentInfoKHR {
     VkBool32 persistent;
 }
 alias PFN_vkCreateSharedSwapchainsKHR = VkResult function(VkDevice device, uint swapchainCount, const(VkSwapchainCreateInfoKHR)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator, VkSwapchainKHR* pSwapchains);
-VkResult vkCreateSharedSwapchainsKHR(VkDevice device, uint swapchainCount, const(VkSwapchainCreateInfoKHR)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator, VkSwapchainKHR* pSwapchains);
+__gshared PFN_vkCreateSharedSwapchainsKHR vkCreateSharedSwapchainsKHR;
+
+// VK_KHR_sampler_mirror_clamp_to_edge
+enum VK_KHR_SAMPLER_MIRROR_CLAMP_TO_EDGE_SPEC_VERSION = 3;
+enum VK_KHR_SAMPLER_MIRROR_CLAMP_TO_EDGE_EXTENSION_NAME = "VK_KHR_sampler_mirror_clamp_to_edge";
 
 // VK_KHR_video_queue
-alias VkVideoSessionKHR = ulong;
-alias VkVideoSessionParametersKHR = ulong;
+enum VK_KHR_VIDEO_QUEUE_SPEC_VERSION = 8;
+enum VK_KHR_VIDEO_QUEUE_EXTENSION_NAME = "VK_KHR_video_queue";
+struct VkVideoSessionKHR_handle; alias VkVideoSessionKHR = VkVideoSessionKHR_handle*;
+struct VkVideoSessionParametersKHR_handle; alias VkVideoSessionParametersKHR = VkVideoSessionParametersKHR_handle*;
 enum VkVideoCodecOperationFlagBitsKHR {
     VK_VIDEO_CODEC_OPERATION_NONE_KHR = 0,
     VK_VIDEO_CODEC_OPERATION_ENCODE_H264_BIT_KHR = 0x00010000,
@@ -7508,20 +7555,22 @@ alias PFN_vkDestroyVideoSessionParametersKHR = void function(VkDevice device, Vk
 alias PFN_vkCmdBeginVideoCodingKHR = void function(VkCommandBuffer commandBuffer, const(VkVideoBeginCodingInfoKHR)* pBeginInfo);
 alias PFN_vkCmdEndVideoCodingKHR = void function(VkCommandBuffer commandBuffer, const(VkVideoEndCodingInfoKHR)* pEndCodingInfo);
 alias PFN_vkCmdControlVideoCodingKHR = void function(VkCommandBuffer commandBuffer, const(VkVideoCodingControlInfoKHR)* pCodingControlInfo);
-VkResult vkGetPhysicalDeviceVideoCapabilitiesKHR(VkPhysicalDevice physicalDevice, const(VkVideoProfileInfoKHR)* pVideoProfile, VkVideoCapabilitiesKHR* pCapabilities);
-VkResult vkGetPhysicalDeviceVideoFormatPropertiesKHR(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceVideoFormatInfoKHR)* pVideoFormatInfo, uint* pVideoFormatPropertyCount, VkVideoFormatPropertiesKHR* pVideoFormatProperties);
-VkResult vkCreateVideoSessionKHR(VkDevice device, const(VkVideoSessionCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkVideoSessionKHR* pVideoSession);
-void vkDestroyVideoSessionKHR(VkDevice device, VkVideoSessionKHR videoSession, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkGetVideoSessionMemoryRequirementsKHR(VkDevice device, VkVideoSessionKHR videoSession, uint* pMemoryRequirementsCount, VkVideoSessionMemoryRequirementsKHR* pMemoryRequirements);
-VkResult vkBindVideoSessionMemoryKHR(VkDevice device, VkVideoSessionKHR videoSession, uint bindSessionMemoryInfoCount, const(VkBindVideoSessionMemoryInfoKHR)* pBindSessionMemoryInfos);
-VkResult vkCreateVideoSessionParametersKHR(VkDevice device, const(VkVideoSessionParametersCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkVideoSessionParametersKHR* pVideoSessionParameters);
-VkResult vkUpdateVideoSessionParametersKHR(VkDevice device, VkVideoSessionParametersKHR videoSessionParameters, const(VkVideoSessionParametersUpdateInfoKHR)* pUpdateInfo);
-void vkDestroyVideoSessionParametersKHR(VkDevice device, VkVideoSessionParametersKHR videoSessionParameters, const(VkAllocationCallbacks)* pAllocator);
-void vkCmdBeginVideoCodingKHR(VkCommandBuffer commandBuffer, const(VkVideoBeginCodingInfoKHR)* pBeginInfo);
-void vkCmdEndVideoCodingKHR(VkCommandBuffer commandBuffer, const(VkVideoEndCodingInfoKHR)* pEndCodingInfo);
-void vkCmdControlVideoCodingKHR(VkCommandBuffer commandBuffer, const(VkVideoCodingControlInfoKHR)* pCodingControlInfo);
+__gshared PFN_vkGetPhysicalDeviceVideoCapabilitiesKHR vkGetPhysicalDeviceVideoCapabilitiesKHR;
+__gshared PFN_vkGetPhysicalDeviceVideoFormatPropertiesKHR vkGetPhysicalDeviceVideoFormatPropertiesKHR;
+__gshared PFN_vkCreateVideoSessionKHR vkCreateVideoSessionKHR;
+__gshared PFN_vkDestroyVideoSessionKHR vkDestroyVideoSessionKHR;
+__gshared PFN_vkGetVideoSessionMemoryRequirementsKHR vkGetVideoSessionMemoryRequirementsKHR;
+__gshared PFN_vkBindVideoSessionMemoryKHR vkBindVideoSessionMemoryKHR;
+__gshared PFN_vkCreateVideoSessionParametersKHR vkCreateVideoSessionParametersKHR;
+__gshared PFN_vkUpdateVideoSessionParametersKHR vkUpdateVideoSessionParametersKHR;
+__gshared PFN_vkDestroyVideoSessionParametersKHR vkDestroyVideoSessionParametersKHR;
+__gshared PFN_vkCmdBeginVideoCodingKHR vkCmdBeginVideoCodingKHR;
+__gshared PFN_vkCmdEndVideoCodingKHR vkCmdEndVideoCodingKHR;
+__gshared PFN_vkCmdControlVideoCodingKHR vkCmdControlVideoCodingKHR;
 
 // VK_KHR_video_decode_queue
+enum VK_KHR_VIDEO_DECODE_QUEUE_SPEC_VERSION = 8;
+enum VK_KHR_VIDEO_DECODE_QUEUE_EXTENSION_NAME = "VK_KHR_video_decode_queue";
 enum VkVideoDecodeCapabilityFlagBitsKHR {
     VK_VIDEO_DECODE_CAPABILITY_DPB_AND_OUTPUT_COINCIDE_BIT_KHR = 0x00000001,
     VK_VIDEO_DECODE_CAPABILITY_DPB_AND_OUTPUT_DISTINCT_BIT_KHR = 0x00000002,
@@ -7558,9 +7607,11 @@ struct VkVideoDecodeInfoKHR {
     const(VkVideoReferenceSlotInfoKHR)* pReferenceSlots;
 }
 alias PFN_vkCmdDecodeVideoKHR = void function(VkCommandBuffer commandBuffer, const(VkVideoDecodeInfoKHR)* pDecodeInfo);
-void vkCmdDecodeVideoKHR(VkCommandBuffer commandBuffer, const(VkVideoDecodeInfoKHR)* pDecodeInfo);
+__gshared PFN_vkCmdDecodeVideoKHR vkCmdDecodeVideoKHR;
 
 // VK_KHR_video_encode_h264
+enum VK_KHR_VIDEO_ENCODE_H264_SPEC_VERSION = 14;
+enum VK_KHR_VIDEO_ENCODE_H264_EXTENSION_NAME = "VK_KHR_video_encode_h264";
 enum VkVideoEncodeH264CapabilityFlagBitsKHR {
     VK_VIDEO_ENCODE_H264_CAPABILITY_HRD_COMPLIANCE_BIT_KHR = 0x00000001,
     VK_VIDEO_ENCODE_H264_CAPABILITY_PREDICTION_WEIGHT_TABLE_GENERATED_BIT_KHR = 0x00000002,
@@ -7734,6 +7785,8 @@ struct VkVideoEncodeH264GopRemainingFrameInfoKHR {
 }
 
 // VK_KHR_video_encode_h265
+enum VK_KHR_VIDEO_ENCODE_H265_SPEC_VERSION = 14;
+enum VK_KHR_VIDEO_ENCODE_H265_EXTENSION_NAME = "VK_KHR_video_encode_h265";
 enum VkVideoEncodeH265CapabilityFlagBitsKHR {
     VK_VIDEO_ENCODE_H265_CAPABILITY_HRD_COMPLIANCE_BIT_KHR = 0x00000001,
     VK_VIDEO_ENCODE_H265_CAPABILITY_PREDICTION_WEIGHT_TABLE_GENERATED_BIT_KHR = 0x00000002,
@@ -7929,6 +7982,8 @@ struct VkVideoEncodeH265GopRemainingFrameInfoKHR {
 }
 
 // VK_KHR_video_decode_h264
+enum VK_KHR_VIDEO_DECODE_H264_SPEC_VERSION = 9;
+enum VK_KHR_VIDEO_DECODE_H264_EXTENSION_NAME = "VK_KHR_video_decode_h264";
 enum VkVideoDecodeH264PictureLayoutFlagBitsKHR {
     VK_VIDEO_DECODE_H264_PICTURE_LAYOUT_PROGRESSIVE_KHR = 0,
     VK_VIDEO_DECODE_H264_PICTURE_LAYOUT_INTERLACED_INTERLEAVED_LINES_BIT_KHR = 0x00000001,
@@ -7976,6 +8031,8 @@ struct VkVideoDecodeH264DpbSlotInfoKHR {
 }
 
 // VK_KHR_dynamic_rendering
+enum VK_KHR_DYNAMIC_RENDERING_SPEC_VERSION = 1;
+enum VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME = "VK_KHR_dynamic_rendering";
 alias VkRenderingFlagBitsKHR = VkRenderingFlagBits;
 alias VkRenderingFlagsKHR = VkRenderingFlags;
 alias VkRenderingInfoKHR = VkRenderingInfo;
@@ -7985,15 +8042,19 @@ alias VkPhysicalDeviceDynamicRenderingFeaturesKHR = VkPhysicalDeviceDynamicRende
 alias VkCommandBufferInheritanceRenderingInfoKHR = VkCommandBufferInheritanceRenderingInfo;
 alias PFN_vkCmdBeginRenderingKHR = void function(VkCommandBuffer commandBuffer, const(VkRenderingInfo)* pRenderingInfo);
 alias PFN_vkCmdEndRenderingKHR = void function(VkCommandBuffer commandBuffer);
-void vkCmdBeginRenderingKHR(VkCommandBuffer commandBuffer, const(VkRenderingInfo)* pRenderingInfo);
-void vkCmdEndRenderingKHR(VkCommandBuffer commandBuffer);
+__gshared PFN_vkCmdBeginRenderingKHR vkCmdBeginRenderingKHR;
+__gshared PFN_vkCmdEndRenderingKHR vkCmdEndRenderingKHR;
 
 // VK_KHR_multiview
+enum VK_KHR_MULTIVIEW_SPEC_VERSION = 1;
+enum VK_KHR_MULTIVIEW_EXTENSION_NAME = "VK_KHR_multiview";
 alias VkRenderPassMultiviewCreateInfoKHR = VkRenderPassMultiviewCreateInfo;
 alias VkPhysicalDeviceMultiviewFeaturesKHR = VkPhysicalDeviceMultiviewFeatures;
 alias VkPhysicalDeviceMultiviewPropertiesKHR = VkPhysicalDeviceMultiviewProperties;
 
 // VK_KHR_get_physical_device_properties2
+enum VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_SPEC_VERSION = 2;
+enum VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME = "VK_KHR_get_physical_device_properties2";
 alias VkPhysicalDeviceFeatures2KHR = VkPhysicalDeviceFeatures2;
 alias VkPhysicalDeviceProperties2KHR = VkPhysicalDeviceProperties2;
 alias VkFormatProperties2KHR = VkFormatProperties2;
@@ -8010,15 +8071,17 @@ alias PFN_vkGetPhysicalDeviceImageFormatProperties2KHR = VkResult function(VkPhy
 alias PFN_vkGetPhysicalDeviceQueueFamilyProperties2KHR = void function(VkPhysicalDevice physicalDevice, uint* pQueueFamilyPropertyCount, VkQueueFamilyProperties2* pQueueFamilyProperties);
 alias PFN_vkGetPhysicalDeviceMemoryProperties2KHR = void function(VkPhysicalDevice physicalDevice, VkPhysicalDeviceMemoryProperties2* pMemoryProperties);
 alias PFN_vkGetPhysicalDeviceSparseImageFormatProperties2KHR = void function(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceSparseImageFormatInfo2)* pFormatInfo, uint* pPropertyCount, VkSparseImageFormatProperties2* pProperties);
-void vkGetPhysicalDeviceFeatures2KHR(VkPhysicalDevice physicalDevice, VkPhysicalDeviceFeatures2* pFeatures);
-void vkGetPhysicalDeviceProperties2KHR(VkPhysicalDevice physicalDevice, VkPhysicalDeviceProperties2* pProperties);
-void vkGetPhysicalDeviceFormatProperties2KHR(VkPhysicalDevice physicalDevice, VkFormat format, VkFormatProperties2* pFormatProperties);
-VkResult vkGetPhysicalDeviceImageFormatProperties2KHR(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceImageFormatInfo2)* pImageFormatInfo, VkImageFormatProperties2* pImageFormatProperties);
-void vkGetPhysicalDeviceQueueFamilyProperties2KHR(VkPhysicalDevice physicalDevice, uint* pQueueFamilyPropertyCount, VkQueueFamilyProperties2* pQueueFamilyProperties);
-void vkGetPhysicalDeviceMemoryProperties2KHR(VkPhysicalDevice physicalDevice, VkPhysicalDeviceMemoryProperties2* pMemoryProperties);
-void vkGetPhysicalDeviceSparseImageFormatProperties2KHR(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceSparseImageFormatInfo2)* pFormatInfo, uint* pPropertyCount, VkSparseImageFormatProperties2* pProperties);
+__gshared PFN_vkGetPhysicalDeviceFeatures2KHR vkGetPhysicalDeviceFeatures2KHR;
+__gshared PFN_vkGetPhysicalDeviceProperties2KHR vkGetPhysicalDeviceProperties2KHR;
+__gshared PFN_vkGetPhysicalDeviceFormatProperties2KHR vkGetPhysicalDeviceFormatProperties2KHR;
+__gshared PFN_vkGetPhysicalDeviceImageFormatProperties2KHR vkGetPhysicalDeviceImageFormatProperties2KHR;
+__gshared PFN_vkGetPhysicalDeviceQueueFamilyProperties2KHR vkGetPhysicalDeviceQueueFamilyProperties2KHR;
+__gshared PFN_vkGetPhysicalDeviceMemoryProperties2KHR vkGetPhysicalDeviceMemoryProperties2KHR;
+__gshared PFN_vkGetPhysicalDeviceSparseImageFormatProperties2KHR vkGetPhysicalDeviceSparseImageFormatProperties2KHR;
 
 // VK_KHR_device_group
+enum VK_KHR_DEVICE_GROUP_SPEC_VERSION = 4;
+enum VK_KHR_DEVICE_GROUP_EXTENSION_NAME = "VK_KHR_device_group";
 alias VkPeerMemoryFeatureFlagBitsKHR = VkPeerMemoryFeatureFlagBits;
 alias VkMemoryAllocateFlagBitsKHR = VkMemoryAllocateFlagBits;
 alias VkPeerMemoryFeatureFlagsKHR = VkPeerMemoryFeatureFlags;
@@ -8033,22 +8096,36 @@ alias VkBindImageMemoryDeviceGroupInfoKHR = VkBindImageMemoryDeviceGroupInfo;
 alias PFN_vkGetDeviceGroupPeerMemoryFeaturesKHR = void function(VkDevice device, uint heapIndex, uint localDeviceIndex, uint remoteDeviceIndex, VkPeerMemoryFeatureFlags* pPeerMemoryFeatures);
 alias PFN_vkCmdSetDeviceMaskKHR = void function(VkCommandBuffer commandBuffer, uint deviceMask);
 alias PFN_vkCmdDispatchBaseKHR = void function(VkCommandBuffer commandBuffer, uint baseGroupX, uint baseGroupY, uint baseGroupZ, uint groupCountX, uint groupCountY, uint groupCountZ);
-void vkGetDeviceGroupPeerMemoryFeaturesKHR(VkDevice device, uint heapIndex, uint localDeviceIndex, uint remoteDeviceIndex, VkPeerMemoryFeatureFlags* pPeerMemoryFeatures);
-void vkCmdSetDeviceMaskKHR(VkCommandBuffer commandBuffer, uint deviceMask);
-void vkCmdDispatchBaseKHR(VkCommandBuffer commandBuffer, uint baseGroupX, uint baseGroupY, uint baseGroupZ, uint groupCountX, uint groupCountY, uint groupCountZ);
+__gshared PFN_vkGetDeviceGroupPeerMemoryFeaturesKHR vkGetDeviceGroupPeerMemoryFeaturesKHR;
+__gshared PFN_vkCmdSetDeviceMaskKHR vkCmdSetDeviceMaskKHR;
+__gshared PFN_vkCmdDispatchBaseKHR vkCmdDispatchBaseKHR;
+
+// VK_KHR_shader_draw_parameters
+enum VK_KHR_SHADER_DRAW_PARAMETERS_SPEC_VERSION = 1;
+enum VK_KHR_SHADER_DRAW_PARAMETERS_EXTENSION_NAME = "VK_KHR_shader_draw_parameters";
 
 // VK_KHR_maintenance1
+enum VK_KHR_MAINTENANCE_1_SPEC_VERSION = 2;
+enum VK_KHR_MAINTENANCE_1_EXTENSION_NAME = "VK_KHR_maintenance1";
+alias VK_KHR_MAINTENANCE1_SPEC_VERSION = VK_KHR_MAINTENANCE_1_SPEC_VERSION;
+alias VK_KHR_MAINTENANCE1_EXTENSION_NAME = VK_KHR_MAINTENANCE_1_EXTENSION_NAME;
 alias VkCommandPoolTrimFlagsKHR = VkCommandPoolTrimFlags;
 alias PFN_vkTrimCommandPoolKHR = void function(VkDevice device, VkCommandPool commandPool, VkCommandPoolTrimFlags flags);
-void vkTrimCommandPoolKHR(VkDevice device, VkCommandPool commandPool, VkCommandPoolTrimFlags flags);
+__gshared PFN_vkTrimCommandPoolKHR vkTrimCommandPoolKHR;
 
 // VK_KHR_device_group_creation
+enum VK_KHR_DEVICE_GROUP_CREATION_SPEC_VERSION = 1;
+enum VK_KHR_DEVICE_GROUP_CREATION_EXTENSION_NAME = "VK_KHR_device_group_creation";
+alias VK_MAX_DEVICE_GROUP_SIZE_KHR = VK_MAX_DEVICE_GROUP_SIZE;
 alias VkPhysicalDeviceGroupPropertiesKHR = VkPhysicalDeviceGroupProperties;
 alias VkDeviceGroupDeviceCreateInfoKHR = VkDeviceGroupDeviceCreateInfo;
 alias PFN_vkEnumeratePhysicalDeviceGroupsKHR = VkResult function(VkInstance instance, uint* pPhysicalDeviceGroupCount, VkPhysicalDeviceGroupProperties* pPhysicalDeviceGroupProperties);
-VkResult vkEnumeratePhysicalDeviceGroupsKHR(VkInstance instance, uint* pPhysicalDeviceGroupCount, VkPhysicalDeviceGroupProperties* pPhysicalDeviceGroupProperties);
+__gshared PFN_vkEnumeratePhysicalDeviceGroupsKHR vkEnumeratePhysicalDeviceGroupsKHR;
 
 // VK_KHR_external_memory_capabilities
+enum VK_KHR_EXTERNAL_MEMORY_CAPABILITIES_SPEC_VERSION = 1;
+enum VK_KHR_EXTERNAL_MEMORY_CAPABILITIES_EXTENSION_NAME = "VK_KHR_external_memory_capabilities";
+alias VK_LUID_SIZE_KHR = VK_LUID_SIZE;
 alias VkExternalMemoryHandleTypeFlagBitsKHR = VkExternalMemoryHandleTypeFlagBits;
 alias VkExternalMemoryFeatureFlagBitsKHR = VkExternalMemoryFeatureFlagBits;
 alias VkExternalMemoryHandleTypeFlagsKHR = VkExternalMemoryHandleTypeFlags;
@@ -8060,14 +8137,19 @@ alias VkPhysicalDeviceExternalBufferInfoKHR = VkPhysicalDeviceExternalBufferInfo
 alias VkExternalBufferPropertiesKHR = VkExternalBufferProperties;
 alias VkPhysicalDeviceIDPropertiesKHR = VkPhysicalDeviceIDProperties;
 alias PFN_vkGetPhysicalDeviceExternalBufferPropertiesKHR = void function(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceExternalBufferInfo)* pExternalBufferInfo, VkExternalBufferProperties* pExternalBufferProperties);
-void vkGetPhysicalDeviceExternalBufferPropertiesKHR(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceExternalBufferInfo)* pExternalBufferInfo, VkExternalBufferProperties* pExternalBufferProperties);
+__gshared PFN_vkGetPhysicalDeviceExternalBufferPropertiesKHR vkGetPhysicalDeviceExternalBufferPropertiesKHR;
 
 // VK_KHR_external_memory
+enum VK_KHR_EXTERNAL_MEMORY_SPEC_VERSION = 1;
+enum VK_KHR_EXTERNAL_MEMORY_EXTENSION_NAME = "VK_KHR_external_memory";
+alias VK_QUEUE_FAMILY_EXTERNAL_KHR = VK_QUEUE_FAMILY_EXTERNAL;
 alias VkExternalMemoryImageCreateInfoKHR = VkExternalMemoryImageCreateInfo;
 alias VkExternalMemoryBufferCreateInfoKHR = VkExternalMemoryBufferCreateInfo;
 alias VkExportMemoryAllocateInfoKHR = VkExportMemoryAllocateInfo;
 
 // VK_KHR_external_memory_fd
+enum VK_KHR_EXTERNAL_MEMORY_FD_SPEC_VERSION = 1;
+enum VK_KHR_EXTERNAL_MEMORY_FD_EXTENSION_NAME = "VK_KHR_external_memory_fd";
 struct VkImportMemoryFdInfoKHR {
     VkStructureType sType;
     const(void)* pNext;
@@ -8087,10 +8169,12 @@ struct VkMemoryGetFdInfoKHR {
 }
 alias PFN_vkGetMemoryFdKHR = VkResult function(VkDevice device, const(VkMemoryGetFdInfoKHR)* pGetFdInfo, int* pFd);
 alias PFN_vkGetMemoryFdPropertiesKHR = VkResult function(VkDevice device, VkExternalMemoryHandleTypeFlagBits handleType, int fd, VkMemoryFdPropertiesKHR* pMemoryFdProperties);
-VkResult vkGetMemoryFdKHR(VkDevice device, const(VkMemoryGetFdInfoKHR)* pGetFdInfo, int* pFd);
-VkResult vkGetMemoryFdPropertiesKHR(VkDevice device, VkExternalMemoryHandleTypeFlagBits handleType, int fd, VkMemoryFdPropertiesKHR* pMemoryFdProperties);
+__gshared PFN_vkGetMemoryFdKHR vkGetMemoryFdKHR;
+__gshared PFN_vkGetMemoryFdPropertiesKHR vkGetMemoryFdPropertiesKHR;
 
 // VK_KHR_external_semaphore_capabilities
+enum VK_KHR_EXTERNAL_SEMAPHORE_CAPABILITIES_SPEC_VERSION = 1;
+enum VK_KHR_EXTERNAL_SEMAPHORE_CAPABILITIES_EXTENSION_NAME = "VK_KHR_external_semaphore_capabilities";
 alias VkExternalSemaphoreHandleTypeFlagBitsKHR = VkExternalSemaphoreHandleTypeFlagBits;
 alias VkExternalSemaphoreFeatureFlagBitsKHR = VkExternalSemaphoreFeatureFlagBits;
 alias VkExternalSemaphoreHandleTypeFlagsKHR = VkExternalSemaphoreHandleTypeFlags;
@@ -8098,14 +8182,18 @@ alias VkExternalSemaphoreFeatureFlagsKHR = VkExternalSemaphoreFeatureFlags;
 alias VkPhysicalDeviceExternalSemaphoreInfoKHR = VkPhysicalDeviceExternalSemaphoreInfo;
 alias VkExternalSemaphorePropertiesKHR = VkExternalSemaphoreProperties;
 alias PFN_vkGetPhysicalDeviceExternalSemaphorePropertiesKHR = void function(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceExternalSemaphoreInfo)* pExternalSemaphoreInfo, VkExternalSemaphoreProperties* pExternalSemaphoreProperties);
-void vkGetPhysicalDeviceExternalSemaphorePropertiesKHR(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceExternalSemaphoreInfo)* pExternalSemaphoreInfo, VkExternalSemaphoreProperties* pExternalSemaphoreProperties);
+__gshared PFN_vkGetPhysicalDeviceExternalSemaphorePropertiesKHR vkGetPhysicalDeviceExternalSemaphorePropertiesKHR;
 
 // VK_KHR_external_semaphore
+enum VK_KHR_EXTERNAL_SEMAPHORE_SPEC_VERSION = 1;
+enum VK_KHR_EXTERNAL_SEMAPHORE_EXTENSION_NAME = "VK_KHR_external_semaphore";
 alias VkSemaphoreImportFlagBitsKHR = VkSemaphoreImportFlagBits;
 alias VkSemaphoreImportFlagsKHR = VkSemaphoreImportFlags;
 alias VkExportSemaphoreCreateInfoKHR = VkExportSemaphoreCreateInfo;
 
 // VK_KHR_external_semaphore_fd
+enum VK_KHR_EXTERNAL_SEMAPHORE_FD_SPEC_VERSION = 1;
+enum VK_KHR_EXTERNAL_SEMAPHORE_FD_EXTENSION_NAME = "VK_KHR_external_semaphore_fd";
 struct VkImportSemaphoreFdInfoKHR {
     VkStructureType sType;
     const(void)* pNext;
@@ -8122,24 +8210,32 @@ struct VkSemaphoreGetFdInfoKHR {
 }
 alias PFN_vkImportSemaphoreFdKHR = VkResult function(VkDevice device, const(VkImportSemaphoreFdInfoKHR)* pImportSemaphoreFdInfo);
 alias PFN_vkGetSemaphoreFdKHR = VkResult function(VkDevice device, const(VkSemaphoreGetFdInfoKHR)* pGetFdInfo, int* pFd);
-VkResult vkImportSemaphoreFdKHR(VkDevice device, const(VkImportSemaphoreFdInfoKHR)* pImportSemaphoreFdInfo);
-VkResult vkGetSemaphoreFdKHR(VkDevice device, const(VkSemaphoreGetFdInfoKHR)* pGetFdInfo, int* pFd);
+__gshared PFN_vkImportSemaphoreFdKHR vkImportSemaphoreFdKHR;
+__gshared PFN_vkGetSemaphoreFdKHR vkGetSemaphoreFdKHR;
 
 // VK_KHR_push_descriptor
+enum VK_KHR_PUSH_DESCRIPTOR_SPEC_VERSION = 2;
+enum VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME = "VK_KHR_push_descriptor";
 alias VkPhysicalDevicePushDescriptorPropertiesKHR = VkPhysicalDevicePushDescriptorProperties;
 alias PFN_vkCmdPushDescriptorSetKHR = void function(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipelineLayout layout, uint set, uint descriptorWriteCount, const(VkWriteDescriptorSet)* pDescriptorWrites);
 alias PFN_vkCmdPushDescriptorSetWithTemplateKHR = void function(VkCommandBuffer commandBuffer, VkDescriptorUpdateTemplate descriptorUpdateTemplate, VkPipelineLayout layout, uint set, const(void)* pData);
-void vkCmdPushDescriptorSetKHR(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipelineLayout layout, uint set, uint descriptorWriteCount, const(VkWriteDescriptorSet)* pDescriptorWrites);
-void vkCmdPushDescriptorSetWithTemplateKHR(VkCommandBuffer commandBuffer, VkDescriptorUpdateTemplate descriptorUpdateTemplate, VkPipelineLayout layout, uint set, const(void)* pData);
+__gshared PFN_vkCmdPushDescriptorSetKHR vkCmdPushDescriptorSetKHR;
+__gshared PFN_vkCmdPushDescriptorSetWithTemplateKHR vkCmdPushDescriptorSetWithTemplateKHR;
 
 // VK_KHR_shader_float16_int8
+enum VK_KHR_SHADER_FLOAT16_INT8_SPEC_VERSION = 1;
+enum VK_KHR_SHADER_FLOAT16_INT8_EXTENSION_NAME = "VK_KHR_shader_float16_int8";
 alias VkPhysicalDeviceShaderFloat16Int8FeaturesKHR = VkPhysicalDeviceShaderFloat16Int8Features;
 alias VkPhysicalDeviceFloat16Int8FeaturesKHR = VkPhysicalDeviceShaderFloat16Int8Features;
 
 // VK_KHR_16bit_storage
+enum VK_KHR_16BIT_STORAGE_SPEC_VERSION = 1;
+enum VK_KHR_16BIT_STORAGE_EXTENSION_NAME = "VK_KHR_16bit_storage";
 alias VkPhysicalDevice16BitStorageFeaturesKHR = VkPhysicalDevice16BitStorageFeatures;
 
 // VK_KHR_incremental_present
+enum VK_KHR_INCREMENTAL_PRESENT_SPEC_VERSION = 2;
+enum VK_KHR_INCREMENTAL_PRESENT_EXTENSION_NAME = "VK_KHR_incremental_present";
 struct VkRectLayerKHR {
     VkOffset2D offset;
     VkExtent2D extent;
@@ -8157,6 +8253,8 @@ struct VkPresentRegionsKHR {
 }
 
 // VK_KHR_descriptor_update_template
+enum VK_KHR_DESCRIPTOR_UPDATE_TEMPLATE_SPEC_VERSION = 1;
+enum VK_KHR_DESCRIPTOR_UPDATE_TEMPLATE_EXTENSION_NAME = "VK_KHR_descriptor_update_template";
 alias VkDescriptorUpdateTemplateKHR = VkDescriptorUpdateTemplate;
 alias VkDescriptorUpdateTemplateTypeKHR = VkDescriptorUpdateTemplateType;
 alias VkDescriptorUpdateTemplateCreateFlagsKHR = VkDescriptorUpdateTemplateCreateFlags;
@@ -8165,17 +8263,21 @@ alias VkDescriptorUpdateTemplateCreateInfoKHR = VkDescriptorUpdateTemplateCreate
 alias PFN_vkCreateDescriptorUpdateTemplateKHR = VkResult function(VkDevice device, const(VkDescriptorUpdateTemplateCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDescriptorUpdateTemplate* pDescriptorUpdateTemplate);
 alias PFN_vkDestroyDescriptorUpdateTemplateKHR = void function(VkDevice device, VkDescriptorUpdateTemplate descriptorUpdateTemplate, const(VkAllocationCallbacks)* pAllocator);
 alias PFN_vkUpdateDescriptorSetWithTemplateKHR = void function(VkDevice device, VkDescriptorSet descriptorSet, VkDescriptorUpdateTemplate descriptorUpdateTemplate, const(void)* pData);
-VkResult vkCreateDescriptorUpdateTemplateKHR(VkDevice device, const(VkDescriptorUpdateTemplateCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDescriptorUpdateTemplate* pDescriptorUpdateTemplate);
-void vkDestroyDescriptorUpdateTemplateKHR(VkDevice device, VkDescriptorUpdateTemplate descriptorUpdateTemplate, const(VkAllocationCallbacks)* pAllocator);
-void vkUpdateDescriptorSetWithTemplateKHR(VkDevice device, VkDescriptorSet descriptorSet, VkDescriptorUpdateTemplate descriptorUpdateTemplate, const(void)* pData);
+__gshared PFN_vkCreateDescriptorUpdateTemplateKHR vkCreateDescriptorUpdateTemplateKHR;
+__gshared PFN_vkDestroyDescriptorUpdateTemplateKHR vkDestroyDescriptorUpdateTemplateKHR;
+__gshared PFN_vkUpdateDescriptorSetWithTemplateKHR vkUpdateDescriptorSetWithTemplateKHR;
 
 // VK_KHR_imageless_framebuffer
+enum VK_KHR_IMAGELESS_FRAMEBUFFER_SPEC_VERSION = 1;
+enum VK_KHR_IMAGELESS_FRAMEBUFFER_EXTENSION_NAME = "VK_KHR_imageless_framebuffer";
 alias VkPhysicalDeviceImagelessFramebufferFeaturesKHR = VkPhysicalDeviceImagelessFramebufferFeatures;
 alias VkFramebufferAttachmentsCreateInfoKHR = VkFramebufferAttachmentsCreateInfo;
 alias VkFramebufferAttachmentImageInfoKHR = VkFramebufferAttachmentImageInfo;
 alias VkRenderPassAttachmentBeginInfoKHR = VkRenderPassAttachmentBeginInfo;
 
 // VK_KHR_create_renderpass2
+enum VK_KHR_CREATE_RENDERPASS_2_SPEC_VERSION = 1;
+enum VK_KHR_CREATE_RENDERPASS_2_EXTENSION_NAME = "VK_KHR_create_renderpass2";
 alias VkRenderPassCreateInfo2KHR = VkRenderPassCreateInfo2;
 alias VkAttachmentDescription2KHR = VkAttachmentDescription2;
 alias VkAttachmentReference2KHR = VkAttachmentReference2;
@@ -8187,21 +8289,25 @@ alias PFN_vkCreateRenderPass2KHR = VkResult function(VkDevice device, const(VkRe
 alias PFN_vkCmdBeginRenderPass2KHR = void function(VkCommandBuffer commandBuffer, const(VkRenderPassBeginInfo)* pRenderPassBegin, const(VkSubpassBeginInfo)* pSubpassBeginInfo);
 alias PFN_vkCmdNextSubpass2KHR = void function(VkCommandBuffer commandBuffer, const(VkSubpassBeginInfo)* pSubpassBeginInfo, const(VkSubpassEndInfo)* pSubpassEndInfo);
 alias PFN_vkCmdEndRenderPass2KHR = void function(VkCommandBuffer commandBuffer, const(VkSubpassEndInfo)* pSubpassEndInfo);
-VkResult vkCreateRenderPass2KHR(VkDevice device, const(VkRenderPassCreateInfo2)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkRenderPass* pRenderPass);
-void vkCmdBeginRenderPass2KHR(VkCommandBuffer commandBuffer, const(VkRenderPassBeginInfo)* pRenderPassBegin, const(VkSubpassBeginInfo)* pSubpassBeginInfo);
-void vkCmdNextSubpass2KHR(VkCommandBuffer commandBuffer, const(VkSubpassBeginInfo)* pSubpassBeginInfo, const(VkSubpassEndInfo)* pSubpassEndInfo);
-void vkCmdEndRenderPass2KHR(VkCommandBuffer commandBuffer, const(VkSubpassEndInfo)* pSubpassEndInfo);
+__gshared PFN_vkCreateRenderPass2KHR vkCreateRenderPass2KHR;
+__gshared PFN_vkCmdBeginRenderPass2KHR vkCmdBeginRenderPass2KHR;
+__gshared PFN_vkCmdNextSubpass2KHR vkCmdNextSubpass2KHR;
+__gshared PFN_vkCmdEndRenderPass2KHR vkCmdEndRenderPass2KHR;
 
 // VK_KHR_shared_presentable_image
+enum VK_KHR_SHARED_PRESENTABLE_IMAGE_SPEC_VERSION = 1;
+enum VK_KHR_SHARED_PRESENTABLE_IMAGE_EXTENSION_NAME = "VK_KHR_shared_presentable_image";
 struct VkSharedPresentSurfaceCapabilitiesKHR {
     VkStructureType sType;
     void* pNext;
     VkImageUsageFlags sharedPresentSupportedUsageFlags;
 }
 alias PFN_vkGetSwapchainStatusKHR = VkResult function(VkDevice device, VkSwapchainKHR swapchain);
-VkResult vkGetSwapchainStatusKHR(VkDevice device, VkSwapchainKHR swapchain);
+__gshared PFN_vkGetSwapchainStatusKHR vkGetSwapchainStatusKHR;
 
 // VK_KHR_external_fence_capabilities
+enum VK_KHR_EXTERNAL_FENCE_CAPABILITIES_SPEC_VERSION = 1;
+enum VK_KHR_EXTERNAL_FENCE_CAPABILITIES_EXTENSION_NAME = "VK_KHR_external_fence_capabilities";
 alias VkExternalFenceHandleTypeFlagBitsKHR = VkExternalFenceHandleTypeFlagBits;
 alias VkExternalFenceFeatureFlagBitsKHR = VkExternalFenceFeatureFlagBits;
 alias VkExternalFenceHandleTypeFlagsKHR = VkExternalFenceHandleTypeFlags;
@@ -8209,14 +8315,18 @@ alias VkExternalFenceFeatureFlagsKHR = VkExternalFenceFeatureFlags;
 alias VkPhysicalDeviceExternalFenceInfoKHR = VkPhysicalDeviceExternalFenceInfo;
 alias VkExternalFencePropertiesKHR = VkExternalFenceProperties;
 alias PFN_vkGetPhysicalDeviceExternalFencePropertiesKHR = void function(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceExternalFenceInfo)* pExternalFenceInfo, VkExternalFenceProperties* pExternalFenceProperties);
-void vkGetPhysicalDeviceExternalFencePropertiesKHR(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceExternalFenceInfo)* pExternalFenceInfo, VkExternalFenceProperties* pExternalFenceProperties);
+__gshared PFN_vkGetPhysicalDeviceExternalFencePropertiesKHR vkGetPhysicalDeviceExternalFencePropertiesKHR;
 
 // VK_KHR_external_fence
+enum VK_KHR_EXTERNAL_FENCE_SPEC_VERSION = 1;
+enum VK_KHR_EXTERNAL_FENCE_EXTENSION_NAME = "VK_KHR_external_fence";
 alias VkFenceImportFlagBitsKHR = VkFenceImportFlagBits;
 alias VkFenceImportFlagsKHR = VkFenceImportFlags;
 alias VkExportFenceCreateInfoKHR = VkExportFenceCreateInfo;
 
 // VK_KHR_external_fence_fd
+enum VK_KHR_EXTERNAL_FENCE_FD_SPEC_VERSION = 1;
+enum VK_KHR_EXTERNAL_FENCE_FD_EXTENSION_NAME = "VK_KHR_external_fence_fd";
 struct VkImportFenceFdInfoKHR {
     VkStructureType sType;
     const(void)* pNext;
@@ -8233,10 +8343,12 @@ struct VkFenceGetFdInfoKHR {
 }
 alias PFN_vkImportFenceFdKHR = VkResult function(VkDevice device, const(VkImportFenceFdInfoKHR)* pImportFenceFdInfo);
 alias PFN_vkGetFenceFdKHR = VkResult function(VkDevice device, const(VkFenceGetFdInfoKHR)* pGetFdInfo, int* pFd);
-VkResult vkImportFenceFdKHR(VkDevice device, const(VkImportFenceFdInfoKHR)* pImportFenceFdInfo);
-VkResult vkGetFenceFdKHR(VkDevice device, const(VkFenceGetFdInfoKHR)* pGetFdInfo, int* pFd);
+__gshared PFN_vkImportFenceFdKHR vkImportFenceFdKHR;
+__gshared PFN_vkGetFenceFdKHR vkGetFenceFdKHR;
 
 // VK_KHR_performance_query
+enum VK_KHR_PERFORMANCE_QUERY_SPEC_VERSION = 1;
+enum VK_KHR_PERFORMANCE_QUERY_EXTENSION_NAME = "VK_KHR_performance_query";
 enum VkPerformanceCounterUnitKHR {
     VK_PERFORMANCE_COUNTER_UNIT_GENERIC_KHR = 0,
     VK_PERFORMANCE_COUNTER_UNIT_PERCENTAGE_KHR = 1,
@@ -8273,6 +8385,7 @@ enum VkPerformanceCounterDescriptionFlagBitsKHR {
     VK_PERFORMANCE_COUNTER_DESCRIPTION_CONCURRENTLY_IMPACTED_KHR = VK_PERFORMANCE_COUNTER_DESCRIPTION_CONCURRENTLY_IMPACTED_BIT_KHR,
 }
 enum VkAcquireProfilingLockFlagBitsKHR {
+    _None = 0,
 }
 alias VkPerformanceCounterDescriptionFlagsKHR = VkFlags;
 alias VkAcquireProfilingLockFlagsKHR = VkFlags;
@@ -8333,12 +8446,16 @@ alias PFN_vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR = VkRe
 alias PFN_vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR = void function(VkPhysicalDevice physicalDevice, const(VkQueryPoolPerformanceCreateInfoKHR)* pPerformanceQueryCreateInfo, uint* pNumPasses);
 alias PFN_vkAcquireProfilingLockKHR = VkResult function(VkDevice device, const(VkAcquireProfilingLockInfoKHR)* pInfo);
 alias PFN_vkReleaseProfilingLockKHR = void function(VkDevice device);
-VkResult vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR(VkPhysicalDevice physicalDevice, uint queueFamilyIndex, uint* pCounterCount, VkPerformanceCounterKHR* pCounters, VkPerformanceCounterDescriptionKHR* pCounterDescriptions);
-void vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR(VkPhysicalDevice physicalDevice, const(VkQueryPoolPerformanceCreateInfoKHR)* pPerformanceQueryCreateInfo, uint* pNumPasses);
-VkResult vkAcquireProfilingLockKHR(VkDevice device, const(VkAcquireProfilingLockInfoKHR)* pInfo);
-void vkReleaseProfilingLockKHR(VkDevice device);
+__gshared PFN_vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR;
+__gshared PFN_vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR;
+__gshared PFN_vkAcquireProfilingLockKHR vkAcquireProfilingLockKHR;
+__gshared PFN_vkReleaseProfilingLockKHR vkReleaseProfilingLockKHR;
 
 // VK_KHR_maintenance2
+enum VK_KHR_MAINTENANCE_2_SPEC_VERSION = 1;
+enum VK_KHR_MAINTENANCE_2_EXTENSION_NAME = "VK_KHR_maintenance2";
+alias VK_KHR_MAINTENANCE2_SPEC_VERSION = VK_KHR_MAINTENANCE_2_SPEC_VERSION;
+alias VK_KHR_MAINTENANCE2_EXTENSION_NAME = VK_KHR_MAINTENANCE_2_EXTENSION_NAME;
 alias VkPointClippingBehaviorKHR = VkPointClippingBehavior;
 alias VkTessellationDomainOriginKHR = VkTessellationDomainOrigin;
 alias VkPhysicalDevicePointClippingPropertiesKHR = VkPhysicalDevicePointClippingProperties;
@@ -8348,6 +8465,8 @@ alias VkImageViewUsageCreateInfoKHR = VkImageViewUsageCreateInfo;
 alias VkPipelineTessellationDomainOriginStateCreateInfoKHR = VkPipelineTessellationDomainOriginStateCreateInfo;
 
 // VK_KHR_get_surface_capabilities2
+enum VK_KHR_GET_SURFACE_CAPABILITIES_2_SPEC_VERSION = 1;
+enum VK_KHR_GET_SURFACE_CAPABILITIES_2_EXTENSION_NAME = "VK_KHR_get_surface_capabilities2";
 struct VkPhysicalDeviceSurfaceInfo2KHR {
     VkStructureType sType;
     const(void)* pNext;
@@ -8365,14 +8484,18 @@ struct VkSurfaceFormat2KHR {
 }
 alias PFN_vkGetPhysicalDeviceSurfaceCapabilities2KHR = VkResult function(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceSurfaceInfo2KHR)* pSurfaceInfo, VkSurfaceCapabilities2KHR* pSurfaceCapabilities);
 alias PFN_vkGetPhysicalDeviceSurfaceFormats2KHR = VkResult function(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceSurfaceInfo2KHR)* pSurfaceInfo, uint* pSurfaceFormatCount, VkSurfaceFormat2KHR* pSurfaceFormats);
-VkResult vkGetPhysicalDeviceSurfaceCapabilities2KHR(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceSurfaceInfo2KHR)* pSurfaceInfo, VkSurfaceCapabilities2KHR* pSurfaceCapabilities);
-VkResult vkGetPhysicalDeviceSurfaceFormats2KHR(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceSurfaceInfo2KHR)* pSurfaceInfo, uint* pSurfaceFormatCount, VkSurfaceFormat2KHR* pSurfaceFormats);
+__gshared PFN_vkGetPhysicalDeviceSurfaceCapabilities2KHR vkGetPhysicalDeviceSurfaceCapabilities2KHR;
+__gshared PFN_vkGetPhysicalDeviceSurfaceFormats2KHR vkGetPhysicalDeviceSurfaceFormats2KHR;
 
 // VK_KHR_variable_pointers
+enum VK_KHR_VARIABLE_POINTERS_SPEC_VERSION = 1;
+enum VK_KHR_VARIABLE_POINTERS_EXTENSION_NAME = "VK_KHR_variable_pointers";
 alias VkPhysicalDeviceVariablePointerFeaturesKHR = VkPhysicalDeviceVariablePointersFeatures;
 alias VkPhysicalDeviceVariablePointersFeaturesKHR = VkPhysicalDeviceVariablePointersFeatures;
 
 // VK_KHR_get_display_properties2
+enum VK_KHR_GET_DISPLAY_PROPERTIES_2_SPEC_VERSION = 1;
+enum VK_KHR_GET_DISPLAY_PROPERTIES_2_EXTENSION_NAME = "VK_KHR_get_display_properties2";
 struct VkDisplayProperties2KHR {
     VkStructureType sType;
     void* pNext;
@@ -8403,16 +8526,24 @@ alias PFN_vkGetPhysicalDeviceDisplayProperties2KHR = VkResult function(VkPhysica
 alias PFN_vkGetPhysicalDeviceDisplayPlaneProperties2KHR = VkResult function(VkPhysicalDevice physicalDevice, uint* pPropertyCount, VkDisplayPlaneProperties2KHR* pProperties);
 alias PFN_vkGetDisplayModeProperties2KHR = VkResult function(VkPhysicalDevice physicalDevice, VkDisplayKHR display, uint* pPropertyCount, VkDisplayModeProperties2KHR* pProperties);
 alias PFN_vkGetDisplayPlaneCapabilities2KHR = VkResult function(VkPhysicalDevice physicalDevice, const(VkDisplayPlaneInfo2KHR)* pDisplayPlaneInfo, VkDisplayPlaneCapabilities2KHR* pCapabilities);
-VkResult vkGetPhysicalDeviceDisplayProperties2KHR(VkPhysicalDevice physicalDevice, uint* pPropertyCount, VkDisplayProperties2KHR* pProperties);
-VkResult vkGetPhysicalDeviceDisplayPlaneProperties2KHR(VkPhysicalDevice physicalDevice, uint* pPropertyCount, VkDisplayPlaneProperties2KHR* pProperties);
-VkResult vkGetDisplayModeProperties2KHR(VkPhysicalDevice physicalDevice, VkDisplayKHR display, uint* pPropertyCount, VkDisplayModeProperties2KHR* pProperties);
-VkResult vkGetDisplayPlaneCapabilities2KHR(VkPhysicalDevice physicalDevice, const(VkDisplayPlaneInfo2KHR)* pDisplayPlaneInfo, VkDisplayPlaneCapabilities2KHR* pCapabilities);
+__gshared PFN_vkGetPhysicalDeviceDisplayProperties2KHR vkGetPhysicalDeviceDisplayProperties2KHR;
+__gshared PFN_vkGetPhysicalDeviceDisplayPlaneProperties2KHR vkGetPhysicalDeviceDisplayPlaneProperties2KHR;
+__gshared PFN_vkGetDisplayModeProperties2KHR vkGetDisplayModeProperties2KHR;
+__gshared PFN_vkGetDisplayPlaneCapabilities2KHR vkGetDisplayPlaneCapabilities2KHR;
 
 // VK_KHR_dedicated_allocation
+enum VK_KHR_DEDICATED_ALLOCATION_SPEC_VERSION = 3;
+enum VK_KHR_DEDICATED_ALLOCATION_EXTENSION_NAME = "VK_KHR_dedicated_allocation";
 alias VkMemoryDedicatedRequirementsKHR = VkMemoryDedicatedRequirements;
 alias VkMemoryDedicatedAllocateInfoKHR = VkMemoryDedicatedAllocateInfo;
 
+// VK_KHR_storage_buffer_storage_class
+enum VK_KHR_STORAGE_BUFFER_STORAGE_CLASS_SPEC_VERSION = 1;
+enum VK_KHR_STORAGE_BUFFER_STORAGE_CLASS_EXTENSION_NAME = "VK_KHR_storage_buffer_storage_class";
+
 // VK_KHR_shader_bfloat16
+enum VK_KHR_SHADER_BFLOAT16_SPEC_VERSION = 1;
+enum VK_KHR_SHADER_BFLOAT16_EXTENSION_NAME = "VK_KHR_shader_bfloat16";
 struct VkPhysicalDeviceShaderBfloat16FeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -8421,7 +8552,13 @@ struct VkPhysicalDeviceShaderBfloat16FeaturesKHR {
     VkBool32 shaderBFloat16CooperativeMatrix;
 }
 
+// VK_KHR_relaxed_block_layout
+enum VK_KHR_RELAXED_BLOCK_LAYOUT_SPEC_VERSION = 1;
+enum VK_KHR_RELAXED_BLOCK_LAYOUT_EXTENSION_NAME = "VK_KHR_relaxed_block_layout";
+
 // VK_KHR_get_memory_requirements2
+enum VK_KHR_GET_MEMORY_REQUIREMENTS_2_SPEC_VERSION = 1;
+enum VK_KHR_GET_MEMORY_REQUIREMENTS_2_EXTENSION_NAME = "VK_KHR_get_memory_requirements2";
 alias VkBufferMemoryRequirementsInfo2KHR = VkBufferMemoryRequirementsInfo2;
 alias VkImageMemoryRequirementsInfo2KHR = VkImageMemoryRequirementsInfo2;
 alias VkImageSparseMemoryRequirementsInfo2KHR = VkImageSparseMemoryRequirementsInfo2;
@@ -8430,14 +8567,18 @@ alias VkSparseImageMemoryRequirements2KHR = VkSparseImageMemoryRequirements2;
 alias PFN_vkGetImageMemoryRequirements2KHR = void function(VkDevice device, const(VkImageMemoryRequirementsInfo2)* pInfo, VkMemoryRequirements2* pMemoryRequirements);
 alias PFN_vkGetBufferMemoryRequirements2KHR = void function(VkDevice device, const(VkBufferMemoryRequirementsInfo2)* pInfo, VkMemoryRequirements2* pMemoryRequirements);
 alias PFN_vkGetImageSparseMemoryRequirements2KHR = void function(VkDevice device, const(VkImageSparseMemoryRequirementsInfo2)* pInfo, uint* pSparseMemoryRequirementCount, VkSparseImageMemoryRequirements2* pSparseMemoryRequirements);
-void vkGetImageMemoryRequirements2KHR(VkDevice device, const(VkImageMemoryRequirementsInfo2)* pInfo, VkMemoryRequirements2* pMemoryRequirements);
-void vkGetBufferMemoryRequirements2KHR(VkDevice device, const(VkBufferMemoryRequirementsInfo2)* pInfo, VkMemoryRequirements2* pMemoryRequirements);
-void vkGetImageSparseMemoryRequirements2KHR(VkDevice device, const(VkImageSparseMemoryRequirementsInfo2)* pInfo, uint* pSparseMemoryRequirementCount, VkSparseImageMemoryRequirements2* pSparseMemoryRequirements);
+__gshared PFN_vkGetImageMemoryRequirements2KHR vkGetImageMemoryRequirements2KHR;
+__gshared PFN_vkGetBufferMemoryRequirements2KHR vkGetBufferMemoryRequirements2KHR;
+__gshared PFN_vkGetImageSparseMemoryRequirements2KHR vkGetImageSparseMemoryRequirements2KHR;
 
 // VK_KHR_image_format_list
+enum VK_KHR_IMAGE_FORMAT_LIST_SPEC_VERSION = 1;
+enum VK_KHR_IMAGE_FORMAT_LIST_EXTENSION_NAME = "VK_KHR_image_format_list";
 alias VkImageFormatListCreateInfoKHR = VkImageFormatListCreateInfo;
 
 // VK_KHR_sampler_ycbcr_conversion
+enum VK_KHR_SAMPLER_YCBCR_CONVERSION_SPEC_VERSION = 14;
+enum VK_KHR_SAMPLER_YCBCR_CONVERSION_EXTENSION_NAME = "VK_KHR_sampler_ycbcr_conversion";
 alias VkSamplerYcbcrConversionKHR = VkSamplerYcbcrConversion;
 alias VkSamplerYcbcrModelConversionKHR = VkSamplerYcbcrModelConversion;
 alias VkSamplerYcbcrRangeKHR = VkSamplerYcbcrRange;
@@ -8450,39 +8591,55 @@ alias VkPhysicalDeviceSamplerYcbcrConversionFeaturesKHR = VkPhysicalDeviceSample
 alias VkSamplerYcbcrConversionImageFormatPropertiesKHR = VkSamplerYcbcrConversionImageFormatProperties;
 alias PFN_vkCreateSamplerYcbcrConversionKHR = VkResult function(VkDevice device, const(VkSamplerYcbcrConversionCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkSamplerYcbcrConversion* pYcbcrConversion);
 alias PFN_vkDestroySamplerYcbcrConversionKHR = void function(VkDevice device, VkSamplerYcbcrConversion ycbcrConversion, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkCreateSamplerYcbcrConversionKHR(VkDevice device, const(VkSamplerYcbcrConversionCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkSamplerYcbcrConversion* pYcbcrConversion);
-void vkDestroySamplerYcbcrConversionKHR(VkDevice device, VkSamplerYcbcrConversion ycbcrConversion, const(VkAllocationCallbacks)* pAllocator);
+__gshared PFN_vkCreateSamplerYcbcrConversionKHR vkCreateSamplerYcbcrConversionKHR;
+__gshared PFN_vkDestroySamplerYcbcrConversionKHR vkDestroySamplerYcbcrConversionKHR;
 
 // VK_KHR_bind_memory2
+enum VK_KHR_BIND_MEMORY_2_SPEC_VERSION = 1;
+enum VK_KHR_BIND_MEMORY_2_EXTENSION_NAME = "VK_KHR_bind_memory2";
 alias VkBindBufferMemoryInfoKHR = VkBindBufferMemoryInfo;
 alias VkBindImageMemoryInfoKHR = VkBindImageMemoryInfo;
 alias PFN_vkBindBufferMemory2KHR = VkResult function(VkDevice device, uint bindInfoCount, const(VkBindBufferMemoryInfo)* pBindInfos);
 alias PFN_vkBindImageMemory2KHR = VkResult function(VkDevice device, uint bindInfoCount, const(VkBindImageMemoryInfo)* pBindInfos);
-VkResult vkBindBufferMemory2KHR(VkDevice device, uint bindInfoCount, const(VkBindBufferMemoryInfo)* pBindInfos);
-VkResult vkBindImageMemory2KHR(VkDevice device, uint bindInfoCount, const(VkBindImageMemoryInfo)* pBindInfos);
+__gshared PFN_vkBindBufferMemory2KHR vkBindBufferMemory2KHR;
+__gshared PFN_vkBindImageMemory2KHR vkBindImageMemory2KHR;
 
 // VK_KHR_maintenance3
+enum VK_KHR_MAINTENANCE_3_SPEC_VERSION = 1;
+enum VK_KHR_MAINTENANCE_3_EXTENSION_NAME = "VK_KHR_maintenance3";
+alias VK_KHR_MAINTENANCE3_SPEC_VERSION = VK_KHR_MAINTENANCE_3_SPEC_VERSION;
+alias VK_KHR_MAINTENANCE3_EXTENSION_NAME = VK_KHR_MAINTENANCE_3_EXTENSION_NAME;
 alias VkPhysicalDeviceMaintenance3PropertiesKHR = VkPhysicalDeviceMaintenance3Properties;
 alias VkDescriptorSetLayoutSupportKHR = VkDescriptorSetLayoutSupport;
 alias PFN_vkGetDescriptorSetLayoutSupportKHR = void function(VkDevice device, const(VkDescriptorSetLayoutCreateInfo)* pCreateInfo, VkDescriptorSetLayoutSupport* pSupport);
-void vkGetDescriptorSetLayoutSupportKHR(VkDevice device, const(VkDescriptorSetLayoutCreateInfo)* pCreateInfo, VkDescriptorSetLayoutSupport* pSupport);
+__gshared PFN_vkGetDescriptorSetLayoutSupportKHR vkGetDescriptorSetLayoutSupportKHR;
 
 // VK_KHR_draw_indirect_count
+enum VK_KHR_DRAW_INDIRECT_COUNT_SPEC_VERSION = 1;
+enum VK_KHR_DRAW_INDIRECT_COUNT_EXTENSION_NAME = "VK_KHR_draw_indirect_count";
 alias PFN_vkCmdDrawIndirectCountKHR = void function(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, VkBuffer countBuffer, VkDeviceSize countBufferOffset, uint maxDrawCount, uint stride);
 alias PFN_vkCmdDrawIndexedIndirectCountKHR = void function(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, VkBuffer countBuffer, VkDeviceSize countBufferOffset, uint maxDrawCount, uint stride);
-void vkCmdDrawIndirectCountKHR(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, VkBuffer countBuffer, VkDeviceSize countBufferOffset, uint maxDrawCount, uint stride);
-void vkCmdDrawIndexedIndirectCountKHR(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, VkBuffer countBuffer, VkDeviceSize countBufferOffset, uint maxDrawCount, uint stride);
+__gshared PFN_vkCmdDrawIndirectCountKHR vkCmdDrawIndirectCountKHR;
+__gshared PFN_vkCmdDrawIndexedIndirectCountKHR vkCmdDrawIndexedIndirectCountKHR;
 
 // VK_KHR_shader_subgroup_extended_types
+enum VK_KHR_SHADER_SUBGROUP_EXTENDED_TYPES_SPEC_VERSION = 1;
+enum VK_KHR_SHADER_SUBGROUP_EXTENDED_TYPES_EXTENSION_NAME = "VK_KHR_shader_subgroup_extended_types";
 alias VkPhysicalDeviceShaderSubgroupExtendedTypesFeaturesKHR = VkPhysicalDeviceShaderSubgroupExtendedTypesFeatures;
 
 // VK_KHR_8bit_storage
+enum VK_KHR_8BIT_STORAGE_SPEC_VERSION = 1;
+enum VK_KHR_8BIT_STORAGE_EXTENSION_NAME = "VK_KHR_8bit_storage";
 alias VkPhysicalDevice8BitStorageFeaturesKHR = VkPhysicalDevice8BitStorageFeatures;
 
 // VK_KHR_shader_atomic_int64
+enum VK_KHR_SHADER_ATOMIC_INT64_SPEC_VERSION = 1;
+enum VK_KHR_SHADER_ATOMIC_INT64_EXTENSION_NAME = "VK_KHR_shader_atomic_int64";
 alias VkPhysicalDeviceShaderAtomicInt64FeaturesKHR = VkPhysicalDeviceShaderAtomicInt64Features;
 
 // VK_KHR_shader_clock
+enum VK_KHR_SHADER_CLOCK_SPEC_VERSION = 1;
+enum VK_KHR_SHADER_CLOCK_EXTENSION_NAME = "VK_KHR_shader_clock";
 struct VkPhysicalDeviceShaderClockFeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -8491,6 +8648,8 @@ struct VkPhysicalDeviceShaderClockFeaturesKHR {
 }
 
 // VK_KHR_video_decode_h265
+enum VK_KHR_VIDEO_DECODE_H265_SPEC_VERSION = 8;
+enum VK_KHR_VIDEO_DECODE_H265_EXTENSION_NAME = "VK_KHR_video_decode_h265";
 struct VkVideoDecodeH265ProfileInfoKHR {
     VkStructureType sType;
     const(void)* pNext;
@@ -8533,27 +8692,44 @@ struct VkVideoDecodeH265DpbSlotInfoKHR {
 }
 
 // VK_KHR_global_priority
+enum VK_KHR_GLOBAL_PRIORITY_SPEC_VERSION = 1;
+enum VK_KHR_GLOBAL_PRIORITY_EXTENSION_NAME = "VK_KHR_global_priority";
+alias VK_MAX_GLOBAL_PRIORITY_SIZE_KHR = VK_MAX_GLOBAL_PRIORITY_SIZE;
 alias VkQueueGlobalPriorityKHR = VkQueueGlobalPriority;
 alias VkDeviceQueueGlobalPriorityCreateInfoKHR = VkDeviceQueueGlobalPriorityCreateInfo;
 alias VkPhysicalDeviceGlobalPriorityQueryFeaturesKHR = VkPhysicalDeviceGlobalPriorityQueryFeatures;
 alias VkQueueFamilyGlobalPriorityPropertiesKHR = VkQueueFamilyGlobalPriorityProperties;
 
 // VK_KHR_driver_properties
+enum VK_KHR_DRIVER_PROPERTIES_SPEC_VERSION = 1;
+enum VK_KHR_DRIVER_PROPERTIES_EXTENSION_NAME = "VK_KHR_driver_properties";
+alias VK_MAX_DRIVER_NAME_SIZE_KHR = VK_MAX_DRIVER_NAME_SIZE;
+alias VK_MAX_DRIVER_INFO_SIZE_KHR = VK_MAX_DRIVER_INFO_SIZE;
 alias VkDriverIdKHR = VkDriverId;
 alias VkConformanceVersionKHR = VkConformanceVersion;
 alias VkPhysicalDeviceDriverPropertiesKHR = VkPhysicalDeviceDriverProperties;
 
 // VK_KHR_shader_float_controls
+enum VK_KHR_SHADER_FLOAT_CONTROLS_SPEC_VERSION = 4;
+enum VK_KHR_SHADER_FLOAT_CONTROLS_EXTENSION_NAME = "VK_KHR_shader_float_controls";
 alias VkShaderFloatControlsIndependenceKHR = VkShaderFloatControlsIndependence;
 alias VkPhysicalDeviceFloatControlsPropertiesKHR = VkPhysicalDeviceFloatControlsProperties;
 
 // VK_KHR_depth_stencil_resolve
+enum VK_KHR_DEPTH_STENCIL_RESOLVE_SPEC_VERSION = 1;
+enum VK_KHR_DEPTH_STENCIL_RESOLVE_EXTENSION_NAME = "VK_KHR_depth_stencil_resolve";
 alias VkResolveModeFlagBitsKHR = VkResolveModeFlagBits;
 alias VkResolveModeFlagsKHR = VkResolveModeFlags;
 alias VkSubpassDescriptionDepthStencilResolveKHR = VkSubpassDescriptionDepthStencilResolve;
 alias VkPhysicalDeviceDepthStencilResolvePropertiesKHR = VkPhysicalDeviceDepthStencilResolveProperties;
 
+// VK_KHR_swapchain_mutable_format
+enum VK_KHR_SWAPCHAIN_MUTABLE_FORMAT_SPEC_VERSION = 1;
+enum VK_KHR_SWAPCHAIN_MUTABLE_FORMAT_EXTENSION_NAME = "VK_KHR_swapchain_mutable_format";
+
 // VK_KHR_timeline_semaphore
+enum VK_KHR_TIMELINE_SEMAPHORE_SPEC_VERSION = 2;
+enum VK_KHR_TIMELINE_SEMAPHORE_EXTENSION_NAME = "VK_KHR_timeline_semaphore";
 alias VkSemaphoreTypeKHR = VkSemaphoreType;
 alias VkSemaphoreWaitFlagBitsKHR = VkSemaphoreWaitFlagBits;
 alias VkSemaphoreWaitFlagsKHR = VkSemaphoreWaitFlags;
@@ -8566,17 +8742,23 @@ alias VkSemaphoreSignalInfoKHR = VkSemaphoreSignalInfo;
 alias PFN_vkGetSemaphoreCounterValueKHR = VkResult function(VkDevice device, VkSemaphore semaphore, ulong* pValue);
 alias PFN_vkWaitSemaphoresKHR = VkResult function(VkDevice device, const(VkSemaphoreWaitInfo)* pWaitInfo, ulong timeout);
 alias PFN_vkSignalSemaphoreKHR = VkResult function(VkDevice device, const(VkSemaphoreSignalInfo)* pSignalInfo);
-VkResult vkGetSemaphoreCounterValueKHR(VkDevice device, VkSemaphore semaphore, ulong* pValue);
-VkResult vkWaitSemaphoresKHR(VkDevice device, const(VkSemaphoreWaitInfo)* pWaitInfo, ulong timeout);
-VkResult vkSignalSemaphoreKHR(VkDevice device, const(VkSemaphoreSignalInfo)* pSignalInfo);
+__gshared PFN_vkGetSemaphoreCounterValueKHR vkGetSemaphoreCounterValueKHR;
+__gshared PFN_vkWaitSemaphoresKHR vkWaitSemaphoresKHR;
+__gshared PFN_vkSignalSemaphoreKHR vkSignalSemaphoreKHR;
 
 // VK_KHR_vulkan_memory_model
+enum VK_KHR_VULKAN_MEMORY_MODEL_SPEC_VERSION = 3;
+enum VK_KHR_VULKAN_MEMORY_MODEL_EXTENSION_NAME = "VK_KHR_vulkan_memory_model";
 alias VkPhysicalDeviceVulkanMemoryModelFeaturesKHR = VkPhysicalDeviceVulkanMemoryModelFeatures;
 
 // VK_KHR_shader_terminate_invocation
+enum VK_KHR_SHADER_TERMINATE_INVOCATION_SPEC_VERSION = 1;
+enum VK_KHR_SHADER_TERMINATE_INVOCATION_EXTENSION_NAME = "VK_KHR_shader_terminate_invocation";
 alias VkPhysicalDeviceShaderTerminateInvocationFeaturesKHR = VkPhysicalDeviceShaderTerminateInvocationFeatures;
 
 // VK_KHR_fragment_shading_rate
+enum VK_KHR_FRAGMENT_SHADING_RATE_SPEC_VERSION = 2;
+enum VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME = "VK_KHR_fragment_shading_rate";
 enum VkFragmentShadingRateCombinerOpKHR {
     VK_FRAGMENT_SHADING_RATE_COMBINER_OP_KEEP_KHR = 0,
     VK_FRAGMENT_SHADING_RATE_COMBINER_OP_REPLACE_KHR = 1,
@@ -8639,26 +8821,36 @@ struct VkRenderingFragmentShadingRateAttachmentInfoKHR {
 }
 alias PFN_vkGetPhysicalDeviceFragmentShadingRatesKHR = VkResult function(VkPhysicalDevice physicalDevice, uint* pFragmentShadingRateCount, VkPhysicalDeviceFragmentShadingRateKHR* pFragmentShadingRates);
 alias PFN_vkCmdSetFragmentShadingRateKHR = void function(VkCommandBuffer commandBuffer, const(VkExtent2D)* pFragmentSize, const(VkFragmentShadingRateCombinerOpKHR[2]) combinerOps);
-VkResult vkGetPhysicalDeviceFragmentShadingRatesKHR(VkPhysicalDevice physicalDevice, uint* pFragmentShadingRateCount, VkPhysicalDeviceFragmentShadingRateKHR* pFragmentShadingRates);
-void vkCmdSetFragmentShadingRateKHR(VkCommandBuffer commandBuffer, const(VkExtent2D)* pFragmentSize, const(VkFragmentShadingRateCombinerOpKHR[2]) combinerOps);
+__gshared PFN_vkGetPhysicalDeviceFragmentShadingRatesKHR vkGetPhysicalDeviceFragmentShadingRatesKHR;
+__gshared PFN_vkCmdSetFragmentShadingRateKHR vkCmdSetFragmentShadingRateKHR;
 
 // VK_KHR_dynamic_rendering_local_read
+enum VK_KHR_DYNAMIC_RENDERING_LOCAL_READ_SPEC_VERSION = 1;
+enum VK_KHR_DYNAMIC_RENDERING_LOCAL_READ_EXTENSION_NAME = "VK_KHR_dynamic_rendering_local_read";
 alias VkPhysicalDeviceDynamicRenderingLocalReadFeaturesKHR = VkPhysicalDeviceDynamicRenderingLocalReadFeatures;
 alias VkRenderingAttachmentLocationInfoKHR = VkRenderingAttachmentLocationInfo;
 alias VkRenderingInputAttachmentIndexInfoKHR = VkRenderingInputAttachmentIndexInfo;
 alias PFN_vkCmdSetRenderingAttachmentLocationsKHR = void function(VkCommandBuffer commandBuffer, const(VkRenderingAttachmentLocationInfo)* pLocationInfo);
 alias PFN_vkCmdSetRenderingInputAttachmentIndicesKHR = void function(VkCommandBuffer commandBuffer, const(VkRenderingInputAttachmentIndexInfo)* pInputAttachmentIndexInfo);
-void vkCmdSetRenderingAttachmentLocationsKHR(VkCommandBuffer commandBuffer, const(VkRenderingAttachmentLocationInfo)* pLocationInfo);
-void vkCmdSetRenderingInputAttachmentIndicesKHR(VkCommandBuffer commandBuffer, const(VkRenderingInputAttachmentIndexInfo)* pInputAttachmentIndexInfo);
+__gshared PFN_vkCmdSetRenderingAttachmentLocationsKHR vkCmdSetRenderingAttachmentLocationsKHR;
+__gshared PFN_vkCmdSetRenderingInputAttachmentIndicesKHR vkCmdSetRenderingInputAttachmentIndicesKHR;
 
 // VK_KHR_shader_quad_control
+enum VK_KHR_SHADER_QUAD_CONTROL_SPEC_VERSION = 1;
+enum VK_KHR_SHADER_QUAD_CONTROL_EXTENSION_NAME = "VK_KHR_shader_quad_control";
 struct VkPhysicalDeviceShaderQuadControlFeaturesKHR {
     VkStructureType sType;
     void* pNext;
     VkBool32 shaderQuadControl;
 }
 
+// VK_KHR_spirv_1_4
+enum VK_KHR_SPIRV_1_4_SPEC_VERSION = 1;
+enum VK_KHR_SPIRV_1_4_EXTENSION_NAME = "VK_KHR_spirv_1_4";
+
 // VK_KHR_surface_protected_capabilities
+enum VK_KHR_SURFACE_PROTECTED_CAPABILITIES_SPEC_VERSION = 1;
+enum VK_KHR_SURFACE_PROTECTED_CAPABILITIES_EXTENSION_NAME = "VK_KHR_surface_protected_capabilities";
 struct VkSurfaceProtectedCapabilitiesKHR {
     VkStructureType sType;
     void* pNext;
@@ -8666,23 +8858,31 @@ struct VkSurfaceProtectedCapabilitiesKHR {
 }
 
 // VK_KHR_separate_depth_stencil_layouts
+enum VK_KHR_SEPARATE_DEPTH_STENCIL_LAYOUTS_SPEC_VERSION = 1;
+enum VK_KHR_SEPARATE_DEPTH_STENCIL_LAYOUTS_EXTENSION_NAME = "VK_KHR_separate_depth_stencil_layouts";
 alias VkPhysicalDeviceSeparateDepthStencilLayoutsFeaturesKHR = VkPhysicalDeviceSeparateDepthStencilLayoutsFeatures;
 alias VkAttachmentReferenceStencilLayoutKHR = VkAttachmentReferenceStencilLayout;
 alias VkAttachmentDescriptionStencilLayoutKHR = VkAttachmentDescriptionStencilLayout;
 
 // VK_KHR_present_wait
+enum VK_KHR_PRESENT_WAIT_SPEC_VERSION = 1;
+enum VK_KHR_PRESENT_WAIT_EXTENSION_NAME = "VK_KHR_present_wait";
 struct VkPhysicalDevicePresentWaitFeaturesKHR {
     VkStructureType sType;
     void* pNext;
     VkBool32 presentWait;
 }
 alias PFN_vkWaitForPresentKHR = VkResult function(VkDevice device, VkSwapchainKHR swapchain, ulong presentId, ulong timeout);
-VkResult vkWaitForPresentKHR(VkDevice device, VkSwapchainKHR swapchain, ulong presentId, ulong timeout);
+__gshared PFN_vkWaitForPresentKHR vkWaitForPresentKHR;
 
 // VK_KHR_uniform_buffer_standard_layout
+enum VK_KHR_UNIFORM_BUFFER_STANDARD_LAYOUT_SPEC_VERSION = 1;
+enum VK_KHR_UNIFORM_BUFFER_STANDARD_LAYOUT_EXTENSION_NAME = "VK_KHR_uniform_buffer_standard_layout";
 alias VkPhysicalDeviceUniformBufferStandardLayoutFeaturesKHR = VkPhysicalDeviceUniformBufferStandardLayoutFeatures;
 
 // VK_KHR_buffer_device_address
+enum VK_KHR_BUFFER_DEVICE_ADDRESS_SPEC_VERSION = 1;
+enum VK_KHR_BUFFER_DEVICE_ADDRESS_EXTENSION_NAME = "VK_KHR_buffer_device_address";
 alias VkPhysicalDeviceBufferDeviceAddressFeaturesKHR = VkPhysicalDeviceBufferDeviceAddressFeatures;
 alias VkBufferDeviceAddressInfoKHR = VkBufferDeviceAddressInfo;
 alias VkBufferOpaqueCaptureAddressCreateInfoKHR = VkBufferOpaqueCaptureAddressCreateInfo;
@@ -8691,24 +8891,28 @@ alias VkDeviceMemoryOpaqueCaptureAddressInfoKHR = VkDeviceMemoryOpaqueCaptureAdd
 alias PFN_vkGetBufferDeviceAddressKHR = VkDeviceAddress function(VkDevice device, const(VkBufferDeviceAddressInfo)* pInfo);
 alias PFN_vkGetBufferOpaqueCaptureAddressKHR = ulong function(VkDevice device, const(VkBufferDeviceAddressInfo)* pInfo);
 alias PFN_vkGetDeviceMemoryOpaqueCaptureAddressKHR = ulong function(VkDevice device, const(VkDeviceMemoryOpaqueCaptureAddressInfo)* pInfo);
-VkDeviceAddress vkGetBufferDeviceAddressKHR(VkDevice device, const(VkBufferDeviceAddressInfo)* pInfo);
-ulong vkGetBufferOpaqueCaptureAddressKHR(VkDevice device, const(VkBufferDeviceAddressInfo)* pInfo);
-ulong vkGetDeviceMemoryOpaqueCaptureAddressKHR(VkDevice device, const(VkDeviceMemoryOpaqueCaptureAddressInfo)* pInfo);
+__gshared PFN_vkGetBufferDeviceAddressKHR vkGetBufferDeviceAddressKHR;
+__gshared PFN_vkGetBufferOpaqueCaptureAddressKHR vkGetBufferOpaqueCaptureAddressKHR;
+__gshared PFN_vkGetDeviceMemoryOpaqueCaptureAddressKHR vkGetDeviceMemoryOpaqueCaptureAddressKHR;
 
 // VK_KHR_deferred_host_operations
-alias VkDeferredOperationKHR = ulong;
+enum VK_KHR_DEFERRED_HOST_OPERATIONS_SPEC_VERSION = 4;
+enum VK_KHR_DEFERRED_HOST_OPERATIONS_EXTENSION_NAME = "VK_KHR_deferred_host_operations";
+struct VkDeferredOperationKHR_handle; alias VkDeferredOperationKHR = VkDeferredOperationKHR_handle*;
 alias PFN_vkCreateDeferredOperationKHR = VkResult function(VkDevice device, const(VkAllocationCallbacks)* pAllocator, VkDeferredOperationKHR* pDeferredOperation);
 alias PFN_vkDestroyDeferredOperationKHR = void function(VkDevice device, VkDeferredOperationKHR operation, const(VkAllocationCallbacks)* pAllocator);
 alias PFN_vkGetDeferredOperationMaxConcurrencyKHR = uint function(VkDevice device, VkDeferredOperationKHR operation);
 alias PFN_vkGetDeferredOperationResultKHR = VkResult function(VkDevice device, VkDeferredOperationKHR operation);
 alias PFN_vkDeferredOperationJoinKHR = VkResult function(VkDevice device, VkDeferredOperationKHR operation);
-VkResult vkCreateDeferredOperationKHR(VkDevice device, const(VkAllocationCallbacks)* pAllocator, VkDeferredOperationKHR* pDeferredOperation);
-void vkDestroyDeferredOperationKHR(VkDevice device, VkDeferredOperationKHR operation, const(VkAllocationCallbacks)* pAllocator);
-uint vkGetDeferredOperationMaxConcurrencyKHR(VkDevice device, VkDeferredOperationKHR operation);
-VkResult vkGetDeferredOperationResultKHR(VkDevice device, VkDeferredOperationKHR operation);
-VkResult vkDeferredOperationJoinKHR(VkDevice device, VkDeferredOperationKHR operation);
+__gshared PFN_vkCreateDeferredOperationKHR vkCreateDeferredOperationKHR;
+__gshared PFN_vkDestroyDeferredOperationKHR vkDestroyDeferredOperationKHR;
+__gshared PFN_vkGetDeferredOperationMaxConcurrencyKHR vkGetDeferredOperationMaxConcurrencyKHR;
+__gshared PFN_vkGetDeferredOperationResultKHR vkGetDeferredOperationResultKHR;
+__gshared PFN_vkDeferredOperationJoinKHR vkDeferredOperationJoinKHR;
 
 // VK_KHR_pipeline_executable_properties
+enum VK_KHR_PIPELINE_EXECUTABLE_PROPERTIES_SPEC_VERSION = 1;
+enum VK_KHR_PIPELINE_EXECUTABLE_PROPERTIES_EXTENSION_NAME = "VK_KHR_pipeline_executable_properties";
 enum VkPipelineExecutableStatisticFormatKHR {
     VK_PIPELINE_EXECUTABLE_STATISTIC_FORMAT_BOOL32_KHR = 0,
     VK_PIPELINE_EXECUTABLE_STATISTIC_FORMAT_INT64_KHR = 1,
@@ -8765,25 +8969,31 @@ struct VkPipelineExecutableInternalRepresentationKHR {
 alias PFN_vkGetPipelineExecutablePropertiesKHR = VkResult function(VkDevice device, const(VkPipelineInfoKHR)* pPipelineInfo, uint* pExecutableCount, VkPipelineExecutablePropertiesKHR* pProperties);
 alias PFN_vkGetPipelineExecutableStatisticsKHR = VkResult function(VkDevice device, const(VkPipelineExecutableInfoKHR)* pExecutableInfo, uint* pStatisticCount, VkPipelineExecutableStatisticKHR* pStatistics);
 alias PFN_vkGetPipelineExecutableInternalRepresentationsKHR = VkResult function(VkDevice device, const(VkPipelineExecutableInfoKHR)* pExecutableInfo, uint* pInternalRepresentationCount, VkPipelineExecutableInternalRepresentationKHR* pInternalRepresentations);
-VkResult vkGetPipelineExecutablePropertiesKHR(VkDevice device, const(VkPipelineInfoKHR)* pPipelineInfo, uint* pExecutableCount, VkPipelineExecutablePropertiesKHR* pProperties);
-VkResult vkGetPipelineExecutableStatisticsKHR(VkDevice device, const(VkPipelineExecutableInfoKHR)* pExecutableInfo, uint* pStatisticCount, VkPipelineExecutableStatisticKHR* pStatistics);
-VkResult vkGetPipelineExecutableInternalRepresentationsKHR(VkDevice device, const(VkPipelineExecutableInfoKHR)* pExecutableInfo, uint* pInternalRepresentationCount, VkPipelineExecutableInternalRepresentationKHR* pInternalRepresentations);
+__gshared PFN_vkGetPipelineExecutablePropertiesKHR vkGetPipelineExecutablePropertiesKHR;
+__gshared PFN_vkGetPipelineExecutableStatisticsKHR vkGetPipelineExecutableStatisticsKHR;
+__gshared PFN_vkGetPipelineExecutableInternalRepresentationsKHR vkGetPipelineExecutableInternalRepresentationsKHR;
 
 // VK_KHR_map_memory2
+enum VK_KHR_MAP_MEMORY_2_SPEC_VERSION = 1;
+enum VK_KHR_MAP_MEMORY_2_EXTENSION_NAME = "VK_KHR_map_memory2";
 alias VkMemoryUnmapFlagBitsKHR = VkMemoryUnmapFlagBits;
 alias VkMemoryUnmapFlagsKHR = VkMemoryUnmapFlags;
 alias VkMemoryMapInfoKHR = VkMemoryMapInfo;
 alias VkMemoryUnmapInfoKHR = VkMemoryUnmapInfo;
 alias PFN_vkMapMemory2KHR = VkResult function(VkDevice device, const(VkMemoryMapInfo)* pMemoryMapInfo, void** ppData);
 alias PFN_vkUnmapMemory2KHR = VkResult function(VkDevice device, const(VkMemoryUnmapInfo)* pMemoryUnmapInfo);
-VkResult vkMapMemory2KHR(VkDevice device, const(VkMemoryMapInfo)* pMemoryMapInfo, void** ppData);
-VkResult vkUnmapMemory2KHR(VkDevice device, const(VkMemoryUnmapInfo)* pMemoryUnmapInfo);
+__gshared PFN_vkMapMemory2KHR vkMapMemory2KHR;
+__gshared PFN_vkUnmapMemory2KHR vkUnmapMemory2KHR;
 
 // VK_KHR_shader_integer_dot_product
+enum VK_KHR_SHADER_INTEGER_DOT_PRODUCT_SPEC_VERSION = 1;
+enum VK_KHR_SHADER_INTEGER_DOT_PRODUCT_EXTENSION_NAME = "VK_KHR_shader_integer_dot_product";
 alias VkPhysicalDeviceShaderIntegerDotProductFeaturesKHR = VkPhysicalDeviceShaderIntegerDotProductFeatures;
 alias VkPhysicalDeviceShaderIntegerDotProductPropertiesKHR = VkPhysicalDeviceShaderIntegerDotProductProperties;
 
 // VK_KHR_pipeline_library
+enum VK_KHR_PIPELINE_LIBRARY_SPEC_VERSION = 1;
+enum VK_KHR_PIPELINE_LIBRARY_EXTENSION_NAME = "VK_KHR_pipeline_library";
 struct VkPipelineLibraryCreateInfoKHR {
     VkStructureType sType;
     const(void)* pNext;
@@ -8791,7 +9001,13 @@ struct VkPipelineLibraryCreateInfoKHR {
     const(VkPipeline)* pLibraries;
 }
 
+// VK_KHR_shader_non_semantic_info
+enum VK_KHR_SHADER_NON_SEMANTIC_INFO_SPEC_VERSION = 1;
+enum VK_KHR_SHADER_NON_SEMANTIC_INFO_EXTENSION_NAME = "VK_KHR_shader_non_semantic_info";
+
 // VK_KHR_present_id
+enum VK_KHR_PRESENT_ID_SPEC_VERSION = 1;
+enum VK_KHR_PRESENT_ID_EXTENSION_NAME = "VK_KHR_present_id";
 struct VkPresentIdKHR {
     VkStructureType sType;
     const(void)* pNext;
@@ -8805,6 +9021,8 @@ struct VkPhysicalDevicePresentIdFeaturesKHR {
 }
 
 // VK_KHR_video_encode_queue
+enum VK_KHR_VIDEO_ENCODE_QUEUE_SPEC_VERSION = 12;
+enum VK_KHR_VIDEO_ENCODE_QUEUE_EXTENSION_NAME = "VK_KHR_video_encode_queue";
 enum VkVideoEncodeFlagBitsKHR {
     VK_VIDEO_ENCODE_INTRA_REFRESH_BIT_KHR = 0x00000004,
     VK_VIDEO_ENCODE_WITH_QUANTIZATION_DELTA_MAP_BIT_KHR = 0x00000001,
@@ -8945,11 +9163,13 @@ struct VkVideoEncodeSessionParametersFeedbackInfoKHR {
 alias PFN_vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR = VkResult function(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceVideoEncodeQualityLevelInfoKHR)* pQualityLevelInfo, VkVideoEncodeQualityLevelPropertiesKHR* pQualityLevelProperties);
 alias PFN_vkGetEncodedVideoSessionParametersKHR = VkResult function(VkDevice device, const(VkVideoEncodeSessionParametersGetInfoKHR)* pVideoSessionParametersInfo, VkVideoEncodeSessionParametersFeedbackInfoKHR* pFeedbackInfo, size_t* pDataSize, void* pData);
 alias PFN_vkCmdEncodeVideoKHR = void function(VkCommandBuffer commandBuffer, const(VkVideoEncodeInfoKHR)* pEncodeInfo);
-VkResult vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceVideoEncodeQualityLevelInfoKHR)* pQualityLevelInfo, VkVideoEncodeQualityLevelPropertiesKHR* pQualityLevelProperties);
-VkResult vkGetEncodedVideoSessionParametersKHR(VkDevice device, const(VkVideoEncodeSessionParametersGetInfoKHR)* pVideoSessionParametersInfo, VkVideoEncodeSessionParametersFeedbackInfoKHR* pFeedbackInfo, size_t* pDataSize, void* pData);
-void vkCmdEncodeVideoKHR(VkCommandBuffer commandBuffer, const(VkVideoEncodeInfoKHR)* pEncodeInfo);
+__gshared PFN_vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR;
+__gshared PFN_vkGetEncodedVideoSessionParametersKHR vkGetEncodedVideoSessionParametersKHR;
+__gshared PFN_vkCmdEncodeVideoKHR vkCmdEncodeVideoKHR;
 
 // VK_KHR_synchronization2
+enum VK_KHR_SYNCHRONIZATION_2_SPEC_VERSION = 1;
+enum VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME = "VK_KHR_synchronization2";
 alias VkPipelineStageFlagBits2KHR = VkPipelineStageFlagBits2;
 alias VkAccessFlagBits2KHR = VkAccessFlagBits2;
 alias VkSubmitFlagBitsKHR = VkSubmitFlagBits;
@@ -8970,14 +9190,16 @@ alias PFN_vkCmdWaitEvents2KHR = void function(VkCommandBuffer commandBuffer, uin
 alias PFN_vkCmdPipelineBarrier2KHR = void function(VkCommandBuffer commandBuffer, const(VkDependencyInfo)* pDependencyInfo);
 alias PFN_vkCmdWriteTimestamp2KHR = void function(VkCommandBuffer commandBuffer, VkPipelineStageFlags2 stage, VkQueryPool queryPool, uint query);
 alias PFN_vkQueueSubmit2KHR = VkResult function(VkQueue queue, uint submitCount, const(VkSubmitInfo2)* pSubmits, VkFence fence);
-void vkCmdSetEvent2KHR(VkCommandBuffer commandBuffer, VkEvent event, const(VkDependencyInfo)* pDependencyInfo);
-void vkCmdResetEvent2KHR(VkCommandBuffer commandBuffer, VkEvent event, VkPipelineStageFlags2 stageMask);
-void vkCmdWaitEvents2KHR(VkCommandBuffer commandBuffer, uint eventCount, const(VkEvent)* pEvents, const(VkDependencyInfo)* pDependencyInfos);
-void vkCmdPipelineBarrier2KHR(VkCommandBuffer commandBuffer, const(VkDependencyInfo)* pDependencyInfo);
-void vkCmdWriteTimestamp2KHR(VkCommandBuffer commandBuffer, VkPipelineStageFlags2 stage, VkQueryPool queryPool, uint query);
-VkResult vkQueueSubmit2KHR(VkQueue queue, uint submitCount, const(VkSubmitInfo2)* pSubmits, VkFence fence);
+__gshared PFN_vkCmdSetEvent2KHR vkCmdSetEvent2KHR;
+__gshared PFN_vkCmdResetEvent2KHR vkCmdResetEvent2KHR;
+__gshared PFN_vkCmdWaitEvents2KHR vkCmdWaitEvents2KHR;
+__gshared PFN_vkCmdPipelineBarrier2KHR vkCmdPipelineBarrier2KHR;
+__gshared PFN_vkCmdWriteTimestamp2KHR vkCmdWriteTimestamp2KHR;
+__gshared PFN_vkQueueSubmit2KHR vkQueueSubmit2KHR;
 
 // VK_KHR_fragment_shader_barycentric
+enum VK_KHR_FRAGMENT_SHADER_BARYCENTRIC_SPEC_VERSION = 1;
+enum VK_KHR_FRAGMENT_SHADER_BARYCENTRIC_EXTENSION_NAME = "VK_KHR_fragment_shader_barycentric";
 struct VkPhysicalDeviceFragmentShaderBarycentricFeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -8990,6 +9212,8 @@ struct VkPhysicalDeviceFragmentShaderBarycentricPropertiesKHR {
 }
 
 // VK_KHR_shader_subgroup_uniform_control_flow
+enum VK_KHR_SHADER_SUBGROUP_UNIFORM_CONTROL_FLOW_SPEC_VERSION = 1;
+enum VK_KHR_SHADER_SUBGROUP_UNIFORM_CONTROL_FLOW_EXTENSION_NAME = "VK_KHR_shader_subgroup_uniform_control_flow";
 struct VkPhysicalDeviceShaderSubgroupUniformControlFlowFeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -8997,9 +9221,13 @@ struct VkPhysicalDeviceShaderSubgroupUniformControlFlowFeaturesKHR {
 }
 
 // VK_KHR_zero_initialize_workgroup_memory
+enum VK_KHR_ZERO_INITIALIZE_WORKGROUP_MEMORY_SPEC_VERSION = 1;
+enum VK_KHR_ZERO_INITIALIZE_WORKGROUP_MEMORY_EXTENSION_NAME = "VK_KHR_zero_initialize_workgroup_memory";
 alias VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeaturesKHR = VkPhysicalDeviceZeroInitializeWorkgroupMemoryFeatures;
 
 // VK_KHR_workgroup_memory_explicit_layout
+enum VK_KHR_WORKGROUP_MEMORY_EXPLICIT_LAYOUT_SPEC_VERSION = 1;
+enum VK_KHR_WORKGROUP_MEMORY_EXPLICIT_LAYOUT_EXTENSION_NAME = "VK_KHR_workgroup_memory_explicit_layout";
 struct VkPhysicalDeviceWorkgroupMemoryExplicitLayoutFeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -9010,6 +9238,8 @@ struct VkPhysicalDeviceWorkgroupMemoryExplicitLayoutFeaturesKHR {
 }
 
 // VK_KHR_copy_commands2
+enum VK_KHR_COPY_COMMANDS_2_SPEC_VERSION = 1;
+enum VK_KHR_COPY_COMMANDS_2_EXTENSION_NAME = "VK_KHR_copy_commands2";
 alias VkCopyBufferInfo2KHR = VkCopyBufferInfo2;
 alias VkCopyImageInfo2KHR = VkCopyImageInfo2;
 alias VkCopyBufferToImageInfo2KHR = VkCopyBufferToImageInfo2;
@@ -9027,19 +9257,23 @@ alias PFN_vkCmdCopyBufferToImage2KHR = void function(VkCommandBuffer commandBuff
 alias PFN_vkCmdCopyImageToBuffer2KHR = void function(VkCommandBuffer commandBuffer, const(VkCopyImageToBufferInfo2)* pCopyImageToBufferInfo);
 alias PFN_vkCmdBlitImage2KHR = void function(VkCommandBuffer commandBuffer, const(VkBlitImageInfo2)* pBlitImageInfo);
 alias PFN_vkCmdResolveImage2KHR = void function(VkCommandBuffer commandBuffer, const(VkResolveImageInfo2)* pResolveImageInfo);
-void vkCmdCopyBuffer2KHR(VkCommandBuffer commandBuffer, const(VkCopyBufferInfo2)* pCopyBufferInfo);
-void vkCmdCopyImage2KHR(VkCommandBuffer commandBuffer, const(VkCopyImageInfo2)* pCopyImageInfo);
-void vkCmdCopyBufferToImage2KHR(VkCommandBuffer commandBuffer, const(VkCopyBufferToImageInfo2)* pCopyBufferToImageInfo);
-void vkCmdCopyImageToBuffer2KHR(VkCommandBuffer commandBuffer, const(VkCopyImageToBufferInfo2)* pCopyImageToBufferInfo);
-void vkCmdBlitImage2KHR(VkCommandBuffer commandBuffer, const(VkBlitImageInfo2)* pBlitImageInfo);
-void vkCmdResolveImage2KHR(VkCommandBuffer commandBuffer, const(VkResolveImageInfo2)* pResolveImageInfo);
+__gshared PFN_vkCmdCopyBuffer2KHR vkCmdCopyBuffer2KHR;
+__gshared PFN_vkCmdCopyImage2KHR vkCmdCopyImage2KHR;
+__gshared PFN_vkCmdCopyBufferToImage2KHR vkCmdCopyBufferToImage2KHR;
+__gshared PFN_vkCmdCopyImageToBuffer2KHR vkCmdCopyImageToBuffer2KHR;
+__gshared PFN_vkCmdBlitImage2KHR vkCmdBlitImage2KHR;
+__gshared PFN_vkCmdResolveImage2KHR vkCmdResolveImage2KHR;
 
 // VK_KHR_format_feature_flags2
+enum VK_KHR_FORMAT_FEATURE_FLAGS_2_SPEC_VERSION = 2;
+enum VK_KHR_FORMAT_FEATURE_FLAGS_2_EXTENSION_NAME = "VK_KHR_format_feature_flags2";
 alias VkFormatFeatureFlagBits2KHR = VkFormatFeatureFlagBits2;
 alias VkFormatFeatureFlags2KHR = VkFormatFeatureFlags2;
 alias VkFormatProperties3KHR = VkFormatProperties3;
 
 // VK_KHR_ray_tracing_maintenance1
+enum VK_KHR_RAY_TRACING_MAINTENANCE_1_SPEC_VERSION = 1;
+enum VK_KHR_RAY_TRACING_MAINTENANCE_1_EXTENSION_NAME = "VK_KHR_ray_tracing_maintenance1";
 struct VkPhysicalDeviceRayTracingMaintenance1FeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -9063,16 +9297,24 @@ struct VkTraceRaysIndirectCommand2KHR {
     uint depth;
 }
 alias PFN_vkCmdTraceRaysIndirect2KHR = void function(VkCommandBuffer commandBuffer, VkDeviceAddress indirectDeviceAddress);
-void vkCmdTraceRaysIndirect2KHR(VkCommandBuffer commandBuffer, VkDeviceAddress indirectDeviceAddress);
+__gshared PFN_vkCmdTraceRaysIndirect2KHR vkCmdTraceRaysIndirect2KHR;
 
 // VK_KHR_shader_untyped_pointers
+enum VK_KHR_SHADER_UNTYPED_POINTERS_SPEC_VERSION = 1;
+enum VK_KHR_SHADER_UNTYPED_POINTERS_EXTENSION_NAME = "VK_KHR_shader_untyped_pointers";
 struct VkPhysicalDeviceShaderUntypedPointersFeaturesKHR {
     VkStructureType sType;
     void* pNext;
     VkBool32 shaderUntypedPointers;
 }
 
+// VK_KHR_portability_enumeration
+enum VK_KHR_PORTABILITY_ENUMERATION_SPEC_VERSION = 1;
+enum VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME = "VK_KHR_portability_enumeration";
+
 // VK_KHR_maintenance4
+enum VK_KHR_MAINTENANCE_4_SPEC_VERSION = 2;
+enum VK_KHR_MAINTENANCE_4_EXTENSION_NAME = "VK_KHR_maintenance4";
 alias VkPhysicalDeviceMaintenance4FeaturesKHR = VkPhysicalDeviceMaintenance4Features;
 alias VkPhysicalDeviceMaintenance4PropertiesKHR = VkPhysicalDeviceMaintenance4Properties;
 alias VkDeviceBufferMemoryRequirementsKHR = VkDeviceBufferMemoryRequirements;
@@ -9080,14 +9322,18 @@ alias VkDeviceImageMemoryRequirementsKHR = VkDeviceImageMemoryRequirements;
 alias PFN_vkGetDeviceBufferMemoryRequirementsKHR = void function(VkDevice device, const(VkDeviceBufferMemoryRequirements)* pInfo, VkMemoryRequirements2* pMemoryRequirements);
 alias PFN_vkGetDeviceImageMemoryRequirementsKHR = void function(VkDevice device, const(VkDeviceImageMemoryRequirements)* pInfo, VkMemoryRequirements2* pMemoryRequirements);
 alias PFN_vkGetDeviceImageSparseMemoryRequirementsKHR = void function(VkDevice device, const(VkDeviceImageMemoryRequirements)* pInfo, uint* pSparseMemoryRequirementCount, VkSparseImageMemoryRequirements2* pSparseMemoryRequirements);
-void vkGetDeviceBufferMemoryRequirementsKHR(VkDevice device, const(VkDeviceBufferMemoryRequirements)* pInfo, VkMemoryRequirements2* pMemoryRequirements);
-void vkGetDeviceImageMemoryRequirementsKHR(VkDevice device, const(VkDeviceImageMemoryRequirements)* pInfo, VkMemoryRequirements2* pMemoryRequirements);
-void vkGetDeviceImageSparseMemoryRequirementsKHR(VkDevice device, const(VkDeviceImageMemoryRequirements)* pInfo, uint* pSparseMemoryRequirementCount, VkSparseImageMemoryRequirements2* pSparseMemoryRequirements);
+__gshared PFN_vkGetDeviceBufferMemoryRequirementsKHR vkGetDeviceBufferMemoryRequirementsKHR;
+__gshared PFN_vkGetDeviceImageMemoryRequirementsKHR vkGetDeviceImageMemoryRequirementsKHR;
+__gshared PFN_vkGetDeviceImageSparseMemoryRequirementsKHR vkGetDeviceImageSparseMemoryRequirementsKHR;
 
 // VK_KHR_shader_subgroup_rotate
+enum VK_KHR_SHADER_SUBGROUP_ROTATE_SPEC_VERSION = 2;
+enum VK_KHR_SHADER_SUBGROUP_ROTATE_EXTENSION_NAME = "VK_KHR_shader_subgroup_rotate";
 alias VkPhysicalDeviceShaderSubgroupRotateFeaturesKHR = VkPhysicalDeviceShaderSubgroupRotateFeatures;
 
 // VK_KHR_shader_maximal_reconvergence
+enum VK_KHR_SHADER_MAXIMAL_RECONVERGENCE_SPEC_VERSION = 1;
+enum VK_KHR_SHADER_MAXIMAL_RECONVERGENCE_EXTENSION_NAME = "VK_KHR_shader_maximal_reconvergence";
 struct VkPhysicalDeviceShaderMaximalReconvergenceFeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -9095,6 +9341,8 @@ struct VkPhysicalDeviceShaderMaximalReconvergenceFeaturesKHR {
 }
 
 // VK_KHR_maintenance5
+enum VK_KHR_MAINTENANCE_5_SPEC_VERSION = 1;
+enum VK_KHR_MAINTENANCE_5_EXTENSION_NAME = "VK_KHR_maintenance5";
 alias VkPipelineCreateFlagBits2KHR = VkPipelineCreateFlagBits2;
 alias VkBufferUsageFlagBits2KHR = VkBufferUsageFlagBits2;
 alias VkPipelineCreateFlags2KHR = VkPipelineCreateFlags2;
@@ -9111,12 +9359,14 @@ alias PFN_vkCmdBindIndexBuffer2KHR = void function(VkCommandBuffer commandBuffer
 alias PFN_vkGetRenderingAreaGranularityKHR = void function(VkDevice device, const(VkRenderingAreaInfo)* pRenderingAreaInfo, VkExtent2D* pGranularity);
 alias PFN_vkGetDeviceImageSubresourceLayoutKHR = void function(VkDevice device, const(VkDeviceImageSubresourceInfo)* pInfo, VkSubresourceLayout2* pLayout);
 alias PFN_vkGetImageSubresourceLayout2KHR = void function(VkDevice device, VkImage image, const(VkImageSubresource2)* pSubresource, VkSubresourceLayout2* pLayout);
-void vkCmdBindIndexBuffer2KHR(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, VkDeviceSize size, VkIndexType indexType);
-void vkGetRenderingAreaGranularityKHR(VkDevice device, const(VkRenderingAreaInfo)* pRenderingAreaInfo, VkExtent2D* pGranularity);
-void vkGetDeviceImageSubresourceLayoutKHR(VkDevice device, const(VkDeviceImageSubresourceInfo)* pInfo, VkSubresourceLayout2* pLayout);
-void vkGetImageSubresourceLayout2KHR(VkDevice device, VkImage image, const(VkImageSubresource2)* pSubresource, VkSubresourceLayout2* pLayout);
+__gshared PFN_vkCmdBindIndexBuffer2KHR vkCmdBindIndexBuffer2KHR;
+__gshared PFN_vkGetRenderingAreaGranularityKHR vkGetRenderingAreaGranularityKHR;
+__gshared PFN_vkGetDeviceImageSubresourceLayoutKHR vkGetDeviceImageSubresourceLayoutKHR;
+__gshared PFN_vkGetImageSubresourceLayout2KHR vkGetImageSubresourceLayout2KHR;
 
 // VK_KHR_present_id2
+enum VK_KHR_PRESENT_ID_2_SPEC_VERSION = 1;
+enum VK_KHR_PRESENT_ID_2_EXTENSION_NAME = "VK_KHR_present_id2";
 struct VkSurfaceCapabilitiesPresentId2KHR {
     VkStructureType sType;
     void* pNext;
@@ -9135,6 +9385,8 @@ struct VkPhysicalDevicePresentId2FeaturesKHR {
 }
 
 // VK_KHR_present_wait2
+enum VK_KHR_PRESENT_WAIT_2_SPEC_VERSION = 1;
+enum VK_KHR_PRESENT_WAIT_2_EXTENSION_NAME = "VK_KHR_present_wait2";
 struct VkSurfaceCapabilitiesPresentWait2KHR {
     VkStructureType sType;
     void* pNext;
@@ -9152,9 +9404,11 @@ struct VkPresentWait2InfoKHR {
     ulong timeout;
 }
 alias PFN_vkWaitForPresent2KHR = VkResult function(VkDevice device, VkSwapchainKHR swapchain, const(VkPresentWait2InfoKHR)* pPresentWait2Info);
-VkResult vkWaitForPresent2KHR(VkDevice device, VkSwapchainKHR swapchain, const(VkPresentWait2InfoKHR)* pPresentWait2Info);
+__gshared PFN_vkWaitForPresent2KHR vkWaitForPresent2KHR;
 
 // VK_KHR_ray_tracing_position_fetch
+enum VK_KHR_RAY_TRACING_POSITION_FETCH_SPEC_VERSION = 1;
+enum VK_KHR_RAY_TRACING_POSITION_FETCH_EXTENSION_NAME = "VK_KHR_ray_tracing_position_fetch";
 struct VkPhysicalDeviceRayTracingPositionFetchFeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -9162,7 +9416,10 @@ struct VkPhysicalDeviceRayTracingPositionFetchFeaturesKHR {
 }
 
 // VK_KHR_pipeline_binary
-alias VkPipelineBinaryKHR = ulong;
+enum VK_MAX_PIPELINE_BINARY_KEY_SIZE_KHR = 32;
+enum VK_KHR_PIPELINE_BINARY_SPEC_VERSION = 1;
+enum VK_KHR_PIPELINE_BINARY_EXTENSION_NAME = "VK_KHR_pipeline_binary";
+struct VkPipelineBinaryKHR_handle; alias VkPipelineBinaryKHR = VkPipelineBinaryKHR_handle*;
 struct VkPhysicalDevicePipelineBinaryFeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -9235,13 +9492,15 @@ alias PFN_vkDestroyPipelineBinaryKHR = void function(VkDevice device, VkPipeline
 alias PFN_vkGetPipelineKeyKHR = VkResult function(VkDevice device, const(VkPipelineCreateInfoKHR)* pPipelineCreateInfo, VkPipelineBinaryKeyKHR* pPipelineKey);
 alias PFN_vkGetPipelineBinaryDataKHR = VkResult function(VkDevice device, const(VkPipelineBinaryDataInfoKHR)* pInfo, VkPipelineBinaryKeyKHR* pPipelineBinaryKey, size_t* pPipelineBinaryDataSize, void* pPipelineBinaryData);
 alias PFN_vkReleaseCapturedPipelineDataKHR = VkResult function(VkDevice device, const(VkReleaseCapturedPipelineDataInfoKHR)* pInfo, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkCreatePipelineBinariesKHR(VkDevice device, const(VkPipelineBinaryCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkPipelineBinaryHandlesInfoKHR* pBinaries);
-void vkDestroyPipelineBinaryKHR(VkDevice device, VkPipelineBinaryKHR pipelineBinary, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkGetPipelineKeyKHR(VkDevice device, const(VkPipelineCreateInfoKHR)* pPipelineCreateInfo, VkPipelineBinaryKeyKHR* pPipelineKey);
-VkResult vkGetPipelineBinaryDataKHR(VkDevice device, const(VkPipelineBinaryDataInfoKHR)* pInfo, VkPipelineBinaryKeyKHR* pPipelineBinaryKey, size_t* pPipelineBinaryDataSize, void* pPipelineBinaryData);
-VkResult vkReleaseCapturedPipelineDataKHR(VkDevice device, const(VkReleaseCapturedPipelineDataInfoKHR)* pInfo, const(VkAllocationCallbacks)* pAllocator);
+__gshared PFN_vkCreatePipelineBinariesKHR vkCreatePipelineBinariesKHR;
+__gshared PFN_vkDestroyPipelineBinaryKHR vkDestroyPipelineBinaryKHR;
+__gshared PFN_vkGetPipelineKeyKHR vkGetPipelineKeyKHR;
+__gshared PFN_vkGetPipelineBinaryDataKHR vkGetPipelineBinaryDataKHR;
+__gshared PFN_vkReleaseCapturedPipelineDataKHR vkReleaseCapturedPipelineDataKHR;
 
 // VK_KHR_surface_maintenance1
+enum VK_KHR_SURFACE_MAINTENANCE_1_SPEC_VERSION = 1;
+enum VK_KHR_SURFACE_MAINTENANCE_1_EXTENSION_NAME = "VK_KHR_surface_maintenance1";
 enum VkPresentScalingFlagBitsKHR {
     VK_PRESENT_SCALING_ONE_TO_ONE_BIT_KHR = 0x00000001,
     VK_PRESENT_SCALING_ONE_TO_ONE_BIT_EXT = VK_PRESENT_SCALING_ONE_TO_ONE_BIT_KHR,
@@ -9282,6 +9541,8 @@ struct VkSurfacePresentModeCompatibilityKHR {
 }
 
 // VK_KHR_swapchain_maintenance1
+enum VK_KHR_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION = 1;
+enum VK_KHR_SWAPCHAIN_MAINTENANCE_1_EXTENSION_NAME = "VK_KHR_swapchain_maintenance1";
 struct VkPhysicalDeviceSwapchainMaintenance1FeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -9320,9 +9581,11 @@ struct VkReleaseSwapchainImagesInfoKHR {
     const(uint)* pImageIndices;
 }
 alias PFN_vkReleaseSwapchainImagesKHR = VkResult function(VkDevice device, const(VkReleaseSwapchainImagesInfoKHR)* pReleaseInfo);
-VkResult vkReleaseSwapchainImagesKHR(VkDevice device, const(VkReleaseSwapchainImagesInfoKHR)* pReleaseInfo);
+__gshared PFN_vkReleaseSwapchainImagesKHR vkReleaseSwapchainImagesKHR;
 
 // VK_KHR_cooperative_matrix
+enum VK_KHR_COOPERATIVE_MATRIX_SPEC_VERSION = 2;
+enum VK_KHR_COOPERATIVE_MATRIX_EXTENSION_NAME = "VK_KHR_cooperative_matrix";
 enum VkComponentTypeKHR {
     VK_COMPONENT_TYPE_FLOAT16_KHR = 0,
     VK_COMPONENT_TYPE_FLOAT32_KHR = 1,
@@ -9389,9 +9652,11 @@ struct VkPhysicalDeviceCooperativeMatrixPropertiesKHR {
     VkShaderStageFlags cooperativeMatrixSupportedStages;
 }
 alias PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR = VkResult function(VkPhysicalDevice physicalDevice, uint* pPropertyCount, VkCooperativeMatrixPropertiesKHR* pProperties);
-VkResult vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR(VkPhysicalDevice physicalDevice, uint* pPropertyCount, VkCooperativeMatrixPropertiesKHR* pProperties);
+__gshared PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR;
 
 // VK_KHR_compute_shader_derivatives
+enum VK_KHR_COMPUTE_SHADER_DERIVATIVES_SPEC_VERSION = 1;
+enum VK_KHR_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME = "VK_KHR_compute_shader_derivatives";
 struct VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -9405,6 +9670,9 @@ struct VkPhysicalDeviceComputeShaderDerivativesPropertiesKHR {
 }
 
 // VK_KHR_video_decode_av1
+enum VK_MAX_VIDEO_AV1_REFERENCES_PER_FRAME_KHR = 7;
+enum VK_KHR_VIDEO_DECODE_AV1_SPEC_VERSION = 1;
+enum VK_KHR_VIDEO_DECODE_AV1_EXTENSION_NAME = "VK_KHR_video_decode_av1";
 struct VkVideoDecodeAV1ProfileInfoKHR {
     VkStructureType sType;
     const(void)* pNext;
@@ -9438,6 +9706,8 @@ struct VkVideoDecodeAV1DpbSlotInfoKHR {
 }
 
 // VK_KHR_video_encode_av1
+enum VK_KHR_VIDEO_ENCODE_AV1_SPEC_VERSION = 1;
+enum VK_KHR_VIDEO_ENCODE_AV1_EXTENSION_NAME = "VK_KHR_video_encode_av1";
 enum VkVideoEncodeAV1PredictionModeKHR {
     VK_VIDEO_ENCODE_AV1_PREDICTION_MODE_INTRA_ONLY_KHR = 0,
     VK_VIDEO_ENCODE_AV1_PREDICTION_MODE_SINGLE_REFERENCE_KHR = 1,
@@ -9603,6 +9873,9 @@ struct VkVideoEncodeAV1RateControlLayerInfoKHR {
 }
 
 // VK_KHR_video_decode_vp9
+enum VK_MAX_VIDEO_VP9_REFERENCES_PER_FRAME_KHR = 3;
+enum VK_KHR_VIDEO_DECODE_VP9_SPEC_VERSION = 1;
+enum VK_KHR_VIDEO_DECODE_VP9_EXTENSION_NAME = "VK_KHR_video_decode_vp9";
 struct VkPhysicalDeviceVideoDecodeVP9FeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -9629,6 +9902,8 @@ struct VkVideoDecodeVP9PictureInfoKHR {
 }
 
 // VK_KHR_video_maintenance1
+enum VK_KHR_VIDEO_MAINTENANCE_1_SPEC_VERSION = 1;
+enum VK_KHR_VIDEO_MAINTENANCE_1_EXTENSION_NAME = "VK_KHR_video_maintenance1";
 struct VkPhysicalDeviceVideoMaintenance1FeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -9643,12 +9918,20 @@ struct VkVideoInlineQueryInfoKHR {
 }
 
 // VK_KHR_vertex_attribute_divisor
+enum VK_KHR_VERTEX_ATTRIBUTE_DIVISOR_SPEC_VERSION = 1;
+enum VK_KHR_VERTEX_ATTRIBUTE_DIVISOR_EXTENSION_NAME = "VK_KHR_vertex_attribute_divisor";
 alias VkPhysicalDeviceVertexAttributeDivisorPropertiesKHR = VkPhysicalDeviceVertexAttributeDivisorProperties;
 alias VkVertexInputBindingDivisorDescriptionKHR = VkVertexInputBindingDivisorDescription;
 alias VkPipelineVertexInputDivisorStateCreateInfoKHR = VkPipelineVertexInputDivisorStateCreateInfo;
 alias VkPhysicalDeviceVertexAttributeDivisorFeaturesKHR = VkPhysicalDeviceVertexAttributeDivisorFeatures;
 
+// VK_KHR_load_store_op_none
+enum VK_KHR_LOAD_STORE_OP_NONE_SPEC_VERSION = 1;
+enum VK_KHR_LOAD_STORE_OP_NONE_EXTENSION_NAME = "VK_KHR_load_store_op_none";
+
 // VK_KHR_unified_image_layouts
+enum VK_KHR_UNIFIED_IMAGE_LAYOUTS_SPEC_VERSION = 1;
+enum VK_KHR_UNIFIED_IMAGE_LAYOUTS_EXTENSION_NAME = "VK_KHR_unified_image_layouts";
 struct VkPhysicalDeviceUnifiedImageLayoutsFeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -9662,20 +9945,28 @@ struct VkAttachmentFeedbackLoopInfoEXT {
 }
 
 // VK_KHR_shader_float_controls2
+enum VK_KHR_SHADER_FLOAT_CONTROLS_2_SPEC_VERSION = 1;
+enum VK_KHR_SHADER_FLOAT_CONTROLS_2_EXTENSION_NAME = "VK_KHR_shader_float_controls2";
 alias VkPhysicalDeviceShaderFloatControls2FeaturesKHR = VkPhysicalDeviceShaderFloatControls2Features;
 
 // VK_KHR_index_type_uint8
+enum VK_KHR_INDEX_TYPE_UINT8_SPEC_VERSION = 1;
+enum VK_KHR_INDEX_TYPE_UINT8_EXTENSION_NAME = "VK_KHR_index_type_uint8";
 alias VkPhysicalDeviceIndexTypeUint8FeaturesKHR = VkPhysicalDeviceIndexTypeUint8Features;
 
 // VK_KHR_line_rasterization
+enum VK_KHR_LINE_RASTERIZATION_SPEC_VERSION = 1;
+enum VK_KHR_LINE_RASTERIZATION_EXTENSION_NAME = "VK_KHR_line_rasterization";
 alias VkLineRasterizationModeKHR = VkLineRasterizationMode;
 alias VkPhysicalDeviceLineRasterizationFeaturesKHR = VkPhysicalDeviceLineRasterizationFeatures;
 alias VkPhysicalDeviceLineRasterizationPropertiesKHR = VkPhysicalDeviceLineRasterizationProperties;
 alias VkPipelineRasterizationLineStateCreateInfoKHR = VkPipelineRasterizationLineStateCreateInfo;
 alias PFN_vkCmdSetLineStippleKHR = void function(VkCommandBuffer commandBuffer, uint lineStippleFactor, ushort lineStipplePattern);
-void vkCmdSetLineStippleKHR(VkCommandBuffer commandBuffer, uint lineStippleFactor, ushort lineStipplePattern);
+__gshared PFN_vkCmdSetLineStippleKHR vkCmdSetLineStippleKHR;
 
 // VK_KHR_calibrated_timestamps
+enum VK_KHR_CALIBRATED_TIMESTAMPS_SPEC_VERSION = 1;
+enum VK_KHR_CALIBRATED_TIMESTAMPS_EXTENSION_NAME = "VK_KHR_calibrated_timestamps";
 enum VkTimeDomainKHR {
     VK_TIME_DOMAIN_DEVICE_KHR = 0,
     VK_TIME_DOMAIN_CLOCK_MONOTONIC_KHR = 1,
@@ -9695,13 +9986,17 @@ struct VkCalibratedTimestampInfoKHR {
 }
 alias PFN_vkGetPhysicalDeviceCalibrateableTimeDomainsKHR = VkResult function(VkPhysicalDevice physicalDevice, uint* pTimeDomainCount, VkTimeDomainKHR* pTimeDomains);
 alias PFN_vkGetCalibratedTimestampsKHR = VkResult function(VkDevice device, uint timestampCount, const(VkCalibratedTimestampInfoKHR)* pTimestampInfos, ulong* pTimestamps, ulong* pMaxDeviation);
-VkResult vkGetPhysicalDeviceCalibrateableTimeDomainsKHR(VkPhysicalDevice physicalDevice, uint* pTimeDomainCount, VkTimeDomainKHR* pTimeDomains);
-VkResult vkGetCalibratedTimestampsKHR(VkDevice device, uint timestampCount, const(VkCalibratedTimestampInfoKHR)* pTimestampInfos, ulong* pTimestamps, ulong* pMaxDeviation);
+__gshared PFN_vkGetPhysicalDeviceCalibrateableTimeDomainsKHR vkGetPhysicalDeviceCalibrateableTimeDomainsKHR;
+__gshared PFN_vkGetCalibratedTimestampsKHR vkGetCalibratedTimestampsKHR;
 
 // VK_KHR_shader_expect_assume
+enum VK_KHR_SHADER_EXPECT_ASSUME_SPEC_VERSION = 1;
+enum VK_KHR_SHADER_EXPECT_ASSUME_EXTENSION_NAME = "VK_KHR_shader_expect_assume";
 alias VkPhysicalDeviceShaderExpectAssumeFeaturesKHR = VkPhysicalDeviceShaderExpectAssumeFeatures;
 
 // VK_KHR_maintenance6
+enum VK_KHR_MAINTENANCE_6_SPEC_VERSION = 1;
+enum VK_KHR_MAINTENANCE_6_EXTENSION_NAME = "VK_KHR_maintenance6";
 alias VkPhysicalDeviceMaintenance6FeaturesKHR = VkPhysicalDeviceMaintenance6Features;
 alias VkPhysicalDeviceMaintenance6PropertiesKHR = VkPhysicalDeviceMaintenance6Properties;
 alias VkBindMemoryStatusKHR = VkBindMemoryStatus;
@@ -9732,14 +10027,16 @@ alias PFN_vkCmdPushDescriptorSet2KHR = void function(VkCommandBuffer commandBuff
 alias PFN_vkCmdPushDescriptorSetWithTemplate2KHR = void function(VkCommandBuffer commandBuffer, const(VkPushDescriptorSetWithTemplateInfo)* pPushDescriptorSetWithTemplateInfo);
 alias PFN_vkCmdSetDescriptorBufferOffsets2EXT = void function(VkCommandBuffer commandBuffer, const(VkSetDescriptorBufferOffsetsInfoEXT)* pSetDescriptorBufferOffsetsInfo);
 alias PFN_vkCmdBindDescriptorBufferEmbeddedSamplers2EXT = void function(VkCommandBuffer commandBuffer, const(VkBindDescriptorBufferEmbeddedSamplersInfoEXT)* pBindDescriptorBufferEmbeddedSamplersInfo);
-void vkCmdBindDescriptorSets2KHR(VkCommandBuffer commandBuffer, const(VkBindDescriptorSetsInfo)* pBindDescriptorSetsInfo);
-void vkCmdPushConstants2KHR(VkCommandBuffer commandBuffer, const(VkPushConstantsInfo)* pPushConstantsInfo);
-void vkCmdPushDescriptorSet2KHR(VkCommandBuffer commandBuffer, const(VkPushDescriptorSetInfo)* pPushDescriptorSetInfo);
-void vkCmdPushDescriptorSetWithTemplate2KHR(VkCommandBuffer commandBuffer, const(VkPushDescriptorSetWithTemplateInfo)* pPushDescriptorSetWithTemplateInfo);
-void vkCmdSetDescriptorBufferOffsets2EXT(VkCommandBuffer commandBuffer, const(VkSetDescriptorBufferOffsetsInfoEXT)* pSetDescriptorBufferOffsetsInfo);
-void vkCmdBindDescriptorBufferEmbeddedSamplers2EXT(VkCommandBuffer commandBuffer, const(VkBindDescriptorBufferEmbeddedSamplersInfoEXT)* pBindDescriptorBufferEmbeddedSamplersInfo);
+__gshared PFN_vkCmdBindDescriptorSets2KHR vkCmdBindDescriptorSets2KHR;
+__gshared PFN_vkCmdPushConstants2KHR vkCmdPushConstants2KHR;
+__gshared PFN_vkCmdPushDescriptorSet2KHR vkCmdPushDescriptorSet2KHR;
+__gshared PFN_vkCmdPushDescriptorSetWithTemplate2KHR vkCmdPushDescriptorSetWithTemplate2KHR;
+__gshared PFN_vkCmdSetDescriptorBufferOffsets2EXT vkCmdSetDescriptorBufferOffsets2EXT;
+__gshared PFN_vkCmdBindDescriptorBufferEmbeddedSamplers2EXT vkCmdBindDescriptorBufferEmbeddedSamplers2EXT;
 
 // VK_KHR_copy_memory_indirect
+enum VK_KHR_COPY_MEMORY_INDIRECT_SPEC_VERSION = 1;
+enum VK_KHR_COPY_MEMORY_INDIRECT_EXTENSION_NAME = "VK_KHR_copy_memory_indirect";
 enum VkAddressCopyFlagBitsKHR {
     VK_ADDRESS_COPY_DEVICE_LOCAL_BIT_KHR = 0x00000001,
     VK_ADDRESS_COPY_SPARSE_BIT_KHR = 0x00000002,
@@ -9795,10 +10092,12 @@ struct VkPhysicalDeviceCopyMemoryIndirectPropertiesKHR {
 }
 alias PFN_vkCmdCopyMemoryIndirectKHR = void function(VkCommandBuffer commandBuffer, const(VkCopyMemoryIndirectInfoKHR)* pCopyMemoryIndirectInfo);
 alias PFN_vkCmdCopyMemoryToImageIndirectKHR = void function(VkCommandBuffer commandBuffer, const(VkCopyMemoryToImageIndirectInfoKHR)* pCopyMemoryToImageIndirectInfo);
-void vkCmdCopyMemoryIndirectKHR(VkCommandBuffer commandBuffer, const(VkCopyMemoryIndirectInfoKHR)* pCopyMemoryIndirectInfo);
-void vkCmdCopyMemoryToImageIndirectKHR(VkCommandBuffer commandBuffer, const(VkCopyMemoryToImageIndirectInfoKHR)* pCopyMemoryToImageIndirectInfo);
+__gshared PFN_vkCmdCopyMemoryIndirectKHR vkCmdCopyMemoryIndirectKHR;
+__gshared PFN_vkCmdCopyMemoryToImageIndirectKHR vkCmdCopyMemoryToImageIndirectKHR;
 
 // VK_KHR_video_encode_intra_refresh
+enum VK_KHR_VIDEO_ENCODE_INTRA_REFRESH_SPEC_VERSION = 1;
+enum VK_KHR_VIDEO_ENCODE_INTRA_REFRESH_EXTENSION_NAME = "VK_KHR_video_encode_intra_refresh";
 enum VkVideoEncodeIntraRefreshModeFlagBitsKHR {
     VK_VIDEO_ENCODE_INTRA_REFRESH_MODE_NONE_KHR = 0,
     VK_VIDEO_ENCODE_INTRA_REFRESH_MODE_PER_PICTURE_PARTITION_BIT_KHR = 0x00000001,
@@ -9839,6 +10138,8 @@ struct VkPhysicalDeviceVideoEncodeIntraRefreshFeaturesKHR {
 }
 
 // VK_KHR_video_encode_quantization_map
+enum VK_KHR_VIDEO_ENCODE_QUANTIZATION_MAP_SPEC_VERSION = 2;
+enum VK_KHR_VIDEO_ENCODE_QUANTIZATION_MAP_EXTENSION_NAME = "VK_KHR_video_encode_quantization_map";
 struct VkVideoEncodeQuantizationMapCapabilitiesKHR {
     VkStructureType sType;
     void* pNext;
@@ -9895,6 +10196,8 @@ struct VkVideoFormatAV1QuantizationMapPropertiesKHR {
 }
 
 // VK_KHR_shader_relaxed_extended_instruction
+enum VK_KHR_SHADER_RELAXED_EXTENDED_INSTRUCTION_SPEC_VERSION = 1;
+enum VK_KHR_SHADER_RELAXED_EXTENDED_INSTRUCTION_EXTENSION_NAME = "VK_KHR_shader_relaxed_extended_instruction";
 struct VkPhysicalDeviceShaderRelaxedExtendedInstructionFeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -9902,6 +10205,8 @@ struct VkPhysicalDeviceShaderRelaxedExtendedInstructionFeaturesKHR {
 }
 
 // VK_KHR_maintenance7
+enum VK_KHR_MAINTENANCE_7_SPEC_VERSION = 1;
+enum VK_KHR_MAINTENANCE_7_EXTENSION_NAME = "VK_KHR_maintenance7";
 enum VkPhysicalDeviceLayeredApiKHR {
     VK_PHYSICAL_DEVICE_LAYERED_API_VULKAN_KHR = 0,
     VK_PHYSICAL_DEVICE_LAYERED_API_D3D12_KHR = 1,
@@ -9947,7 +10252,9 @@ struct VkPhysicalDeviceLayeredApiVulkanPropertiesKHR {
 }
 
 // VK_KHR_maintenance8
-enum VkAccessFlagBits3KHR {
+enum VK_KHR_MAINTENANCE_8_SPEC_VERSION = 1;
+enum VK_KHR_MAINTENANCE_8_EXTENSION_NAME = "VK_KHR_maintenance8";
+enum VkAccessFlagBits3KHR : ulong {
     VK_ACCESS_3_NONE_KHR = 0,
 }
 alias VkAccessFlags3KHR = VkFlags64;
@@ -9964,6 +10271,8 @@ struct VkPhysicalDeviceMaintenance8FeaturesKHR {
 }
 
 // VK_KHR_shader_fma
+enum VK_KHR_SHADER_FMA_SPEC_VERSION = 1;
+enum VK_KHR_SHADER_FMA_EXTENSION_NAME = "VK_KHR_shader_fma";
 struct VkPhysicalDeviceShaderFmaFeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -9973,6 +10282,8 @@ struct VkPhysicalDeviceShaderFmaFeaturesKHR {
 }
 
 // VK_KHR_maintenance9
+enum VK_KHR_MAINTENANCE_9_SPEC_VERSION = 1;
+enum VK_KHR_MAINTENANCE_9_EXTENSION_NAME = "VK_KHR_maintenance9";
 enum VkDefaultVertexAttributeValueKHR {
     VK_DEFAULT_VERTEX_ATTRIBUTE_VALUE_ZERO_ZERO_ZERO_ZERO_KHR = 0,
     VK_DEFAULT_VERTEX_ATTRIBUTE_VALUE_ZERO_ZERO_ZERO_ONE_KHR = 1,
@@ -9995,6 +10306,8 @@ struct VkQueueFamilyOwnershipTransferPropertiesKHR {
 }
 
 // VK_KHR_video_maintenance2
+enum VK_KHR_VIDEO_MAINTENANCE_2_SPEC_VERSION = 1;
+enum VK_KHR_VIDEO_MAINTENANCE_2_EXTENSION_NAME = "VK_KHR_video_maintenance2";
 struct VkPhysicalDeviceVideoMaintenance2FeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -10020,6 +10333,8 @@ struct VkVideoDecodeAV1InlineSessionParametersInfoKHR {
 }
 
 // VK_KHR_depth_clamp_zero_one
+enum VK_KHR_DEPTH_CLAMP_ZERO_ONE_SPEC_VERSION = 1;
+enum VK_KHR_DEPTH_CLAMP_ZERO_ONE_EXTENSION_NAME = "VK_KHR_depth_clamp_zero_one";
 struct VkPhysicalDeviceDepthClampZeroOneFeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -10027,6 +10342,8 @@ struct VkPhysicalDeviceDepthClampZeroOneFeaturesKHR {
 }
 
 // VK_KHR_robustness2
+enum VK_KHR_ROBUSTNESS_2_SPEC_VERSION = 1;
+enum VK_KHR_ROBUSTNESS_2_EXTENSION_NAME = "VK_KHR_robustness2";
 struct VkPhysicalDeviceRobustness2FeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -10042,6 +10359,8 @@ struct VkPhysicalDeviceRobustness2PropertiesKHR {
 }
 
 // VK_KHR_present_mode_fifo_latest_ready
+enum VK_KHR_PRESENT_MODE_FIFO_LATEST_READY_SPEC_VERSION = 1;
+enum VK_KHR_PRESENT_MODE_FIFO_LATEST_READY_EXTENSION_NAME = "VK_KHR_present_mode_fifo_latest_ready";
 struct VkPhysicalDevicePresentModeFifoLatestReadyFeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -10049,6 +10368,8 @@ struct VkPhysicalDevicePresentModeFifoLatestReadyFeaturesKHR {
 }
 
 // VK_KHR_maintenance10
+enum VK_KHR_MAINTENANCE_10_SPEC_VERSION = 1;
+enum VK_KHR_MAINTENANCE_10_EXTENSION_NAME = "VK_KHR_maintenance10";
 enum VkRenderingAttachmentFlagBitsKHR {
     VK_RENDERING_ATTACHMENT_INPUT_ATTACHMENT_FEEDBACK_BIT_KHR = 0x00000001,
     VK_RENDERING_ATTACHMENT_RESOLVE_SKIP_TRANSFER_FUNCTION_BIT_KHR = 0x00000002,
@@ -10089,10 +10410,12 @@ struct VkResolveImageModeInfoKHR {
     VkResolveModeFlagBits stencilResolveMode;
 }
 alias PFN_vkCmdEndRendering2KHR = void function(VkCommandBuffer commandBuffer, const(VkRenderingEndInfoKHR)* pRenderingEndInfo);
-void vkCmdEndRendering2KHR(VkCommandBuffer commandBuffer, const(VkRenderingEndInfoKHR)* pRenderingEndInfo);
+__gshared PFN_vkCmdEndRendering2KHR vkCmdEndRendering2KHR;
 
 // VK_EXT_debug_report
-alias VkDebugReportCallbackEXT = ulong;
+enum VK_EXT_DEBUG_REPORT_SPEC_VERSION = 10;
+enum VK_EXT_DEBUG_REPORT_EXTENSION_NAME = "VK_EXT_debug_report";
+struct VkDebugReportCallbackEXT_handle; alias VkDebugReportCallbackEXT = VkDebugReportCallbackEXT_handle*;
 enum VkDebugReportFlagBitsEXT {
     VK_DEBUG_REPORT_INFORMATION_BIT_EXT = 0x00000001,
     VK_DEBUG_REPORT_WARNING_BIT_EXT = 0x00000002,
@@ -10159,11 +10482,25 @@ struct VkDebugReportCallbackCreateInfoEXT {
 alias PFN_vkCreateDebugReportCallbackEXT = VkResult function(VkInstance instance, const(VkDebugReportCallbackCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDebugReportCallbackEXT* pCallback);
 alias PFN_vkDestroyDebugReportCallbackEXT = void function(VkInstance instance, VkDebugReportCallbackEXT callback, const(VkAllocationCallbacks)* pAllocator);
 alias PFN_vkDebugReportMessageEXT = void function(VkInstance instance, VkDebugReportFlagsEXT flags, VkDebugReportObjectTypeEXT objectType, ulong object, size_t location, int messageCode, const(char)* pLayerPrefix, const(char)* pMessage);
-VkResult vkCreateDebugReportCallbackEXT(VkInstance instance, const(VkDebugReportCallbackCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDebugReportCallbackEXT* pCallback);
-void vkDestroyDebugReportCallbackEXT(VkInstance instance, VkDebugReportCallbackEXT callback, const(VkAllocationCallbacks)* pAllocator);
-void vkDebugReportMessageEXT(VkInstance instance, VkDebugReportFlagsEXT flags, VkDebugReportObjectTypeEXT objectType, ulong object, size_t location, int messageCode, const(char)* pLayerPrefix, const(char)* pMessage);
+__gshared PFN_vkCreateDebugReportCallbackEXT vkCreateDebugReportCallbackEXT;
+__gshared PFN_vkDestroyDebugReportCallbackEXT vkDestroyDebugReportCallbackEXT;
+__gshared PFN_vkDebugReportMessageEXT vkDebugReportMessageEXT;
+
+// VK_NV_glsl_shader
+enum VK_NV_GLSL_SHADER_SPEC_VERSION = 1;
+enum VK_NV_GLSL_SHADER_EXTENSION_NAME = "VK_NV_glsl_shader";
+
+// VK_EXT_depth_range_unrestricted
+enum VK_EXT_DEPTH_RANGE_UNRESTRICTED_SPEC_VERSION = 1;
+enum VK_EXT_DEPTH_RANGE_UNRESTRICTED_EXTENSION_NAME = "VK_EXT_depth_range_unrestricted";
+
+// VK_IMG_filter_cubic
+enum VK_IMG_FILTER_CUBIC_SPEC_VERSION = 1;
+enum VK_IMG_FILTER_CUBIC_EXTENSION_NAME = "VK_IMG_filter_cubic";
 
 // VK_AMD_rasterization_order
+enum VK_AMD_RASTERIZATION_ORDER_SPEC_VERSION = 1;
+enum VK_AMD_RASTERIZATION_ORDER_EXTENSION_NAME = "VK_AMD_rasterization_order";
 enum VkRasterizationOrderAMD {
     VK_RASTERIZATION_ORDER_STRICT_AMD = 0,
     VK_RASTERIZATION_ORDER_RELAXED_AMD = 1,
@@ -10174,7 +10511,17 @@ struct VkPipelineRasterizationStateRasterizationOrderAMD {
     VkRasterizationOrderAMD rasterizationOrder;
 }
 
+// VK_AMD_shader_trinary_minmax
+enum VK_AMD_SHADER_TRINARY_MINMAX_SPEC_VERSION = 1;
+enum VK_AMD_SHADER_TRINARY_MINMAX_EXTENSION_NAME = "VK_AMD_shader_trinary_minmax";
+
+// VK_AMD_shader_explicit_vertex_parameter
+enum VK_AMD_SHADER_EXPLICIT_VERTEX_PARAMETER_SPEC_VERSION = 1;
+enum VK_AMD_SHADER_EXPLICIT_VERTEX_PARAMETER_EXTENSION_NAME = "VK_AMD_shader_explicit_vertex_parameter";
+
 // VK_EXT_debug_marker
+enum VK_EXT_DEBUG_MARKER_SPEC_VERSION = 4;
+enum VK_EXT_DEBUG_MARKER_EXTENSION_NAME = "VK_EXT_debug_marker";
 struct VkDebugMarkerObjectNameInfoEXT {
     VkStructureType sType;
     const(void)* pNext;
@@ -10202,13 +10549,19 @@ alias PFN_vkDebugMarkerSetObjectNameEXT = VkResult function(VkDevice device, con
 alias PFN_vkCmdDebugMarkerBeginEXT = void function(VkCommandBuffer commandBuffer, const(VkDebugMarkerMarkerInfoEXT)* pMarkerInfo);
 alias PFN_vkCmdDebugMarkerEndEXT = void function(VkCommandBuffer commandBuffer);
 alias PFN_vkCmdDebugMarkerInsertEXT = void function(VkCommandBuffer commandBuffer, const(VkDebugMarkerMarkerInfoEXT)* pMarkerInfo);
-VkResult vkDebugMarkerSetObjectTagEXT(VkDevice device, const(VkDebugMarkerObjectTagInfoEXT)* pTagInfo);
-VkResult vkDebugMarkerSetObjectNameEXT(VkDevice device, const(VkDebugMarkerObjectNameInfoEXT)* pNameInfo);
-void vkCmdDebugMarkerBeginEXT(VkCommandBuffer commandBuffer, const(VkDebugMarkerMarkerInfoEXT)* pMarkerInfo);
-void vkCmdDebugMarkerEndEXT(VkCommandBuffer commandBuffer);
-void vkCmdDebugMarkerInsertEXT(VkCommandBuffer commandBuffer, const(VkDebugMarkerMarkerInfoEXT)* pMarkerInfo);
+__gshared PFN_vkDebugMarkerSetObjectTagEXT vkDebugMarkerSetObjectTagEXT;
+__gshared PFN_vkDebugMarkerSetObjectNameEXT vkDebugMarkerSetObjectNameEXT;
+__gshared PFN_vkCmdDebugMarkerBeginEXT vkCmdDebugMarkerBeginEXT;
+__gshared PFN_vkCmdDebugMarkerEndEXT vkCmdDebugMarkerEndEXT;
+__gshared PFN_vkCmdDebugMarkerInsertEXT vkCmdDebugMarkerInsertEXT;
+
+// VK_AMD_gcn_shader
+enum VK_AMD_GCN_SHADER_SPEC_VERSION = 1;
+enum VK_AMD_GCN_SHADER_EXTENSION_NAME = "VK_AMD_gcn_shader";
 
 // VK_NV_dedicated_allocation
+enum VK_NV_DEDICATED_ALLOCATION_SPEC_VERSION = 1;
+enum VK_NV_DEDICATED_ALLOCATION_EXTENSION_NAME = "VK_NV_dedicated_allocation";
 struct VkDedicatedAllocationImageCreateInfoNV {
     VkStructureType sType;
     const(void)* pNext;
@@ -10227,6 +10580,8 @@ struct VkDedicatedAllocationMemoryAllocateInfoNV {
 }
 
 // VK_EXT_transform_feedback
+enum VK_EXT_TRANSFORM_FEEDBACK_SPEC_VERSION = 1;
+enum VK_EXT_TRANSFORM_FEEDBACK_EXTENSION_NAME = "VK_EXT_transform_feedback";
 alias VkPipelineRasterizationStateStreamCreateFlagsEXT = VkFlags;
 struct VkPhysicalDeviceTransformFeedbackFeaturesEXT {
     VkStructureType sType;
@@ -10260,16 +10615,18 @@ alias PFN_vkCmdEndTransformFeedbackEXT = void function(VkCommandBuffer commandBu
 alias PFN_vkCmdBeginQueryIndexedEXT = void function(VkCommandBuffer commandBuffer, VkQueryPool queryPool, uint query, VkQueryControlFlags flags, uint index);
 alias PFN_vkCmdEndQueryIndexedEXT = void function(VkCommandBuffer commandBuffer, VkQueryPool queryPool, uint query, uint index);
 alias PFN_vkCmdDrawIndirectByteCountEXT = void function(VkCommandBuffer commandBuffer, uint instanceCount, uint firstInstance, VkBuffer counterBuffer, VkDeviceSize counterBufferOffset, uint counterOffset, uint vertexStride);
-void vkCmdBindTransformFeedbackBuffersEXT(VkCommandBuffer commandBuffer, uint firstBinding, uint bindingCount, const(VkBuffer)* pBuffers, const(VkDeviceSize)* pOffsets, const(VkDeviceSize)* pSizes);
-void vkCmdBeginTransformFeedbackEXT(VkCommandBuffer commandBuffer, uint firstCounterBuffer, uint counterBufferCount, const(VkBuffer)* pCounterBuffers, const(VkDeviceSize)* pCounterBufferOffsets);
-void vkCmdEndTransformFeedbackEXT(VkCommandBuffer commandBuffer, uint firstCounterBuffer, uint counterBufferCount, const(VkBuffer)* pCounterBuffers, const(VkDeviceSize)* pCounterBufferOffsets);
-void vkCmdBeginQueryIndexedEXT(VkCommandBuffer commandBuffer, VkQueryPool queryPool, uint query, VkQueryControlFlags flags, uint index);
-void vkCmdEndQueryIndexedEXT(VkCommandBuffer commandBuffer, VkQueryPool queryPool, uint query, uint index);
-void vkCmdDrawIndirectByteCountEXT(VkCommandBuffer commandBuffer, uint instanceCount, uint firstInstance, VkBuffer counterBuffer, VkDeviceSize counterBufferOffset, uint counterOffset, uint vertexStride);
+__gshared PFN_vkCmdBindTransformFeedbackBuffersEXT vkCmdBindTransformFeedbackBuffersEXT;
+__gshared PFN_vkCmdBeginTransformFeedbackEXT vkCmdBeginTransformFeedbackEXT;
+__gshared PFN_vkCmdEndTransformFeedbackEXT vkCmdEndTransformFeedbackEXT;
+__gshared PFN_vkCmdBeginQueryIndexedEXT vkCmdBeginQueryIndexedEXT;
+__gshared PFN_vkCmdEndQueryIndexedEXT vkCmdEndQueryIndexedEXT;
+__gshared PFN_vkCmdDrawIndirectByteCountEXT vkCmdDrawIndirectByteCountEXT;
 
 // VK_NVX_binary_import
-alias VkCuModuleNVX = ulong;
-alias VkCuFunctionNVX = ulong;
+enum VK_NVX_BINARY_IMPORT_SPEC_VERSION = 2;
+enum VK_NVX_BINARY_IMPORT_EXTENSION_NAME = "VK_NVX_binary_import";
+struct VkCuModuleNVX_handle; alias VkCuModuleNVX = VkCuModuleNVX_handle*;
+struct VkCuFunctionNVX_handle; alias VkCuFunctionNVX = VkCuFunctionNVX_handle*;
 struct VkCuModuleCreateInfoNVX {
     VkStructureType sType;
     const(void)* pNext;
@@ -10307,14 +10664,16 @@ alias PFN_vkCreateCuModuleNVX = VkResult function(VkDevice device, const(VkCuMod
 alias PFN_vkCreateCuFunctionNVX = VkResult function(VkDevice device, const(VkCuFunctionCreateInfoNVX)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkCuFunctionNVX* pFunction);
 alias PFN_vkDestroyCuModuleNVX = void function(VkDevice device, VkCuModuleNVX module_, const(VkAllocationCallbacks)* pAllocator);
 alias PFN_vkDestroyCuFunctionNVX = void function(VkDevice device, VkCuFunctionNVX function_, const(VkAllocationCallbacks)* pAllocator);
-alias PFN_vkCmdCuLaunchKernelNVX = void function(VkCommandBuffer commandBuffer, const(VkCULLaunchInfoNVX)* pLaunchInfo);
-VkResult vkCreateCuModuleNVX(VkDevice device, const(VkCuModuleCreateInfoNVX)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkCuModuleNVX* pModule);
-VkResult vkCreateCuFunctionNVX(VkDevice device, const(VkCuFunctionCreateInfoNVX)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkCuFunctionNVX* pFunction);
-void vkDestroyCuModuleNVX(VkDevice device, VkCuModuleNVX module_, const(VkAllocationCallbacks)* pAllocator);
-void vkDestroyCuFunctionNVX(VkDevice device, VkCuFunctionNVX function_, const(VkAllocationCallbacks)* pAllocator);
-void vkCmdCuLaunchKernelNVX(VkCommandBuffer commandBuffer, const(VkCULLaunchInfoNVX)* pLaunchInfo);
+alias PFN_vkCmdCuLaunchKernelNVX = void function(VkCommandBuffer commandBuffer, const(VkCuLaunchInfoNVX)* pLaunchInfo);
+__gshared PFN_vkCreateCuModuleNVX vkCreateCuModuleNVX;
+__gshared PFN_vkCreateCuFunctionNVX vkCreateCuFunctionNVX;
+__gshared PFN_vkDestroyCuModuleNVX vkDestroyCuModuleNVX;
+__gshared PFN_vkDestroyCuFunctionNVX vkDestroyCuFunctionNVX;
+__gshared PFN_vkCmdCuLaunchKernelNVX vkCmdCuLaunchKernelNVX;
 
 // VK_NVX_image_view_handle
+enum VK_NVX_IMAGE_VIEW_HANDLE_SPEC_VERSION = 3;
+enum VK_NVX_IMAGE_VIEW_HANDLE_EXTENSION_NAME = "VK_NVX_image_view_handle";
 struct VkImageViewHandleInfoNVX {
     VkStructureType sType;
     const(void)* pNext;
@@ -10331,17 +10690,33 @@ struct VkImageViewAddressPropertiesNVX {
 alias PFN_vkGetImageViewHandleNVX = uint function(VkDevice device, const(VkImageViewHandleInfoNVX)* pInfo);
 alias PFN_vkGetImageViewHandle64NVX = ulong function(VkDevice device, const(VkImageViewHandleInfoNVX)* pInfo);
 alias PFN_vkGetImageViewAddressNVX = VkResult function(VkDevice device, VkImageView imageView, VkImageViewAddressPropertiesNVX* pProperties);
-uint vkGetImageViewHandleNVX(VkDevice device, const(VkImageViewHandleInfoNVX)* pInfo);
-ulong vkGetImageViewHandle64NVX(VkDevice device, const(VkImageViewHandleInfoNVX)* pInfo);
-VkResult vkGetImageViewAddressNVX(VkDevice device, VkImageView imageView, VkImageViewAddressPropertiesNVX* pProperties);
+__gshared PFN_vkGetImageViewHandleNVX vkGetImageViewHandleNVX;
+__gshared PFN_vkGetImageViewHandle64NVX vkGetImageViewHandle64NVX;
+__gshared PFN_vkGetImageViewAddressNVX vkGetImageViewAddressNVX;
 
 // VK_AMD_draw_indirect_count
+enum VK_AMD_DRAW_INDIRECT_COUNT_SPEC_VERSION = 2;
+enum VK_AMD_DRAW_INDIRECT_COUNT_EXTENSION_NAME = "VK_AMD_draw_indirect_count";
 alias PFN_vkCmdDrawIndirectCountAMD = void function(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, VkBuffer countBuffer, VkDeviceSize countBufferOffset, uint maxDrawCount, uint stride);
 alias PFN_vkCmdDrawIndexedIndirectCountAMD = void function(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, VkBuffer countBuffer, VkDeviceSize countBufferOffset, uint maxDrawCount, uint stride);
-void vkCmdDrawIndirectCountAMD(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, VkBuffer countBuffer, VkDeviceSize countBufferOffset, uint maxDrawCount, uint stride);
-void vkCmdDrawIndexedIndirectCountAMD(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, VkBuffer countBuffer, VkDeviceSize countBufferOffset, uint maxDrawCount, uint stride);
+__gshared PFN_vkCmdDrawIndirectCountAMD vkCmdDrawIndirectCountAMD;
+__gshared PFN_vkCmdDrawIndexedIndirectCountAMD vkCmdDrawIndexedIndirectCountAMD;
+
+// VK_AMD_negative_viewport_height
+enum VK_AMD_NEGATIVE_VIEWPORT_HEIGHT_SPEC_VERSION = 1;
+enum VK_AMD_NEGATIVE_VIEWPORT_HEIGHT_EXTENSION_NAME = "VK_AMD_negative_viewport_height";
+
+// VK_AMD_gpu_shader_half_float
+enum VK_AMD_GPU_SHADER_HALF_FLOAT_SPEC_VERSION = 2;
+enum VK_AMD_GPU_SHADER_HALF_FLOAT_EXTENSION_NAME = "VK_AMD_gpu_shader_half_float";
+
+// VK_AMD_shader_ballot
+enum VK_AMD_SHADER_BALLOT_SPEC_VERSION = 1;
+enum VK_AMD_SHADER_BALLOT_EXTENSION_NAME = "VK_AMD_shader_ballot";
 
 // VK_AMD_texture_gather_bias_lod
+enum VK_AMD_TEXTURE_GATHER_BIAS_LOD_SPEC_VERSION = 1;
+enum VK_AMD_TEXTURE_GATHER_BIAS_LOD_EXTENSION_NAME = "VK_AMD_texture_gather_bias_lod";
 struct VkTextureLODGatherFormatPropertiesAMD {
     VkStructureType sType;
     void* pNext;
@@ -10349,6 +10724,8 @@ struct VkTextureLODGatherFormatPropertiesAMD {
 }
 
 // VK_AMD_shader_info
+enum VK_AMD_SHADER_INFO_SPEC_VERSION = 1;
+enum VK_AMD_SHADER_INFO_EXTENSION_NAME = "VK_AMD_shader_info";
 enum VkShaderInfoTypeAMD {
     VK_SHADER_INFO_TYPE_STATISTICS_AMD = 0,
     VK_SHADER_INFO_TYPE_BINARY_AMD = 1,
@@ -10371,16 +10748,28 @@ struct VkShaderStatisticsInfoAMD {
     uint[3] computeWorkGroupSize;
 }
 alias PFN_vkGetShaderInfoAMD = VkResult function(VkDevice device, VkPipeline pipeline, VkShaderStageFlagBits shaderStage, VkShaderInfoTypeAMD infoType, size_t* pInfoSize, void* pInfo);
-VkResult vkGetShaderInfoAMD(VkDevice device, VkPipeline pipeline, VkShaderStageFlagBits shaderStage, VkShaderInfoTypeAMD infoType, size_t* pInfoSize, void* pInfo);
+__gshared PFN_vkGetShaderInfoAMD vkGetShaderInfoAMD;
+
+// VK_AMD_shader_image_load_store_lod
+enum VK_AMD_SHADER_IMAGE_LOAD_STORE_LOD_SPEC_VERSION = 1;
+enum VK_AMD_SHADER_IMAGE_LOAD_STORE_LOD_EXTENSION_NAME = "VK_AMD_shader_image_load_store_lod";
 
 // VK_NV_corner_sampled_image
+enum VK_NV_CORNER_SAMPLED_IMAGE_SPEC_VERSION = 2;
+enum VK_NV_CORNER_SAMPLED_IMAGE_EXTENSION_NAME = "VK_NV_corner_sampled_image";
 struct VkPhysicalDeviceCornerSampledImageFeaturesNV {
     VkStructureType sType;
     void* pNext;
     VkBool32 cornerSampledImage;
 }
 
+// VK_IMG_format_pvrtc
+enum VK_IMG_FORMAT_PVRTC_SPEC_VERSION = 1;
+enum VK_IMG_FORMAT_PVRTC_EXTENSION_NAME = "VK_IMG_format_pvrtc";
+
 // VK_NV_external_memory_capabilities
+enum VK_NV_EXTERNAL_MEMORY_CAPABILITIES_SPEC_VERSION = 1;
+enum VK_NV_EXTERNAL_MEMORY_CAPABILITIES_EXTENSION_NAME = "VK_NV_external_memory_capabilities";
 enum VkExternalMemoryHandleTypeFlagBitsNV {
     VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_WIN32_BIT_NV = 0x00000001,
     VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_WIN32_KMT_BIT_NV = 0x00000002,
@@ -10401,9 +10790,11 @@ struct VkExternalImageFormatPropertiesNV {
     VkExternalMemoryHandleTypeFlagsNV compatibleHandleTypes;
 }
 alias PFN_vkGetPhysicalDeviceExternalImageFormatPropertiesNV = VkResult function(VkPhysicalDevice physicalDevice, VkFormat format, VkImageType type, VkImageTiling tiling, VkImageUsageFlags usage, VkImageCreateFlags flags, VkExternalMemoryHandleTypeFlagsNV externalHandleType, VkExternalImageFormatPropertiesNV* pExternalImageFormatProperties);
-VkResult vkGetPhysicalDeviceExternalImageFormatPropertiesNV(VkPhysicalDevice physicalDevice, VkFormat format, VkImageType type, VkImageTiling tiling, VkImageUsageFlags usage, VkImageCreateFlags flags, VkExternalMemoryHandleTypeFlagsNV externalHandleType, VkExternalImageFormatPropertiesNV* pExternalImageFormatProperties);
+__gshared PFN_vkGetPhysicalDeviceExternalImageFormatPropertiesNV vkGetPhysicalDeviceExternalImageFormatPropertiesNV;
 
 // VK_NV_external_memory
+enum VK_NV_EXTERNAL_MEMORY_SPEC_VERSION = 1;
+enum VK_NV_EXTERNAL_MEMORY_EXTENSION_NAME = "VK_NV_external_memory";
 struct VkExternalMemoryImageCreateInfoNV {
     VkStructureType sType;
     const(void)* pNext;
@@ -10416,6 +10807,8 @@ struct VkExportMemoryAllocateInfoNV {
 }
 
 // VK_EXT_validation_flags
+enum VK_EXT_VALIDATION_FLAGS_SPEC_VERSION = 3;
+enum VK_EXT_VALIDATION_FLAGS_EXTENSION_NAME = "VK_EXT_validation_flags";
 enum VkValidationCheckEXT {
     VK_VALIDATION_CHECK_ALL_EXT = 0,
     VK_VALIDATION_CHECK_SHADERS_EXT = 1,
@@ -10427,10 +10820,22 @@ struct VkValidationFlagsEXT {
     const(VkValidationCheckEXT)* pDisabledValidationChecks;
 }
 
+// VK_EXT_shader_subgroup_ballot
+enum VK_EXT_SHADER_SUBGROUP_BALLOT_SPEC_VERSION = 1;
+enum VK_EXT_SHADER_SUBGROUP_BALLOT_EXTENSION_NAME = "VK_EXT_shader_subgroup_ballot";
+
+// VK_EXT_shader_subgroup_vote
+enum VK_EXT_SHADER_SUBGROUP_VOTE_SPEC_VERSION = 1;
+enum VK_EXT_SHADER_SUBGROUP_VOTE_EXTENSION_NAME = "VK_EXT_shader_subgroup_vote";
+
 // VK_EXT_texture_compression_astc_hdr
+enum VK_EXT_TEXTURE_COMPRESSION_ASTC_HDR_SPEC_VERSION = 1;
+enum VK_EXT_TEXTURE_COMPRESSION_ASTC_HDR_EXTENSION_NAME = "VK_EXT_texture_compression_astc_hdr";
 alias VkPhysicalDeviceTextureCompressionASTCHDRFeaturesEXT = VkPhysicalDeviceTextureCompressionASTCHDRFeatures;
 
 // VK_EXT_astc_decode_mode
+enum VK_EXT_ASTC_DECODE_MODE_SPEC_VERSION = 1;
+enum VK_EXT_ASTC_DECODE_MODE_EXTENSION_NAME = "VK_EXT_astc_decode_mode";
 struct VkImageViewASTCDecodeModeEXT {
     VkStructureType sType;
     const(void)* pNext;
@@ -10443,6 +10848,8 @@ struct VkPhysicalDeviceASTCDecodeFeaturesEXT {
 }
 
 // VK_EXT_pipeline_robustness
+enum VK_EXT_PIPELINE_ROBUSTNESS_SPEC_VERSION = 1;
+enum VK_EXT_PIPELINE_ROBUSTNESS_EXTENSION_NAME = "VK_EXT_pipeline_robustness";
 alias VkPipelineRobustnessBufferBehaviorEXT = VkPipelineRobustnessBufferBehavior;
 alias VkPipelineRobustnessImageBehaviorEXT = VkPipelineRobustnessImageBehavior;
 alias VkPhysicalDevicePipelineRobustnessFeaturesEXT = VkPhysicalDevicePipelineRobustnessFeatures;
@@ -10450,6 +10857,8 @@ alias VkPhysicalDevicePipelineRobustnessPropertiesEXT = VkPhysicalDevicePipeline
 alias VkPipelineRobustnessCreateInfoEXT = VkPipelineRobustnessCreateInfo;
 
 // VK_EXT_conditional_rendering
+enum VK_EXT_CONDITIONAL_RENDERING_SPEC_VERSION = 2;
+enum VK_EXT_CONDITIONAL_RENDERING_EXTENSION_NAME = "VK_EXT_conditional_rendering";
 enum VkConditionalRenderingFlagBitsEXT {
     VK_CONDITIONAL_RENDERING_INVERTED_BIT_EXT = 0x00000001,
 }
@@ -10474,10 +10883,12 @@ struct VkCommandBufferInheritanceConditionalRenderingInfoEXT {
 }
 alias PFN_vkCmdBeginConditionalRenderingEXT = void function(VkCommandBuffer commandBuffer, const(VkConditionalRenderingBeginInfoEXT)* pConditionalRenderingBegin);
 alias PFN_vkCmdEndConditionalRenderingEXT = void function(VkCommandBuffer commandBuffer);
-void vkCmdBeginConditionalRenderingEXT(VkCommandBuffer commandBuffer, const(VkConditionalRenderingBeginInfoEXT)* pConditionalRenderingBegin);
-void vkCmdEndConditionalRenderingEXT(VkCommandBuffer commandBuffer);
+__gshared PFN_vkCmdBeginConditionalRenderingEXT vkCmdBeginConditionalRenderingEXT;
+__gshared PFN_vkCmdEndConditionalRenderingEXT vkCmdEndConditionalRenderingEXT;
 
 // VK_NV_clip_space_w_scaling
+enum VK_NV_CLIP_SPACE_W_SCALING_SPEC_VERSION = 1;
+enum VK_NV_CLIP_SPACE_W_SCALING_EXTENSION_NAME = "VK_NV_clip_space_w_scaling";
 struct VkViewportWScalingNV {
     float xcoeff;
     float ycoeff;
@@ -10490,13 +10901,17 @@ struct VkPipelineViewportWScalingStateCreateInfoNV {
     const(VkViewportWScalingNV)* pViewportWScalings;
 }
 alias PFN_vkCmdSetViewportWScalingNV = void function(VkCommandBuffer commandBuffer, uint firstViewport, uint viewportCount, const(VkViewportWScalingNV)* pViewportWScalings);
-void vkCmdSetViewportWScalingNV(VkCommandBuffer commandBuffer, uint firstViewport, uint viewportCount, const(VkViewportWScalingNV)* pViewportWScalings);
+__gshared PFN_vkCmdSetViewportWScalingNV vkCmdSetViewportWScalingNV;
 
 // VK_EXT_direct_mode_display
+enum VK_EXT_DIRECT_MODE_DISPLAY_SPEC_VERSION = 1;
+enum VK_EXT_DIRECT_MODE_DISPLAY_EXTENSION_NAME = "VK_EXT_direct_mode_display";
 alias PFN_vkReleaseDisplayEXT = VkResult function(VkPhysicalDevice physicalDevice, VkDisplayKHR display);
-VkResult vkReleaseDisplayEXT(VkPhysicalDevice physicalDevice, VkDisplayKHR display);
+__gshared PFN_vkReleaseDisplayEXT vkReleaseDisplayEXT;
 
 // VK_EXT_display_surface_counter
+enum VK_EXT_DISPLAY_SURFACE_COUNTER_SPEC_VERSION = 1;
+enum VK_EXT_DISPLAY_SURFACE_COUNTER_EXTENSION_NAME = "VK_EXT_display_surface_counter";
 enum VkSurfaceCounterFlagBitsEXT {
     VK_SURFACE_COUNTER_VBLANK_BIT_EXT = 0x00000001,
     VK_SURFACE_COUNTER_VBLANK_EXT = VK_SURFACE_COUNTER_VBLANK_BIT_EXT,
@@ -10518,9 +10933,11 @@ struct VkSurfaceCapabilities2EXT {
     VkSurfaceCounterFlagsEXT supportedSurfaceCounters;
 }
 alias PFN_vkGetPhysicalDeviceSurfaceCapabilities2EXT = VkResult function(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface, VkSurfaceCapabilities2EXT* pSurfaceCapabilities);
-VkResult vkGetPhysicalDeviceSurfaceCapabilities2EXT(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface, VkSurfaceCapabilities2EXT* pSurfaceCapabilities);
+__gshared PFN_vkGetPhysicalDeviceSurfaceCapabilities2EXT vkGetPhysicalDeviceSurfaceCapabilities2EXT;
 
 // VK_EXT_display_control
+enum VK_EXT_DISPLAY_CONTROL_SPEC_VERSION = 1;
+enum VK_EXT_DISPLAY_CONTROL_EXTENSION_NAME = "VK_EXT_display_control";
 enum VkDisplayPowerStateEXT {
     VK_DISPLAY_POWER_STATE_OFF_EXT = 0,
     VK_DISPLAY_POWER_STATE_SUSPEND_EXT = 1,
@@ -10556,12 +10973,14 @@ alias PFN_vkDisplayPowerControlEXT = VkResult function(VkDevice device, VkDispla
 alias PFN_vkRegisterDeviceEventEXT = VkResult function(VkDevice device, const(VkDeviceEventInfoEXT)* pDeviceEventInfo, const(VkAllocationCallbacks)* pAllocator, VkFence* pFence);
 alias PFN_vkRegisterDisplayEventEXT = VkResult function(VkDevice device, VkDisplayKHR display, const(VkDisplayEventInfoEXT)* pDisplayEventInfo, const(VkAllocationCallbacks)* pAllocator, VkFence* pFence);
 alias PFN_vkGetSwapchainCounterEXT = VkResult function(VkDevice device, VkSwapchainKHR swapchain, VkSurfaceCounterFlagBitsEXT counter, ulong* pCounterValue);
-VkResult vkDisplayPowerControlEXT(VkDevice device, VkDisplayKHR display, const(VkDisplayPowerInfoEXT)* pDisplayPowerInfo);
-VkResult vkRegisterDeviceEventEXT(VkDevice device, const(VkDeviceEventInfoEXT)* pDeviceEventInfo, const(VkAllocationCallbacks)* pAllocator, VkFence* pFence);
-VkResult vkRegisterDisplayEventEXT(VkDevice device, VkDisplayKHR display, const(VkDisplayEventInfoEXT)* pDisplayEventInfo, const(VkAllocationCallbacks)* pAllocator, VkFence* pFence);
-VkResult vkGetSwapchainCounterEXT(VkDevice device, VkSwapchainKHR swapchain, VkSurfaceCounterFlagBitsEXT counter, ulong* pCounterValue);
+__gshared PFN_vkDisplayPowerControlEXT vkDisplayPowerControlEXT;
+__gshared PFN_vkRegisterDeviceEventEXT vkRegisterDeviceEventEXT;
+__gshared PFN_vkRegisterDisplayEventEXT vkRegisterDisplayEventEXT;
+__gshared PFN_vkGetSwapchainCounterEXT vkGetSwapchainCounterEXT;
 
 // VK_GOOGLE_display_timing
+enum VK_GOOGLE_DISPLAY_TIMING_SPEC_VERSION = 1;
+enum VK_GOOGLE_DISPLAY_TIMING_EXTENSION_NAME = "VK_GOOGLE_display_timing";
 struct VkRefreshCycleDurationGOOGLE {
     ulong refreshDuration;
 }
@@ -10584,10 +11003,26 @@ struct VkPresentTimesInfoGOOGLE {
 }
 alias PFN_vkGetRefreshCycleDurationGOOGLE = VkResult function(VkDevice device, VkSwapchainKHR swapchain, VkRefreshCycleDurationGOOGLE* pDisplayTimingProperties);
 alias PFN_vkGetPastPresentationTimingGOOGLE = VkResult function(VkDevice device, VkSwapchainKHR swapchain, uint* pPresentationTimingCount, VkPastPresentationTimingGOOGLE* pPresentationTimings);
-VkResult vkGetRefreshCycleDurationGOOGLE(VkDevice device, VkSwapchainKHR swapchain, VkRefreshCycleDurationGOOGLE* pDisplayTimingProperties);
-VkResult vkGetPastPresentationTimingGOOGLE(VkDevice device, VkSwapchainKHR swapchain, uint* pPresentationTimingCount, VkPastPresentationTimingGOOGLE* pPresentationTimings);
+__gshared PFN_vkGetRefreshCycleDurationGOOGLE vkGetRefreshCycleDurationGOOGLE;
+__gshared PFN_vkGetPastPresentationTimingGOOGLE vkGetPastPresentationTimingGOOGLE;
+
+// VK_NV_sample_mask_override_coverage
+enum VK_NV_SAMPLE_MASK_OVERRIDE_COVERAGE_SPEC_VERSION = 1;
+enum VK_NV_SAMPLE_MASK_OVERRIDE_COVERAGE_EXTENSION_NAME = "VK_NV_sample_mask_override_coverage";
+
+// VK_NV_geometry_shader_passthrough
+enum VK_NV_GEOMETRY_SHADER_PASSTHROUGH_SPEC_VERSION = 1;
+enum VK_NV_GEOMETRY_SHADER_PASSTHROUGH_EXTENSION_NAME = "VK_NV_geometry_shader_passthrough";
+
+// VK_NV_viewport_array2
+enum VK_NV_VIEWPORT_ARRAY_2_SPEC_VERSION = 1;
+enum VK_NV_VIEWPORT_ARRAY_2_EXTENSION_NAME = "VK_NV_viewport_array2";
+alias VK_NV_VIEWPORT_ARRAY2_SPEC_VERSION = VK_NV_VIEWPORT_ARRAY_2_SPEC_VERSION;
+alias VK_NV_VIEWPORT_ARRAY2_EXTENSION_NAME = VK_NV_VIEWPORT_ARRAY_2_EXTENSION_NAME;
 
 // VK_NVX_multiview_per_view_attributes
+enum VK_NVX_MULTIVIEW_PER_VIEW_ATTRIBUTES_SPEC_VERSION = 1;
+enum VK_NVX_MULTIVIEW_PER_VIEW_ATTRIBUTES_EXTENSION_NAME = "VK_NVX_multiview_per_view_attributes";
 struct VkPhysicalDeviceMultiviewPerViewAttributesPropertiesNVX {
     VkStructureType sType;
     void* pNext;
@@ -10601,6 +11036,8 @@ struct VkMultiviewPerViewAttributesInfoNVX {
 }
 
 // VK_NV_viewport_swizzle
+enum VK_NV_VIEWPORT_SWIZZLE_SPEC_VERSION = 1;
+enum VK_NV_VIEWPORT_SWIZZLE_EXTENSION_NAME = "VK_NV_viewport_swizzle";
 enum VkViewportCoordinateSwizzleNV {
     VK_VIEWPORT_COORDINATE_SWIZZLE_POSITIVE_X_NV = 0,
     VK_VIEWPORT_COORDINATE_SWIZZLE_NEGATIVE_X_NV = 1,
@@ -10627,6 +11064,8 @@ struct VkPipelineViewportSwizzleStateCreateInfoNV {
 }
 
 // VK_EXT_discard_rectangles
+enum VK_EXT_DISCARD_RECTANGLES_SPEC_VERSION = 2;
+enum VK_EXT_DISCARD_RECTANGLES_EXTENSION_NAME = "VK_EXT_discard_rectangles";
 enum VkDiscardRectangleModeEXT {
     VK_DISCARD_RECTANGLE_MODE_INCLUSIVE_EXT = 0,
     VK_DISCARD_RECTANGLE_MODE_EXCLUSIVE_EXT = 1,
@@ -10648,11 +11087,13 @@ struct VkPipelineDiscardRectangleStateCreateInfoEXT {
 alias PFN_vkCmdSetDiscardRectangleEXT = void function(VkCommandBuffer commandBuffer, uint firstDiscardRectangle, uint discardRectangleCount, const(VkRect2D)* pDiscardRectangles);
 alias PFN_vkCmdSetDiscardRectangleEnableEXT = void function(VkCommandBuffer commandBuffer, VkBool32 discardRectangleEnable);
 alias PFN_vkCmdSetDiscardRectangleModeEXT = void function(VkCommandBuffer commandBuffer, VkDiscardRectangleModeEXT discardRectangleMode);
-void vkCmdSetDiscardRectangleEXT(VkCommandBuffer commandBuffer, uint firstDiscardRectangle, uint discardRectangleCount, const(VkRect2D)* pDiscardRectangles);
-void vkCmdSetDiscardRectangleEnableEXT(VkCommandBuffer commandBuffer, VkBool32 discardRectangleEnable);
-void vkCmdSetDiscardRectangleModeEXT(VkCommandBuffer commandBuffer, VkDiscardRectangleModeEXT discardRectangleMode);
+__gshared PFN_vkCmdSetDiscardRectangleEXT vkCmdSetDiscardRectangleEXT;
+__gshared PFN_vkCmdSetDiscardRectangleEnableEXT vkCmdSetDiscardRectangleEnableEXT;
+__gshared PFN_vkCmdSetDiscardRectangleModeEXT vkCmdSetDiscardRectangleModeEXT;
 
 // VK_EXT_conservative_rasterization
+enum VK_EXT_CONSERVATIVE_RASTERIZATION_SPEC_VERSION = 1;
+enum VK_EXT_CONSERVATIVE_RASTERIZATION_EXTENSION_NAME = "VK_EXT_conservative_rasterization";
 enum VkConservativeRasterizationModeEXT {
     VK_CONSERVATIVE_RASTERIZATION_MODE_DISABLED_EXT = 0,
     VK_CONSERVATIVE_RASTERIZATION_MODE_OVERESTIMATE_EXT = 1,
@@ -10681,6 +11122,8 @@ struct VkPipelineRasterizationConservativeStateCreateInfoEXT {
 }
 
 // VK_EXT_depth_clip_enable
+enum VK_EXT_DEPTH_CLIP_ENABLE_SPEC_VERSION = 1;
+enum VK_EXT_DEPTH_CLIP_ENABLE_EXTENSION_NAME = "VK_EXT_depth_clip_enable";
 alias VkPipelineRasterizationDepthClipStateCreateFlagsEXT = VkFlags;
 struct VkPhysicalDeviceDepthClipEnableFeaturesEXT {
     VkStructureType sType;
@@ -10694,7 +11137,13 @@ struct VkPipelineRasterizationDepthClipStateCreateInfoEXT {
     VkBool32 depthClipEnable;
 }
 
+// VK_EXT_swapchain_colorspace
+enum VK_EXT_SWAPCHAIN_COLOR_SPACE_SPEC_VERSION = 5;
+enum VK_EXT_SWAPCHAIN_COLOR_SPACE_EXTENSION_NAME = "VK_EXT_swapchain_colorspace";
+
 // VK_EXT_hdr_metadata
+enum VK_EXT_HDR_METADATA_SPEC_VERSION = 3;
+enum VK_EXT_HDR_METADATA_EXTENSION_NAME = "VK_EXT_hdr_metadata";
 struct VkXYColorEXT {
     float x;
     float y;
@@ -10712,17 +11161,30 @@ struct VkHdrMetadataEXT {
     float maxFrameAverageLightLevel;
 }
 alias PFN_vkSetHdrMetadataEXT = void function(VkDevice device, uint swapchainCount, const(VkSwapchainKHR)* pSwapchains, const(VkHdrMetadataEXT)* pMetadata);
-void vkSetHdrMetadataEXT(VkDevice device, uint swapchainCount, const(VkSwapchainKHR)* pSwapchains, const(VkHdrMetadataEXT)* pMetadata);
+__gshared PFN_vkSetHdrMetadataEXT vkSetHdrMetadataEXT;
 
 // VK_IMG_relaxed_line_rasterization
+enum VK_IMG_RELAXED_LINE_RASTERIZATION_SPEC_VERSION = 1;
+enum VK_IMG_RELAXED_LINE_RASTERIZATION_EXTENSION_NAME = "VK_IMG_relaxed_line_rasterization";
 struct VkPhysicalDeviceRelaxedLineRasterizationFeaturesIMG {
     VkStructureType sType;
     void* pNext;
     VkBool32 relaxedLineRasterization;
 }
 
+// VK_EXT_external_memory_dma_buf
+enum VK_EXT_EXTERNAL_MEMORY_DMA_BUF_SPEC_VERSION = 1;
+enum VK_EXT_EXTERNAL_MEMORY_DMA_BUF_EXTENSION_NAME = "VK_EXT_external_memory_dma_buf";
+
+// VK_EXT_queue_family_foreign
+enum VK_EXT_QUEUE_FAMILY_FOREIGN_SPEC_VERSION = 1;
+enum VK_EXT_QUEUE_FAMILY_FOREIGN_EXTENSION_NAME = "VK_EXT_queue_family_foreign";
+enum VK_QUEUE_FAMILY_FOREIGN_EXT = ~2U;
+
 // VK_EXT_debug_utils
-alias VkDebugUtilsMessengerEXT = ulong;
+enum VK_EXT_DEBUG_UTILS_SPEC_VERSION = 2;
+enum VK_EXT_DEBUG_UTILS_EXTENSION_NAME = "VK_EXT_debug_utils";
+struct VkDebugUtilsMessengerEXT_handle; alias VkDebugUtilsMessengerEXT = VkDebugUtilsMessengerEXT_handle*;
 enum VkDebugUtilsMessageSeverityFlagBitsEXT {
     VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT = 0x00000001,
     VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT = 0x00000010,
@@ -10796,24 +11258,32 @@ alias PFN_vkCmdInsertDebugUtilsLabelEXT = void function(VkCommandBuffer commandB
 alias PFN_vkCreateDebugUtilsMessengerEXT = VkResult function(VkInstance instance, const(VkDebugUtilsMessengerCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDebugUtilsMessengerEXT* pMessenger);
 alias PFN_vkDestroyDebugUtilsMessengerEXT = void function(VkInstance instance, VkDebugUtilsMessengerEXT messenger, const(VkAllocationCallbacks)* pAllocator);
 alias PFN_vkSubmitDebugUtilsMessageEXT = void function(VkInstance instance, VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity, VkDebugUtilsMessageTypeFlagsEXT messageTypes, const(VkDebugUtilsMessengerCallbackDataEXT)* pCallbackData);
-VkResult vkSetDebugUtilsObjectNameEXT(VkDevice device, const(VkDebugUtilsObjectNameInfoEXT)* pNameInfo);
-VkResult vkSetDebugUtilsObjectTagEXT(VkDevice device, const(VkDebugUtilsObjectTagInfoEXT)* pTagInfo);
-void vkQueueBeginDebugUtilsLabelEXT(VkQueue queue, const(VkDebugUtilsLabelEXT)* pLabelInfo);
-void vkQueueEndDebugUtilsLabelEXT(VkQueue queue);
-void vkQueueInsertDebugUtilsLabelEXT(VkQueue queue, const(VkDebugUtilsLabelEXT)* pLabelInfo);
-void vkCmdBeginDebugUtilsLabelEXT(VkCommandBuffer commandBuffer, const(VkDebugUtilsLabelEXT)* pLabelInfo);
-void vkCmdEndDebugUtilsLabelEXT(VkCommandBuffer commandBuffer);
-void vkCmdInsertDebugUtilsLabelEXT(VkCommandBuffer commandBuffer, const(VkDebugUtilsLabelEXT)* pLabelInfo);
-VkResult vkCreateDebugUtilsMessengerEXT(VkInstance instance, const(VkDebugUtilsMessengerCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDebugUtilsMessengerEXT* pMessenger);
-void vkDestroyDebugUtilsMessengerEXT(VkInstance instance, VkDebugUtilsMessengerEXT messenger, const(VkAllocationCallbacks)* pAllocator);
-void vkSubmitDebugUtilsMessageEXT(VkInstance instance, VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity, VkDebugUtilsMessageTypeFlagsEXT messageTypes, const(VkDebugUtilsMessengerCallbackDataEXT)* pCallbackData);
+__gshared PFN_vkSetDebugUtilsObjectNameEXT vkSetDebugUtilsObjectNameEXT;
+__gshared PFN_vkSetDebugUtilsObjectTagEXT vkSetDebugUtilsObjectTagEXT;
+__gshared PFN_vkQueueBeginDebugUtilsLabelEXT vkQueueBeginDebugUtilsLabelEXT;
+__gshared PFN_vkQueueEndDebugUtilsLabelEXT vkQueueEndDebugUtilsLabelEXT;
+__gshared PFN_vkQueueInsertDebugUtilsLabelEXT vkQueueInsertDebugUtilsLabelEXT;
+__gshared PFN_vkCmdBeginDebugUtilsLabelEXT vkCmdBeginDebugUtilsLabelEXT;
+__gshared PFN_vkCmdEndDebugUtilsLabelEXT vkCmdEndDebugUtilsLabelEXT;
+__gshared PFN_vkCmdInsertDebugUtilsLabelEXT vkCmdInsertDebugUtilsLabelEXT;
+__gshared PFN_vkCreateDebugUtilsMessengerEXT vkCreateDebugUtilsMessengerEXT;
+__gshared PFN_vkDestroyDebugUtilsMessengerEXT vkDestroyDebugUtilsMessengerEXT;
+__gshared PFN_vkSubmitDebugUtilsMessageEXT vkSubmitDebugUtilsMessageEXT;
 
 // VK_EXT_sampler_filter_minmax
+enum VK_EXT_SAMPLER_FILTER_MINMAX_SPEC_VERSION = 2;
+enum VK_EXT_SAMPLER_FILTER_MINMAX_EXTENSION_NAME = "VK_EXT_sampler_filter_minmax";
 alias VkSamplerReductionModeEXT = VkSamplerReductionMode;
 alias VkSamplerReductionModeCreateInfoEXT = VkSamplerReductionModeCreateInfo;
 alias VkPhysicalDeviceSamplerFilterMinmaxPropertiesEXT = VkPhysicalDeviceSamplerFilterMinmaxProperties;
 
+// VK_AMD_gpu_shader_int16
+enum VK_AMD_GPU_SHADER_INT16_SPEC_VERSION = 2;
+enum VK_AMD_GPU_SHADER_INT16_EXTENSION_NAME = "VK_AMD_gpu_shader_int16";
+
 // VK_AMD_mixed_attachment_samples
+enum VK_AMD_MIXED_ATTACHMENT_SAMPLES_SPEC_VERSION = 1;
+enum VK_AMD_MIXED_ATTACHMENT_SAMPLES_EXTENSION_NAME = "VK_AMD_mixed_attachment_samples";
 struct VkAttachmentSampleCountInfoAMD {
     VkStructureType sType;
     const(void)* pNext;
@@ -10822,13 +11292,25 @@ struct VkAttachmentSampleCountInfoAMD {
     VkSampleCountFlagBits depthStencilAttachmentSamples;
 }
 
+// VK_AMD_shader_fragment_mask
+enum VK_AMD_SHADER_FRAGMENT_MASK_SPEC_VERSION = 1;
+enum VK_AMD_SHADER_FRAGMENT_MASK_EXTENSION_NAME = "VK_AMD_shader_fragment_mask";
+
 // VK_EXT_inline_uniform_block
+enum VK_EXT_INLINE_UNIFORM_BLOCK_SPEC_VERSION = 1;
+enum VK_EXT_INLINE_UNIFORM_BLOCK_EXTENSION_NAME = "VK_EXT_inline_uniform_block";
 alias VkPhysicalDeviceInlineUniformBlockFeaturesEXT = VkPhysicalDeviceInlineUniformBlockFeatures;
 alias VkPhysicalDeviceInlineUniformBlockPropertiesEXT = VkPhysicalDeviceInlineUniformBlockProperties;
 alias VkWriteDescriptorSetInlineUniformBlockEXT = VkWriteDescriptorSetInlineUniformBlock;
 alias VkDescriptorPoolInlineUniformBlockCreateInfoEXT = VkDescriptorPoolInlineUniformBlockCreateInfo;
 
+// VK_EXT_shader_stencil_export
+enum VK_EXT_SHADER_STENCIL_EXPORT_SPEC_VERSION = 1;
+enum VK_EXT_SHADER_STENCIL_EXPORT_EXTENSION_NAME = "VK_EXT_shader_stencil_export";
+
 // VK_EXT_sample_locations
+enum VK_EXT_SAMPLE_LOCATIONS_SPEC_VERSION = 1;
+enum VK_EXT_SAMPLE_LOCATIONS_EXTENSION_NAME = "VK_EXT_sample_locations";
 struct VkSampleLocationEXT {
     float x;
     float y;
@@ -10879,10 +11361,12 @@ struct VkMultisamplePropertiesEXT {
 }
 alias PFN_vkCmdSetSampleLocationsEXT = void function(VkCommandBuffer commandBuffer, const(VkSampleLocationsInfoEXT)* pSampleLocationsInfo);
 alias PFN_vkGetPhysicalDeviceMultisamplePropertiesEXT = void function(VkPhysicalDevice physicalDevice, VkSampleCountFlagBits samples, VkMultisamplePropertiesEXT* pMultisampleProperties);
-void vkCmdSetSampleLocationsEXT(VkCommandBuffer commandBuffer, const(VkSampleLocationsInfoEXT)* pSampleLocationsInfo);
-void vkGetPhysicalDeviceMultisamplePropertiesEXT(VkPhysicalDevice physicalDevice, VkSampleCountFlagBits samples, VkMultisamplePropertiesEXT* pMultisampleProperties);
+__gshared PFN_vkCmdSetSampleLocationsEXT vkCmdSetSampleLocationsEXT;
+__gshared PFN_vkGetPhysicalDeviceMultisamplePropertiesEXT vkGetPhysicalDeviceMultisamplePropertiesEXT;
 
 // VK_EXT_blend_operation_advanced
+enum VK_EXT_BLEND_OPERATION_ADVANCED_SPEC_VERSION = 2;
+enum VK_EXT_BLEND_OPERATION_ADVANCED_EXTENSION_NAME = "VK_EXT_blend_operation_advanced";
 enum VkBlendOverlapEXT {
     VK_BLEND_OVERLAP_UNCORRELATED_EXT = 0,
     VK_BLEND_OVERLAP_DISJOINT_EXT = 1,
@@ -10912,6 +11396,8 @@ struct VkPipelineColorBlendAdvancedStateCreateInfoEXT {
 }
 
 // VK_NV_fragment_coverage_to_color
+enum VK_NV_FRAGMENT_COVERAGE_TO_COLOR_SPEC_VERSION = 1;
+enum VK_NV_FRAGMENT_COVERAGE_TO_COLOR_EXTENSION_NAME = "VK_NV_fragment_coverage_to_color";
 alias VkPipelineCoverageToColorStateCreateFlagsNV = VkFlags;
 struct VkPipelineCoverageToColorStateCreateInfoNV {
     VkStructureType sType;
@@ -10922,6 +11408,8 @@ struct VkPipelineCoverageToColorStateCreateInfoNV {
 }
 
 // VK_NV_framebuffer_mixed_samples
+enum VK_NV_FRAMEBUFFER_MIXED_SAMPLES_SPEC_VERSION = 1;
+enum VK_NV_FRAMEBUFFER_MIXED_SAMPLES_EXTENSION_NAME = "VK_NV_framebuffer_mixed_samples";
 enum VkCoverageModulationModeNV {
     VK_COVERAGE_MODULATION_MODE_NONE_NV = 0,
     VK_COVERAGE_MODULATION_MODE_RGB_NV = 1,
@@ -10940,7 +11428,13 @@ struct VkPipelineCoverageModulationStateCreateInfoNV {
 }
 alias VkAttachmentSampleCountInfoNV = VkAttachmentSampleCountInfoAMD;
 
+// VK_NV_fill_rectangle
+enum VK_NV_FILL_RECTANGLE_SPEC_VERSION = 1;
+enum VK_NV_FILL_RECTANGLE_EXTENSION_NAME = "VK_NV_fill_rectangle";
+
 // VK_NV_shader_sm_builtins
+enum VK_NV_SHADER_SM_BUILTINS_SPEC_VERSION = 1;
+enum VK_NV_SHADER_SM_BUILTINS_EXTENSION_NAME = "VK_NV_shader_sm_builtins";
 struct VkPhysicalDeviceShaderSMBuiltinsPropertiesNV {
     VkStructureType sType;
     void* pNext;
@@ -10953,7 +11447,13 @@ struct VkPhysicalDeviceShaderSMBuiltinsFeaturesNV {
     VkBool32 shaderSMBuiltins;
 }
 
+// VK_EXT_post_depth_coverage
+enum VK_EXT_POST_DEPTH_COVERAGE_SPEC_VERSION = 1;
+enum VK_EXT_POST_DEPTH_COVERAGE_EXTENSION_NAME = "VK_EXT_post_depth_coverage";
+
 // VK_EXT_image_drm_format_modifier
+enum VK_EXT_IMAGE_DRM_FORMAT_MODIFIER_SPEC_VERSION = 2;
+enum VK_EXT_IMAGE_DRM_FORMAT_MODIFIER_EXTENSION_NAME = "VK_EXT_image_drm_format_modifier";
 struct VkDrmFormatModifierPropertiesEXT {
     ulong drmFormatModifier;
     uint drmFormatModifierPlaneCount;
@@ -11003,10 +11503,12 @@ struct VkDrmFormatModifierPropertiesList2EXT {
     VkDrmFormatModifierProperties2EXT* pDrmFormatModifierProperties;
 }
 alias PFN_vkGetImageDrmFormatModifierPropertiesEXT = VkResult function(VkDevice device, VkImage image, VkImageDrmFormatModifierPropertiesEXT* pProperties);
-VkResult vkGetImageDrmFormatModifierPropertiesEXT(VkDevice device, VkImage image, VkImageDrmFormatModifierPropertiesEXT* pProperties);
+__gshared PFN_vkGetImageDrmFormatModifierPropertiesEXT vkGetImageDrmFormatModifierPropertiesEXT;
 
 // VK_EXT_validation_cache
-alias VkValidationCacheEXT = ulong;
+enum VK_EXT_VALIDATION_CACHE_SPEC_VERSION = 1;
+enum VK_EXT_VALIDATION_CACHE_EXTENSION_NAME = "VK_EXT_validation_cache";
+struct VkValidationCacheEXT_handle; alias VkValidationCacheEXT = VkValidationCacheEXT_handle*;
 enum VkValidationCacheHeaderVersionEXT {
     VK_VALIDATION_CACHE_HEADER_VERSION_ONE_EXT = 1,
 }
@@ -11027,12 +11529,14 @@ alias PFN_vkCreateValidationCacheEXT = VkResult function(VkDevice device, const(
 alias PFN_vkDestroyValidationCacheEXT = void function(VkDevice device, VkValidationCacheEXT validationCache, const(VkAllocationCallbacks)* pAllocator);
 alias PFN_vkMergeValidationCachesEXT = VkResult function(VkDevice device, VkValidationCacheEXT dstCache, uint srcCacheCount, const(VkValidationCacheEXT)* pSrcCaches);
 alias PFN_vkGetValidationCacheDataEXT = VkResult function(VkDevice device, VkValidationCacheEXT validationCache, size_t* pDataSize, void* pData);
-VkResult vkCreateValidationCacheEXT(VkDevice device, const(VkValidationCacheCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkValidationCacheEXT* pValidationCache);
-void vkDestroyValidationCacheEXT(VkDevice device, VkValidationCacheEXT validationCache, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkMergeValidationCachesEXT(VkDevice device, VkValidationCacheEXT dstCache, uint srcCacheCount, const(VkValidationCacheEXT)* pSrcCaches);
-VkResult vkGetValidationCacheDataEXT(VkDevice device, VkValidationCacheEXT validationCache, size_t* pDataSize, void* pData);
+__gshared PFN_vkCreateValidationCacheEXT vkCreateValidationCacheEXT;
+__gshared PFN_vkDestroyValidationCacheEXT vkDestroyValidationCacheEXT;
+__gshared PFN_vkMergeValidationCachesEXT vkMergeValidationCachesEXT;
+__gshared PFN_vkGetValidationCacheDataEXT vkGetValidationCacheDataEXT;
 
 // VK_EXT_descriptor_indexing
+enum VK_EXT_DESCRIPTOR_INDEXING_SPEC_VERSION = 2;
+enum VK_EXT_DESCRIPTOR_INDEXING_EXTENSION_NAME = "VK_EXT_descriptor_indexing";
 alias VkDescriptorBindingFlagBitsEXT = VkDescriptorBindingFlagBits;
 alias VkDescriptorBindingFlagsEXT = VkDescriptorBindingFlags;
 alias VkDescriptorSetLayoutBindingFlagsCreateInfoEXT = VkDescriptorSetLayoutBindingFlagsCreateInfo;
@@ -11041,7 +11545,13 @@ alias VkPhysicalDeviceDescriptorIndexingPropertiesEXT = VkPhysicalDeviceDescript
 alias VkDescriptorSetVariableDescriptorCountAllocateInfoEXT = VkDescriptorSetVariableDescriptorCountAllocateInfo;
 alias VkDescriptorSetVariableDescriptorCountLayoutSupportEXT = VkDescriptorSetVariableDescriptorCountLayoutSupport;
 
+// VK_EXT_shader_viewport_index_layer
+enum VK_EXT_SHADER_VIEWPORT_INDEX_LAYER_SPEC_VERSION = 1;
+enum VK_EXT_SHADER_VIEWPORT_INDEX_LAYER_EXTENSION_NAME = "VK_EXT_shader_viewport_index_layer";
+
 // VK_NV_shading_rate_image
+enum VK_NV_SHADING_RATE_IMAGE_SPEC_VERSION = 3;
+enum VK_NV_SHADING_RATE_IMAGE_EXTENSION_NAME = "VK_NV_shading_rate_image";
 enum VkShadingRatePaletteEntryNV {
     VK_SHADING_RATE_PALETTE_ENTRY_NO_INVOCATIONS_NV = 0,
     VK_SHADING_RATE_PALETTE_ENTRY_16_INVOCATIONS_PER_PIXEL_NV = 1,
@@ -11107,12 +11617,16 @@ struct VkPipelineViewportCoarseSampleOrderStateCreateInfoNV {
 alias PFN_vkCmdBindShadingRateImageNV = void function(VkCommandBuffer commandBuffer, VkImageView imageView, VkImageLayout imageLayout);
 alias PFN_vkCmdSetViewportShadingRatePaletteNV = void function(VkCommandBuffer commandBuffer, uint firstViewport, uint viewportCount, const(VkShadingRatePaletteNV)* pShadingRatePalettes);
 alias PFN_vkCmdSetCoarseSampleOrderNV = void function(VkCommandBuffer commandBuffer, VkCoarseSampleOrderTypeNV sampleOrderType, uint customSampleOrderCount, const(VkCoarseSampleOrderCustomNV)* pCustomSampleOrders);
-void vkCmdBindShadingRateImageNV(VkCommandBuffer commandBuffer, VkImageView imageView, VkImageLayout imageLayout);
-void vkCmdSetViewportShadingRatePaletteNV(VkCommandBuffer commandBuffer, uint firstViewport, uint viewportCount, const(VkShadingRatePaletteNV)* pShadingRatePalettes);
-void vkCmdSetCoarseSampleOrderNV(VkCommandBuffer commandBuffer, VkCoarseSampleOrderTypeNV sampleOrderType, uint customSampleOrderCount, const(VkCoarseSampleOrderCustomNV)* pCustomSampleOrders);
+__gshared PFN_vkCmdBindShadingRateImageNV vkCmdBindShadingRateImageNV;
+__gshared PFN_vkCmdSetViewportShadingRatePaletteNV vkCmdSetViewportShadingRatePaletteNV;
+__gshared PFN_vkCmdSetCoarseSampleOrderNV vkCmdSetCoarseSampleOrderNV;
 
 // VK_NV_ray_tracing
-alias VkAccelerationStructureNV = ulong;
+enum VK_NV_RAY_TRACING_SPEC_VERSION = 3;
+enum VK_NV_RAY_TRACING_EXTENSION_NAME = "VK_NV_ray_tracing";
+enum VK_SHADER_UNUSED_KHR = ~0U;
+alias VK_SHADER_UNUSED_NV = VK_SHADER_UNUSED_KHR;
+struct VkAccelerationStructureNV_handle; alias VkAccelerationStructureNV = VkAccelerationStructureNV_handle*;
 enum VkRayTracingShaderGroupTypeKHR {
     VK_RAY_TRACING_SHADER_GROUP_TYPE_GENERAL_KHR = 0,
     VK_RAY_TRACING_SHADER_GROUP_TYPE_TRIANGLES_HIT_GROUP_KHR = 1,
@@ -11349,21 +11863,23 @@ alias PFN_vkGetRayTracingShaderGroupHandlesNV = VkResult function(VkDevice devic
 alias PFN_vkGetAccelerationStructureHandleNV = VkResult function(VkDevice device, VkAccelerationStructureNV accelerationStructure, size_t dataSize, void* pData);
 alias PFN_vkCmdWriteAccelerationStructuresPropertiesNV = void function(VkCommandBuffer commandBuffer, uint accelerationStructureCount, const(VkAccelerationStructureNV)* pAccelerationStructures, VkQueryType queryType, VkQueryPool queryPool, uint firstQuery);
 alias PFN_vkCompileDeferredNV = VkResult function(VkDevice device, VkPipeline pipeline, uint shader);
-VkResult vkCreateAccelerationStructureNV(VkDevice device, const(VkAccelerationStructureCreateInfoNV)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkAccelerationStructureNV* pAccelerationStructure);
-void vkDestroyAccelerationStructureNV(VkDevice device, VkAccelerationStructureNV accelerationStructure, const(VkAllocationCallbacks)* pAllocator);
-void vkGetAccelerationStructureMemoryRequirementsNV(VkDevice device, const(VkAccelerationStructureMemoryRequirementsInfoNV)* pInfo, VkMemoryRequirements2KHR* pMemoryRequirements);
-VkResult vkBindAccelerationStructureMemoryNV(VkDevice device, uint bindInfoCount, const(VkBindAccelerationStructureMemoryInfoNV)* pBindInfos);
-void vkCmdBuildAccelerationStructureNV(VkCommandBuffer commandBuffer, const(VkAccelerationStructureInfoNV)* pInfo, VkBuffer instanceData, VkDeviceSize instanceOffset, VkBool32 update, VkAccelerationStructureNV dst, VkAccelerationStructureNV src, VkBuffer scratch, VkDeviceSize scratchOffset);
-void vkCmdCopyAccelerationStructureNV(VkCommandBuffer commandBuffer, VkAccelerationStructureNV dst, VkAccelerationStructureNV src, VkCopyAccelerationStructureModeKHR mode);
-void vkCmdTraceRaysNV(VkCommandBuffer commandBuffer, VkBuffer raygenShaderBindingTableBuffer, VkDeviceSize raygenShaderBindingOffset, VkBuffer missShaderBindingTableBuffer, VkDeviceSize missShaderBindingOffset, VkDeviceSize missShaderBindingStride, VkBuffer hitShaderBindingTableBuffer, VkDeviceSize hitShaderBindingOffset, VkDeviceSize hitShaderBindingStride, VkBuffer callableShaderBindingTableBuffer, VkDeviceSize callableShaderBindingOffset, VkDeviceSize callableShaderBindingStride, uint width, uint height, uint depth);
-VkResult vkCreateRayTracingPipelinesNV(VkDevice device, VkPipelineCache pipelineCache, uint createInfoCount, const(VkRayTracingPipelineCreateInfoNV)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator, VkPipeline* pPipelines);
-VkResult vkGetRayTracingShaderGroupHandlesKHR(VkDevice device, VkPipeline pipeline, uint firstGroup, uint groupCount, size_t dataSize, void* pData);
-VkResult vkGetRayTracingShaderGroupHandlesNV(VkDevice device, VkPipeline pipeline, uint firstGroup, uint groupCount, size_t dataSize, void* pData);
-VkResult vkGetAccelerationStructureHandleNV(VkDevice device, VkAccelerationStructureNV accelerationStructure, size_t dataSize, void* pData);
-void vkCmdWriteAccelerationStructuresPropertiesNV(VkCommandBuffer commandBuffer, uint accelerationStructureCount, const(VkAccelerationStructureNV)* pAccelerationStructures, VkQueryType queryType, VkQueryPool queryPool, uint firstQuery);
-VkResult vkCompileDeferredNV(VkDevice device, VkPipeline pipeline, uint shader);
+__gshared PFN_vkCreateAccelerationStructureNV vkCreateAccelerationStructureNV;
+__gshared PFN_vkDestroyAccelerationStructureNV vkDestroyAccelerationStructureNV;
+__gshared PFN_vkGetAccelerationStructureMemoryRequirementsNV vkGetAccelerationStructureMemoryRequirementsNV;
+__gshared PFN_vkBindAccelerationStructureMemoryNV vkBindAccelerationStructureMemoryNV;
+__gshared PFN_vkCmdBuildAccelerationStructureNV vkCmdBuildAccelerationStructureNV;
+__gshared PFN_vkCmdCopyAccelerationStructureNV vkCmdCopyAccelerationStructureNV;
+__gshared PFN_vkCmdTraceRaysNV vkCmdTraceRaysNV;
+__gshared PFN_vkCreateRayTracingPipelinesNV vkCreateRayTracingPipelinesNV;
+__gshared PFN_vkGetRayTracingShaderGroupHandlesKHR vkGetRayTracingShaderGroupHandlesKHR;
+__gshared PFN_vkGetRayTracingShaderGroupHandlesNV vkGetRayTracingShaderGroupHandlesNV;
+__gshared PFN_vkGetAccelerationStructureHandleNV vkGetAccelerationStructureHandleNV;
+__gshared PFN_vkCmdWriteAccelerationStructuresPropertiesNV vkCmdWriteAccelerationStructuresPropertiesNV;
+__gshared PFN_vkCompileDeferredNV vkCompileDeferredNV;
 
 // VK_NV_representative_fragment_test
+enum VK_NV_REPRESENTATIVE_FRAGMENT_TEST_SPEC_VERSION = 2;
+enum VK_NV_REPRESENTATIVE_FRAGMENT_TEST_EXTENSION_NAME = "VK_NV_representative_fragment_test";
 struct VkPhysicalDeviceRepresentativeFragmentTestFeaturesNV {
     VkStructureType sType;
     void* pNext;
@@ -11376,6 +11892,8 @@ struct VkPipelineRepresentativeFragmentTestStateCreateInfoNV {
 }
 
 // VK_EXT_filter_cubic
+enum VK_EXT_FILTER_CUBIC_SPEC_VERSION = 3;
+enum VK_EXT_FILTER_CUBIC_EXTENSION_NAME = "VK_EXT_filter_cubic";
 struct VkPhysicalDeviceImageViewImageFormatInfoEXT {
     VkStructureType sType;
     void* pNext;
@@ -11388,11 +11906,19 @@ struct VkFilterCubicImageViewImageFormatPropertiesEXT {
     VkBool32 filterCubicMinmax;
 }
 
+// VK_QCOM_render_pass_shader_resolve
+enum VK_QCOM_RENDER_PASS_SHADER_RESOLVE_SPEC_VERSION = 4;
+enum VK_QCOM_RENDER_PASS_SHADER_RESOLVE_EXTENSION_NAME = "VK_QCOM_render_pass_shader_resolve";
+
 // VK_EXT_global_priority
+enum VK_EXT_GLOBAL_PRIORITY_SPEC_VERSION = 2;
+enum VK_EXT_GLOBAL_PRIORITY_EXTENSION_NAME = "VK_EXT_global_priority";
 alias VkQueueGlobalPriorityEXT = VkQueueGlobalPriority;
 alias VkDeviceQueueGlobalPriorityCreateInfoEXT = VkDeviceQueueGlobalPriorityCreateInfo;
 
 // VK_EXT_external_memory_host
+enum VK_EXT_EXTERNAL_MEMORY_HOST_SPEC_VERSION = 1;
+enum VK_EXT_EXTERNAL_MEMORY_HOST_EXTENSION_NAME = "VK_EXT_external_memory_host";
 struct VkImportMemoryHostPointerInfoEXT {
     VkStructureType sType;
     const(void)* pNext;
@@ -11410,16 +11936,21 @@ struct VkPhysicalDeviceExternalMemoryHostPropertiesEXT {
     VkDeviceSize minImportedHostPointerAlignment;
 }
 alias PFN_vkGetMemoryHostPointerPropertiesEXT = VkResult function(VkDevice device, VkExternalMemoryHandleTypeFlagBits handleType, const(void)* pHostPointer, VkMemoryHostPointerPropertiesEXT* pMemoryHostPointerProperties);
-VkResult vkGetMemoryHostPointerPropertiesEXT(VkDevice device, VkExternalMemoryHandleTypeFlagBits handleType, const(void)* pHostPointer, VkMemoryHostPointerPropertiesEXT* pMemoryHostPointerProperties);
+__gshared PFN_vkGetMemoryHostPointerPropertiesEXT vkGetMemoryHostPointerPropertiesEXT;
 
 // VK_AMD_buffer_marker
+enum VK_AMD_BUFFER_MARKER_SPEC_VERSION = 1;
+enum VK_AMD_BUFFER_MARKER_EXTENSION_NAME = "VK_AMD_buffer_marker";
 alias PFN_vkCmdWriteBufferMarkerAMD = void function(VkCommandBuffer commandBuffer, VkPipelineStageFlagBits pipelineStage, VkBuffer dstBuffer, VkDeviceSize dstOffset, uint marker);
 alias PFN_vkCmdWriteBufferMarker2AMD = void function(VkCommandBuffer commandBuffer, VkPipelineStageFlags2 stage, VkBuffer dstBuffer, VkDeviceSize dstOffset, uint marker);
-void vkCmdWriteBufferMarkerAMD(VkCommandBuffer commandBuffer, VkPipelineStageFlagBits pipelineStage, VkBuffer dstBuffer, VkDeviceSize dstOffset, uint marker);
-void vkCmdWriteBufferMarker2AMD(VkCommandBuffer commandBuffer, VkPipelineStageFlags2 stage, VkBuffer dstBuffer, VkDeviceSize dstOffset, uint marker);
+__gshared PFN_vkCmdWriteBufferMarkerAMD vkCmdWriteBufferMarkerAMD;
+__gshared PFN_vkCmdWriteBufferMarker2AMD vkCmdWriteBufferMarker2AMD;
 
 // VK_AMD_pipeline_compiler_control
+enum VK_AMD_PIPELINE_COMPILER_CONTROL_SPEC_VERSION = 1;
+enum VK_AMD_PIPELINE_COMPILER_CONTROL_EXTENSION_NAME = "VK_AMD_pipeline_compiler_control";
 enum VkPipelineCompilerControlFlagBitsAMD {
+    _None = 0,
 }
 alias VkPipelineCompilerControlFlagsAMD = VkFlags;
 struct VkPipelineCompilerControlCreateInfoAMD {
@@ -11429,14 +11960,18 @@ struct VkPipelineCompilerControlCreateInfoAMD {
 }
 
 // VK_EXT_calibrated_timestamps
+enum VK_EXT_CALIBRATED_TIMESTAMPS_SPEC_VERSION = 2;
+enum VK_EXT_CALIBRATED_TIMESTAMPS_EXTENSION_NAME = "VK_EXT_calibrated_timestamps";
 alias VkTimeDomainEXT = VkTimeDomainKHR;
 alias VkCalibratedTimestampInfoEXT = VkCalibratedTimestampInfoKHR;
 alias PFN_vkGetPhysicalDeviceCalibrateableTimeDomainsEXT = VkResult function(VkPhysicalDevice physicalDevice, uint* pTimeDomainCount, VkTimeDomainKHR* pTimeDomains);
 alias PFN_vkGetCalibratedTimestampsEXT = VkResult function(VkDevice device, uint timestampCount, const(VkCalibratedTimestampInfoKHR)* pTimestampInfos, ulong* pTimestamps, ulong* pMaxDeviation);
-VkResult vkGetPhysicalDeviceCalibrateableTimeDomainsEXT(VkPhysicalDevice physicalDevice, uint* pTimeDomainCount, VkTimeDomainKHR* pTimeDomains);
-VkResult vkGetCalibratedTimestampsEXT(VkDevice device, uint timestampCount, const(VkCalibratedTimestampInfoKHR)* pTimestampInfos, ulong* pTimestamps, ulong* pMaxDeviation);
+__gshared PFN_vkGetPhysicalDeviceCalibrateableTimeDomainsEXT vkGetPhysicalDeviceCalibrateableTimeDomainsEXT;
+__gshared PFN_vkGetCalibratedTimestampsEXT vkGetCalibratedTimestampsEXT;
 
 // VK_AMD_shader_core_properties
+enum VK_AMD_SHADER_CORE_PROPERTIES_SPEC_VERSION = 2;
+enum VK_AMD_SHADER_CORE_PROPERTIES_EXTENSION_NAME = "VK_AMD_shader_core_properties";
 struct VkPhysicalDeviceShaderCorePropertiesAMD {
     VkStructureType sType;
     void* pNext;
@@ -11457,6 +11992,8 @@ struct VkPhysicalDeviceShaderCorePropertiesAMD {
 }
 
 // VK_AMD_memory_overallocation_behavior
+enum VK_AMD_MEMORY_OVERALLOCATION_BEHAVIOR_SPEC_VERSION = 1;
+enum VK_AMD_MEMORY_OVERALLOCATION_BEHAVIOR_EXTENSION_NAME = "VK_AMD_memory_overallocation_behavior";
 enum VkMemoryOverallocationBehaviorAMD {
     VK_MEMORY_OVERALLOCATION_BEHAVIOR_DEFAULT_AMD = 0,
     VK_MEMORY_OVERALLOCATION_BEHAVIOR_ALLOWED_AMD = 1,
@@ -11469,6 +12006,8 @@ struct VkDeviceMemoryOverallocationCreateInfoAMD {
 }
 
 // VK_EXT_vertex_attribute_divisor
+enum VK_EXT_VERTEX_ATTRIBUTE_DIVISOR_SPEC_VERSION = 3;
+enum VK_EXT_VERTEX_ATTRIBUTE_DIVISOR_EXTENSION_NAME = "VK_EXT_vertex_attribute_divisor";
 struct VkPhysicalDeviceVertexAttributeDivisorPropertiesEXT {
     VkStructureType sType;
     void* pNext;
@@ -11479,15 +12018,25 @@ alias VkPipelineVertexInputDivisorStateCreateInfoEXT = VkPipelineVertexInputDivi
 alias VkPhysicalDeviceVertexAttributeDivisorFeaturesEXT = VkPhysicalDeviceVertexAttributeDivisorFeatures;
 
 // VK_EXT_pipeline_creation_feedback
+enum VK_EXT_PIPELINE_CREATION_FEEDBACK_SPEC_VERSION = 1;
+enum VK_EXT_PIPELINE_CREATION_FEEDBACK_EXTENSION_NAME = "VK_EXT_pipeline_creation_feedback";
 alias VkPipelineCreationFeedbackFlagBitsEXT = VkPipelineCreationFeedbackFlagBits;
 alias VkPipelineCreationFeedbackFlagsEXT = VkPipelineCreationFeedbackFlags;
 alias VkPipelineCreationFeedbackCreateInfoEXT = VkPipelineCreationFeedbackCreateInfo;
 alias VkPipelineCreationFeedbackEXT = VkPipelineCreationFeedback;
 
+// VK_NV_shader_subgroup_partitioned
+enum VK_NV_SHADER_SUBGROUP_PARTITIONED_SPEC_VERSION = 1;
+enum VK_NV_SHADER_SUBGROUP_PARTITIONED_EXTENSION_NAME = "VK_NV_shader_subgroup_partitioned";
+
 // VK_NV_compute_shader_derivatives
+enum VK_NV_COMPUTE_SHADER_DERIVATIVES_SPEC_VERSION = 1;
+enum VK_NV_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME = "VK_NV_compute_shader_derivatives";
 alias VkPhysicalDeviceComputeShaderDerivativesFeaturesNV = VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR;
 
 // VK_NV_mesh_shader
+enum VK_NV_MESH_SHADER_SPEC_VERSION = 1;
+enum VK_NV_MESH_SHADER_EXTENSION_NAME = "VK_NV_mesh_shader";
 struct VkPhysicalDeviceMeshShaderFeaturesNV {
     VkStructureType sType;
     void* pNext;
@@ -11518,14 +12067,18 @@ struct VkDrawMeshTasksIndirectCommandNV {
 alias PFN_vkCmdDrawMeshTasksNV = void function(VkCommandBuffer commandBuffer, uint taskCount, uint firstTask);
 alias PFN_vkCmdDrawMeshTasksIndirectNV = void function(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, uint drawCount, uint stride);
 alias PFN_vkCmdDrawMeshTasksIndirectCountNV = void function(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, VkBuffer countBuffer, VkDeviceSize countBufferOffset, uint maxDrawCount, uint stride);
-void vkCmdDrawMeshTasksNV(VkCommandBuffer commandBuffer, uint taskCount, uint firstTask);
-void vkCmdDrawMeshTasksIndirectNV(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, uint drawCount, uint stride);
-void vkCmdDrawMeshTasksIndirectCountNV(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, VkBuffer countBuffer, VkDeviceSize countBufferOffset, uint maxDrawCount, uint stride);
+__gshared PFN_vkCmdDrawMeshTasksNV vkCmdDrawMeshTasksNV;
+__gshared PFN_vkCmdDrawMeshTasksIndirectNV vkCmdDrawMeshTasksIndirectNV;
+__gshared PFN_vkCmdDrawMeshTasksIndirectCountNV vkCmdDrawMeshTasksIndirectCountNV;
 
 // VK_NV_fragment_shader_barycentric
+enum VK_NV_FRAGMENT_SHADER_BARYCENTRIC_SPEC_VERSION = 1;
+enum VK_NV_FRAGMENT_SHADER_BARYCENTRIC_EXTENSION_NAME = "VK_NV_fragment_shader_barycentric";
 alias VkPhysicalDeviceFragmentShaderBarycentricFeaturesNV = VkPhysicalDeviceFragmentShaderBarycentricFeaturesKHR;
 
 // VK_NV_shader_image_footprint
+enum VK_NV_SHADER_IMAGE_FOOTPRINT_SPEC_VERSION = 2;
+enum VK_NV_SHADER_IMAGE_FOOTPRINT_EXTENSION_NAME = "VK_NV_shader_image_footprint";
 struct VkPhysicalDeviceShaderImageFootprintFeaturesNV {
     VkStructureType sType;
     void* pNext;
@@ -11533,6 +12086,8 @@ struct VkPhysicalDeviceShaderImageFootprintFeaturesNV {
 }
 
 // VK_NV_scissor_exclusive
+enum VK_NV_SCISSOR_EXCLUSIVE_SPEC_VERSION = 2;
+enum VK_NV_SCISSOR_EXCLUSIVE_EXTENSION_NAME = "VK_NV_scissor_exclusive";
 struct VkPipelineViewportExclusiveScissorStateCreateInfoNV {
     VkStructureType sType;
     const(void)* pNext;
@@ -11546,10 +12101,12 @@ struct VkPhysicalDeviceExclusiveScissorFeaturesNV {
 }
 alias PFN_vkCmdSetExclusiveScissorEnableNV = void function(VkCommandBuffer commandBuffer, uint firstExclusiveScissor, uint exclusiveScissorCount, const(VkBool32)* pExclusiveScissorEnables);
 alias PFN_vkCmdSetExclusiveScissorNV = void function(VkCommandBuffer commandBuffer, uint firstExclusiveScissor, uint exclusiveScissorCount, const(VkRect2D)* pExclusiveScissors);
-void vkCmdSetExclusiveScissorEnableNV(VkCommandBuffer commandBuffer, uint firstExclusiveScissor, uint exclusiveScissorCount, const(VkBool32)* pExclusiveScissorEnables);
-void vkCmdSetExclusiveScissorNV(VkCommandBuffer commandBuffer, uint firstExclusiveScissor, uint exclusiveScissorCount, const(VkRect2D)* pExclusiveScissors);
+__gshared PFN_vkCmdSetExclusiveScissorEnableNV vkCmdSetExclusiveScissorEnableNV;
+__gshared PFN_vkCmdSetExclusiveScissorNV vkCmdSetExclusiveScissorNV;
 
 // VK_NV_device_diagnostic_checkpoints
+enum VK_NV_DEVICE_DIAGNOSTIC_CHECKPOINTS_SPEC_VERSION = 2;
+enum VK_NV_DEVICE_DIAGNOSTIC_CHECKPOINTS_EXTENSION_NAME = "VK_NV_device_diagnostic_checkpoints";
 struct VkQueueFamilyCheckpointPropertiesNV {
     VkStructureType sType;
     void* pNext;
@@ -11575,11 +12132,13 @@ struct VkCheckpointData2NV {
 alias PFN_vkCmdSetCheckpointNV = void function(VkCommandBuffer commandBuffer, const(void)* pCheckpointMarker);
 alias PFN_vkGetQueueCheckpointDataNV = void function(VkQueue queue, uint* pCheckpointDataCount, VkCheckpointDataNV* pCheckpointData);
 alias PFN_vkGetQueueCheckpointData2NV = void function(VkQueue queue, uint* pCheckpointDataCount, VkCheckpointData2NV* pCheckpointData);
-void vkCmdSetCheckpointNV(VkCommandBuffer commandBuffer, const(void)* pCheckpointMarker);
-void vkGetQueueCheckpointDataNV(VkQueue queue, uint* pCheckpointDataCount, VkCheckpointDataNV* pCheckpointData);
-void vkGetQueueCheckpointData2NV(VkQueue queue, uint* pCheckpointDataCount, VkCheckpointData2NV* pCheckpointData);
+__gshared PFN_vkCmdSetCheckpointNV vkCmdSetCheckpointNV;
+__gshared PFN_vkGetQueueCheckpointDataNV vkGetQueueCheckpointDataNV;
+__gshared PFN_vkGetQueueCheckpointData2NV vkGetQueueCheckpointData2NV;
 
 // VK_EXT_present_timing
+enum VK_EXT_PRESENT_TIMING_SPEC_VERSION = 3;
+enum VK_EXT_PRESENT_TIMING_EXTENSION_NAME = "VK_EXT_present_timing";
 enum VkPresentStageFlagBitsEXT {
     VK_PRESENT_STAGE_QUEUE_OPERATIONS_END_BIT_EXT = 0x00000001,
     VK_PRESENT_STAGE_REQUEST_DEQUEUED_BIT_EXT = 0x00000002,
@@ -11680,12 +12239,14 @@ alias PFN_vkSetSwapchainPresentTimingQueueSizeEXT = VkResult function(VkDevice d
 alias PFN_vkGetSwapchainTimingPropertiesEXT = VkResult function(VkDevice device, VkSwapchainKHR swapchain, VkSwapchainTimingPropertiesEXT* pSwapchainTimingProperties, ulong* pSwapchainTimingPropertiesCounter);
 alias PFN_vkGetSwapchainTimeDomainPropertiesEXT = VkResult function(VkDevice device, VkSwapchainKHR swapchain, VkSwapchainTimeDomainPropertiesEXT* pSwapchainTimeDomainProperties, ulong* pTimeDomainsCounter);
 alias PFN_vkGetPastPresentationTimingEXT = VkResult function(VkDevice device, const(VkPastPresentationTimingInfoEXT)* pPastPresentationTimingInfo, VkPastPresentationTimingPropertiesEXT* pPastPresentationTimingProperties);
-VkResult vkSetSwapchainPresentTimingQueueSizeEXT(VkDevice device, VkSwapchainKHR swapchain, uint size);
-VkResult vkGetSwapchainTimingPropertiesEXT(VkDevice device, VkSwapchainKHR swapchain, VkSwapchainTimingPropertiesEXT* pSwapchainTimingProperties, ulong* pSwapchainTimingPropertiesCounter);
-VkResult vkGetSwapchainTimeDomainPropertiesEXT(VkDevice device, VkSwapchainKHR swapchain, VkSwapchainTimeDomainPropertiesEXT* pSwapchainTimeDomainProperties, ulong* pTimeDomainsCounter);
-VkResult vkGetPastPresentationTimingEXT(VkDevice device, const(VkPastPresentationTimingInfoEXT)* pPastPresentationTimingInfo, VkPastPresentationTimingPropertiesEXT* pPastPresentationTimingProperties);
+__gshared PFN_vkSetSwapchainPresentTimingQueueSizeEXT vkSetSwapchainPresentTimingQueueSizeEXT;
+__gshared PFN_vkGetSwapchainTimingPropertiesEXT vkGetSwapchainTimingPropertiesEXT;
+__gshared PFN_vkGetSwapchainTimeDomainPropertiesEXT vkGetSwapchainTimeDomainPropertiesEXT;
+__gshared PFN_vkGetPastPresentationTimingEXT vkGetPastPresentationTimingEXT;
 
 // VK_INTEL_shader_integer_functions2
+enum VK_INTEL_SHADER_INTEGER_FUNCTIONS_2_SPEC_VERSION = 1;
+enum VK_INTEL_SHADER_INTEGER_FUNCTIONS_2_EXTENSION_NAME = "VK_INTEL_shader_integer_functions2";
 struct VkPhysicalDeviceShaderIntegerFunctions2FeaturesINTEL {
     VkStructureType sType;
     void* pNext;
@@ -11693,7 +12254,9 @@ struct VkPhysicalDeviceShaderIntegerFunctions2FeaturesINTEL {
 }
 
 // VK_INTEL_performance_query
-alias VkPerformanceConfigurationINTEL = ulong;
+enum VK_INTEL_PERFORMANCE_QUERY_SPEC_VERSION = 2;
+enum VK_INTEL_PERFORMANCE_QUERY_EXTENSION_NAME = "VK_INTEL_performance_query";
+struct VkPerformanceConfigurationINTEL_handle; alias VkPerformanceConfigurationINTEL = VkPerformanceConfigurationINTEL_handle*;
 enum VkPerformanceConfigurationTypeINTEL {
     VK_PERFORMANCE_CONFIGURATION_TYPE_COMMAND_QUEUE_METRICS_DISCOVERY_ACTIVATED_INTEL = 0,
 }
@@ -11768,17 +12331,19 @@ alias PFN_vkAcquirePerformanceConfigurationINTEL = VkResult function(VkDevice de
 alias PFN_vkReleasePerformanceConfigurationINTEL = VkResult function(VkDevice device, VkPerformanceConfigurationINTEL configuration);
 alias PFN_vkQueueSetPerformanceConfigurationINTEL = VkResult function(VkQueue queue, VkPerformanceConfigurationINTEL configuration);
 alias PFN_vkGetPerformanceParameterINTEL = VkResult function(VkDevice device, VkPerformanceParameterTypeINTEL parameter, VkPerformanceValueINTEL* pValue);
-VkResult vkInitializePerformanceApiINTEL(VkDevice device, const(VkInitializePerformanceApiInfoINTEL)* pInitializeInfo);
-void vkUninitializePerformanceApiINTEL(VkDevice device);
-VkResult vkCmdSetPerformanceMarkerINTEL(VkCommandBuffer commandBuffer, const(VkPerformanceMarkerInfoINTEL)* pMarkerInfo);
-VkResult vkCmdSetPerformanceStreamMarkerINTEL(VkCommandBuffer commandBuffer, const(VkPerformanceStreamMarkerInfoINTEL)* pMarkerInfo);
-VkResult vkCmdSetPerformanceOverrideINTEL(VkCommandBuffer commandBuffer, const(VkPerformanceOverrideInfoINTEL)* pOverrideInfo);
-VkResult vkAcquirePerformanceConfigurationINTEL(VkDevice device, const(VkPerformanceConfigurationAcquireInfoINTEL)* pAcquireInfo, VkPerformanceConfigurationINTEL* pConfiguration);
-VkResult vkReleasePerformanceConfigurationINTEL(VkDevice device, VkPerformanceConfigurationINTEL configuration);
-VkResult vkQueueSetPerformanceConfigurationINTEL(VkQueue queue, VkPerformanceConfigurationINTEL configuration);
-VkResult vkGetPerformanceParameterINTEL(VkDevice device, VkPerformanceParameterTypeINTEL parameter, VkPerformanceValueINTEL* pValue);
+__gshared PFN_vkInitializePerformanceApiINTEL vkInitializePerformanceApiINTEL;
+__gshared PFN_vkUninitializePerformanceApiINTEL vkUninitializePerformanceApiINTEL;
+__gshared PFN_vkCmdSetPerformanceMarkerINTEL vkCmdSetPerformanceMarkerINTEL;
+__gshared PFN_vkCmdSetPerformanceStreamMarkerINTEL vkCmdSetPerformanceStreamMarkerINTEL;
+__gshared PFN_vkCmdSetPerformanceOverrideINTEL vkCmdSetPerformanceOverrideINTEL;
+__gshared PFN_vkAcquirePerformanceConfigurationINTEL vkAcquirePerformanceConfigurationINTEL;
+__gshared PFN_vkReleasePerformanceConfigurationINTEL vkReleasePerformanceConfigurationINTEL;
+__gshared PFN_vkQueueSetPerformanceConfigurationINTEL vkQueueSetPerformanceConfigurationINTEL;
+__gshared PFN_vkGetPerformanceParameterINTEL vkGetPerformanceParameterINTEL;
 
 // VK_EXT_pci_bus_info
+enum VK_EXT_PCI_BUS_INFO_SPEC_VERSION = 2;
+enum VK_EXT_PCI_BUS_INFO_EXTENSION_NAME = "VK_EXT_pci_bus_info";
 struct VkPhysicalDevicePCIBusInfoPropertiesEXT {
     VkStructureType sType;
     void* pNext;
@@ -11789,6 +12354,8 @@ struct VkPhysicalDevicePCIBusInfoPropertiesEXT {
 }
 
 // VK_AMD_display_native_hdr
+enum VK_AMD_DISPLAY_NATIVE_HDR_SPEC_VERSION = 1;
+enum VK_AMD_DISPLAY_NATIVE_HDR_EXTENSION_NAME = "VK_AMD_display_native_hdr";
 struct VkDisplayNativeHdrSurfaceCapabilitiesAMD {
     VkStructureType sType;
     void* pNext;
@@ -11800,9 +12367,11 @@ struct VkSwapchainDisplayNativeHdrCreateInfoAMD {
     VkBool32 localDimmingEnable;
 }
 alias PFN_vkSetLocalDimmingAMD = void function(VkDevice device, VkSwapchainKHR swapChain, VkBool32 localDimmingEnable);
-void vkSetLocalDimmingAMD(VkDevice device, VkSwapchainKHR swapChain, VkBool32 localDimmingEnable);
+__gshared PFN_vkSetLocalDimmingAMD vkSetLocalDimmingAMD;
 
 // VK_EXT_fragment_density_map
+enum VK_EXT_FRAGMENT_DENSITY_MAP_SPEC_VERSION = 2;
+enum VK_EXT_FRAGMENT_DENSITY_MAP_EXTENSION_NAME = "VK_EXT_fragment_density_map";
 struct VkPhysicalDeviceFragmentDensityMapFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -11830,15 +12399,32 @@ struct VkRenderingFragmentDensityMapAttachmentInfoEXT {
 }
 
 // VK_EXT_scalar_block_layout
+enum VK_EXT_SCALAR_BLOCK_LAYOUT_SPEC_VERSION = 1;
+enum VK_EXT_SCALAR_BLOCK_LAYOUT_EXTENSION_NAME = "VK_EXT_scalar_block_layout";
 alias VkPhysicalDeviceScalarBlockLayoutFeaturesEXT = VkPhysicalDeviceScalarBlockLayoutFeatures;
 
+// VK_GOOGLE_hlsl_functionality1
+enum VK_GOOGLE_HLSL_FUNCTIONALITY_1_SPEC_VERSION = 1;
+enum VK_GOOGLE_HLSL_FUNCTIONALITY_1_EXTENSION_NAME = "VK_GOOGLE_hlsl_functionality1";
+alias VK_GOOGLE_HLSL_FUNCTIONALITY1_SPEC_VERSION = VK_GOOGLE_HLSL_FUNCTIONALITY_1_SPEC_VERSION;
+alias VK_GOOGLE_HLSL_FUNCTIONALITY1_EXTENSION_NAME = VK_GOOGLE_HLSL_FUNCTIONALITY_1_EXTENSION_NAME;
+
+// VK_GOOGLE_decorate_string
+enum VK_GOOGLE_DECORATE_STRING_SPEC_VERSION = 1;
+enum VK_GOOGLE_DECORATE_STRING_EXTENSION_NAME = "VK_GOOGLE_decorate_string";
+
 // VK_EXT_subgroup_size_control
+enum VK_EXT_SUBGROUP_SIZE_CONTROL_SPEC_VERSION = 2;
+enum VK_EXT_SUBGROUP_SIZE_CONTROL_EXTENSION_NAME = "VK_EXT_subgroup_size_control";
 alias VkPhysicalDeviceSubgroupSizeControlFeaturesEXT = VkPhysicalDeviceSubgroupSizeControlFeatures;
 alias VkPhysicalDeviceSubgroupSizeControlPropertiesEXT = VkPhysicalDeviceSubgroupSizeControlProperties;
 alias VkPipelineShaderStageRequiredSubgroupSizeCreateInfoEXT = VkPipelineShaderStageRequiredSubgroupSizeCreateInfo;
 
 // VK_AMD_shader_core_properties2
+enum VK_AMD_SHADER_CORE_PROPERTIES_2_SPEC_VERSION = 1;
+enum VK_AMD_SHADER_CORE_PROPERTIES_2_EXTENSION_NAME = "VK_AMD_shader_core_properties2";
 enum VkShaderCorePropertiesFlagBitsAMD {
+    _None = 0,
 }
 alias VkShaderCorePropertiesFlagsAMD = VkFlags;
 struct VkPhysicalDeviceShaderCoreProperties2AMD {
@@ -11849,6 +12435,8 @@ struct VkPhysicalDeviceShaderCoreProperties2AMD {
 }
 
 // VK_AMD_device_coherent_memory
+enum VK_AMD_DEVICE_COHERENT_MEMORY_SPEC_VERSION = 1;
+enum VK_AMD_DEVICE_COHERENT_MEMORY_EXTENSION_NAME = "VK_AMD_device_coherent_memory";
 struct VkPhysicalDeviceCoherentMemoryFeaturesAMD {
     VkStructureType sType;
     void* pNext;
@@ -11856,6 +12444,8 @@ struct VkPhysicalDeviceCoherentMemoryFeaturesAMD {
 }
 
 // VK_EXT_shader_image_atomic_int64
+enum VK_EXT_SHADER_IMAGE_ATOMIC_INT64_SPEC_VERSION = 1;
+enum VK_EXT_SHADER_IMAGE_ATOMIC_INT64_EXTENSION_NAME = "VK_EXT_shader_image_atomic_int64";
 struct VkPhysicalDeviceShaderImageAtomicInt64FeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -11864,6 +12454,8 @@ struct VkPhysicalDeviceShaderImageAtomicInt64FeaturesEXT {
 }
 
 // VK_EXT_memory_budget
+enum VK_EXT_MEMORY_BUDGET_SPEC_VERSION = 1;
+enum VK_EXT_MEMORY_BUDGET_EXTENSION_NAME = "VK_EXT_memory_budget";
 struct VkPhysicalDeviceMemoryBudgetPropertiesEXT {
     VkStructureType sType;
     void* pNext;
@@ -11872,6 +12464,8 @@ struct VkPhysicalDeviceMemoryBudgetPropertiesEXT {
 }
 
 // VK_EXT_memory_priority
+enum VK_EXT_MEMORY_PRIORITY_SPEC_VERSION = 1;
+enum VK_EXT_MEMORY_PRIORITY_EXTENSION_NAME = "VK_EXT_memory_priority";
 struct VkPhysicalDeviceMemoryPriorityFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -11884,6 +12478,8 @@ struct VkMemoryPriorityAllocateInfoEXT {
 }
 
 // VK_NV_dedicated_allocation_image_aliasing
+enum VK_NV_DEDICATED_ALLOCATION_IMAGE_ALIASING_SPEC_VERSION = 1;
+enum VK_NV_DEDICATED_ALLOCATION_IMAGE_ALIASING_EXTENSION_NAME = "VK_NV_dedicated_allocation_image_aliasing";
 struct VkPhysicalDeviceDedicatedAllocationImageAliasingFeaturesNV {
     VkStructureType sType;
     void* pNext;
@@ -11891,6 +12487,8 @@ struct VkPhysicalDeviceDedicatedAllocationImageAliasingFeaturesNV {
 }
 
 // VK_EXT_buffer_device_address
+enum VK_EXT_BUFFER_DEVICE_ADDRESS_SPEC_VERSION = 2;
+enum VK_EXT_BUFFER_DEVICE_ADDRESS_EXTENSION_NAME = "VK_EXT_buffer_device_address";
 struct VkPhysicalDeviceBufferDeviceAddressFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -11906,19 +12504,25 @@ struct VkBufferDeviceAddressCreateInfoEXT {
     VkDeviceAddress deviceAddress;
 }
 alias PFN_vkGetBufferDeviceAddressEXT = VkDeviceAddress function(VkDevice device, const(VkBufferDeviceAddressInfo)* pInfo);
-VkDeviceAddress vkGetBufferDeviceAddressEXT(VkDevice device, const(VkBufferDeviceAddressInfo)* pInfo);
+__gshared PFN_vkGetBufferDeviceAddressEXT vkGetBufferDeviceAddressEXT;
 
 // VK_EXT_tooling_info
+enum VK_EXT_TOOLING_INFO_SPEC_VERSION = 1;
+enum VK_EXT_TOOLING_INFO_EXTENSION_NAME = "VK_EXT_tooling_info";
 alias VkToolPurposeFlagBitsEXT = VkToolPurposeFlagBits;
 alias VkToolPurposeFlagsEXT = VkToolPurposeFlags;
 alias VkPhysicalDeviceToolPropertiesEXT = VkPhysicalDeviceToolProperties;
 alias PFN_vkGetPhysicalDeviceToolPropertiesEXT = VkResult function(VkPhysicalDevice physicalDevice, uint* pToolCount, VkPhysicalDeviceToolProperties* pToolProperties);
-VkResult vkGetPhysicalDeviceToolPropertiesEXT(VkPhysicalDevice physicalDevice, uint* pToolCount, VkPhysicalDeviceToolProperties* pToolProperties);
+__gshared PFN_vkGetPhysicalDeviceToolPropertiesEXT vkGetPhysicalDeviceToolPropertiesEXT;
 
 // VK_EXT_separate_stencil_usage
+enum VK_EXT_SEPARATE_STENCIL_USAGE_SPEC_VERSION = 1;
+enum VK_EXT_SEPARATE_STENCIL_USAGE_EXTENSION_NAME = "VK_EXT_separate_stencil_usage";
 alias VkImageStencilUsageCreateInfoEXT = VkImageStencilUsageCreateInfo;
 
 // VK_EXT_validation_features
+enum VK_EXT_VALIDATION_FEATURES_SPEC_VERSION = 6;
+enum VK_EXT_VALIDATION_FEATURES_EXTENSION_NAME = "VK_EXT_validation_features";
 enum VkValidationFeatureEnableEXT {
     VK_VALIDATION_FEATURE_ENABLE_GPU_ASSISTED_EXT = 0,
     VK_VALIDATION_FEATURE_ENABLE_GPU_ASSISTED_RESERVE_BINDING_SLOT_EXT = 1,
@@ -11946,6 +12550,8 @@ struct VkValidationFeaturesEXT {
 }
 
 // VK_NV_cooperative_matrix
+enum VK_NV_COOPERATIVE_MATRIX_SPEC_VERSION = 1;
+enum VK_NV_COOPERATIVE_MATRIX_EXTENSION_NAME = "VK_NV_cooperative_matrix";
 alias VkComponentTypeNV = VkComponentTypeKHR;
 alias VkScopeNV = VkScopeKHR;
 struct VkCooperativeMatrixPropertiesNV {
@@ -11972,9 +12578,11 @@ struct VkPhysicalDeviceCooperativeMatrixPropertiesNV {
     VkShaderStageFlags cooperativeMatrixSupportedStages;
 }
 alias PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesNV = VkResult function(VkPhysicalDevice physicalDevice, uint* pPropertyCount, VkCooperativeMatrixPropertiesNV* pProperties);
-VkResult vkGetPhysicalDeviceCooperativeMatrixPropertiesNV(VkPhysicalDevice physicalDevice, uint* pPropertyCount, VkCooperativeMatrixPropertiesNV* pProperties);
+__gshared PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesNV vkGetPhysicalDeviceCooperativeMatrixPropertiesNV;
 
 // VK_NV_coverage_reduction_mode
+enum VK_NV_COVERAGE_REDUCTION_MODE_SPEC_VERSION = 1;
+enum VK_NV_COVERAGE_REDUCTION_MODE_EXTENSION_NAME = "VK_NV_coverage_reduction_mode";
 enum VkCoverageReductionModeNV {
     VK_COVERAGE_REDUCTION_MODE_MERGE_NV = 0,
     VK_COVERAGE_REDUCTION_MODE_TRUNCATE_NV = 1,
@@ -12000,9 +12608,11 @@ struct VkFramebufferMixedSamplesCombinationNV {
     VkSampleCountFlags colorSamples;
 }
 alias PFN_vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV = VkResult function(VkPhysicalDevice physicalDevice, uint* pCombinationCount, VkFramebufferMixedSamplesCombinationNV* pCombinations);
-VkResult vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV(VkPhysicalDevice physicalDevice, uint* pCombinationCount, VkFramebufferMixedSamplesCombinationNV* pCombinations);
+__gshared PFN_vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV;
 
 // VK_EXT_fragment_shader_interlock
+enum VK_EXT_FRAGMENT_SHADER_INTERLOCK_SPEC_VERSION = 1;
+enum VK_EXT_FRAGMENT_SHADER_INTERLOCK_EXTENSION_NAME = "VK_EXT_fragment_shader_interlock";
 struct VkPhysicalDeviceFragmentShaderInterlockFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -12012,6 +12622,8 @@ struct VkPhysicalDeviceFragmentShaderInterlockFeaturesEXT {
 }
 
 // VK_EXT_ycbcr_image_arrays
+enum VK_EXT_YCBCR_IMAGE_ARRAYS_SPEC_VERSION = 1;
+enum VK_EXT_YCBCR_IMAGE_ARRAYS_EXTENSION_NAME = "VK_EXT_ycbcr_image_arrays";
 struct VkPhysicalDeviceYcbcrImageArraysFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -12019,6 +12631,8 @@ struct VkPhysicalDeviceYcbcrImageArraysFeaturesEXT {
 }
 
 // VK_EXT_provoking_vertex
+enum VK_EXT_PROVOKING_VERTEX_SPEC_VERSION = 1;
+enum VK_EXT_PROVOKING_VERTEX_EXTENSION_NAME = "VK_EXT_provoking_vertex";
 enum VkProvokingVertexModeEXT {
     VK_PROVOKING_VERTEX_MODE_FIRST_VERTEX_EXT = 0,
     VK_PROVOKING_VERTEX_MODE_LAST_VERTEX_EXT = 1,
@@ -12042,6 +12656,8 @@ struct VkPipelineRasterizationProvokingVertexStateCreateInfoEXT {
 }
 
 // VK_EXT_headless_surface
+enum VK_EXT_HEADLESS_SURFACE_SPEC_VERSION = 1;
+enum VK_EXT_HEADLESS_SURFACE_EXTENSION_NAME = "VK_EXT_headless_surface";
 alias VkHeadlessSurfaceCreateFlagsEXT = VkFlags;
 struct VkHeadlessSurfaceCreateInfoEXT {
     VkStructureType sType;
@@ -12049,17 +12665,21 @@ struct VkHeadlessSurfaceCreateInfoEXT {
     VkHeadlessSurfaceCreateFlagsEXT flags;
 }
 alias PFN_vkCreateHeadlessSurfaceEXT = VkResult function(VkInstance instance, const(VkHeadlessSurfaceCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkSurfaceKHR* pSurface);
-VkResult vkCreateHeadlessSurfaceEXT(VkInstance instance, const(VkHeadlessSurfaceCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkSurfaceKHR* pSurface);
+__gshared PFN_vkCreateHeadlessSurfaceEXT vkCreateHeadlessSurfaceEXT;
 
 // VK_EXT_line_rasterization
+enum VK_EXT_LINE_RASTERIZATION_SPEC_VERSION = 1;
+enum VK_EXT_LINE_RASTERIZATION_EXTENSION_NAME = "VK_EXT_line_rasterization";
 alias VkLineRasterizationModeEXT = VkLineRasterizationMode;
 alias VkPhysicalDeviceLineRasterizationFeaturesEXT = VkPhysicalDeviceLineRasterizationFeatures;
 alias VkPhysicalDeviceLineRasterizationPropertiesEXT = VkPhysicalDeviceLineRasterizationProperties;
 alias VkPipelineRasterizationLineStateCreateInfoEXT = VkPipelineRasterizationLineStateCreateInfo;
 alias PFN_vkCmdSetLineStippleEXT = void function(VkCommandBuffer commandBuffer, uint lineStippleFactor, ushort lineStipplePattern);
-void vkCmdSetLineStippleEXT(VkCommandBuffer commandBuffer, uint lineStippleFactor, ushort lineStipplePattern);
+__gshared PFN_vkCmdSetLineStippleEXT vkCmdSetLineStippleEXT;
 
 // VK_EXT_shader_atomic_float
+enum VK_EXT_SHADER_ATOMIC_FLOAT_SPEC_VERSION = 1;
+enum VK_EXT_SHADER_ATOMIC_FLOAT_EXTENSION_NAME = "VK_EXT_shader_atomic_float";
 struct VkPhysicalDeviceShaderAtomicFloatFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -12078,14 +12698,20 @@ struct VkPhysicalDeviceShaderAtomicFloatFeaturesEXT {
 }
 
 // VK_EXT_host_query_reset
+enum VK_EXT_HOST_QUERY_RESET_SPEC_VERSION = 1;
+enum VK_EXT_HOST_QUERY_RESET_EXTENSION_NAME = "VK_EXT_host_query_reset";
 alias VkPhysicalDeviceHostQueryResetFeaturesEXT = VkPhysicalDeviceHostQueryResetFeatures;
 alias PFN_vkResetQueryPoolEXT = void function(VkDevice device, VkQueryPool queryPool, uint firstQuery, uint queryCount);
-void vkResetQueryPoolEXT(VkDevice device, VkQueryPool queryPool, uint firstQuery, uint queryCount);
+__gshared PFN_vkResetQueryPoolEXT vkResetQueryPoolEXT;
 
 // VK_EXT_index_type_uint8
+enum VK_EXT_INDEX_TYPE_UINT8_SPEC_VERSION = 1;
+enum VK_EXT_INDEX_TYPE_UINT8_EXTENSION_NAME = "VK_EXT_index_type_uint8";
 alias VkPhysicalDeviceIndexTypeUint8FeaturesEXT = VkPhysicalDeviceIndexTypeUint8Features;
 
 // VK_EXT_extended_dynamic_state
+enum VK_EXT_EXTENDED_DYNAMIC_STATE_SPEC_VERSION = 1;
+enum VK_EXT_EXTENDED_DYNAMIC_STATE_EXTENSION_NAME = "VK_EXT_extended_dynamic_state";
 struct VkPhysicalDeviceExtendedDynamicStateFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -12103,20 +12729,22 @@ alias PFN_vkCmdSetDepthCompareOpEXT = void function(VkCommandBuffer commandBuffe
 alias PFN_vkCmdSetDepthBoundsTestEnableEXT = void function(VkCommandBuffer commandBuffer, VkBool32 depthBoundsTestEnable);
 alias PFN_vkCmdSetStencilTestEnableEXT = void function(VkCommandBuffer commandBuffer, VkBool32 stencilTestEnable);
 alias PFN_vkCmdSetStencilOpEXT = void function(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask, VkStencilOp failOp, VkStencilOp passOp, VkStencilOp depthFailOp, VkCompareOp compareOp);
-void vkCmdSetCullModeEXT(VkCommandBuffer commandBuffer, VkCullModeFlags cullMode);
-void vkCmdSetFrontFaceEXT(VkCommandBuffer commandBuffer, VkFrontFace frontFace);
-void vkCmdSetPrimitiveTopologyEXT(VkCommandBuffer commandBuffer, VkPrimitiveTopology primitiveTopology);
-void vkCmdSetViewportWithCountEXT(VkCommandBuffer commandBuffer, uint viewportCount, const(VkViewport)* pViewports);
-void vkCmdSetScissorWithCountEXT(VkCommandBuffer commandBuffer, uint scissorCount, const(VkRect2D)* pScissors);
-void vkCmdBindVertexBuffers2EXT(VkCommandBuffer commandBuffer, uint firstBinding, uint bindingCount, const(VkBuffer)* pBuffers, const(VkDeviceSize)* pOffsets, const(VkDeviceSize)* pSizes, const(VkDeviceSize)* pStrides);
-void vkCmdSetDepthTestEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthTestEnable);
-void vkCmdSetDepthWriteEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthWriteEnable);
-void vkCmdSetDepthCompareOpEXT(VkCommandBuffer commandBuffer, VkCompareOp depthCompareOp);
-void vkCmdSetDepthBoundsTestEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthBoundsTestEnable);
-void vkCmdSetStencilTestEnableEXT(VkCommandBuffer commandBuffer, VkBool32 stencilTestEnable);
-void vkCmdSetStencilOpEXT(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask, VkStencilOp failOp, VkStencilOp passOp, VkStencilOp depthFailOp, VkCompareOp compareOp);
+__gshared PFN_vkCmdSetCullModeEXT vkCmdSetCullModeEXT;
+__gshared PFN_vkCmdSetFrontFaceEXT vkCmdSetFrontFaceEXT;
+__gshared PFN_vkCmdSetPrimitiveTopologyEXT vkCmdSetPrimitiveTopologyEXT;
+__gshared PFN_vkCmdSetViewportWithCountEXT vkCmdSetViewportWithCountEXT;
+__gshared PFN_vkCmdSetScissorWithCountEXT vkCmdSetScissorWithCountEXT;
+__gshared PFN_vkCmdBindVertexBuffers2EXT vkCmdBindVertexBuffers2EXT;
+__gshared PFN_vkCmdSetDepthTestEnableEXT vkCmdSetDepthTestEnableEXT;
+__gshared PFN_vkCmdSetDepthWriteEnableEXT vkCmdSetDepthWriteEnableEXT;
+__gshared PFN_vkCmdSetDepthCompareOpEXT vkCmdSetDepthCompareOpEXT;
+__gshared PFN_vkCmdSetDepthBoundsTestEnableEXT vkCmdSetDepthBoundsTestEnableEXT;
+__gshared PFN_vkCmdSetStencilTestEnableEXT vkCmdSetStencilTestEnableEXT;
+__gshared PFN_vkCmdSetStencilOpEXT vkCmdSetStencilOpEXT;
 
 // VK_EXT_host_image_copy
+enum VK_EXT_HOST_IMAGE_COPY_SPEC_VERSION = 1;
+enum VK_EXT_HOST_IMAGE_COPY_EXTENSION_NAME = "VK_EXT_host_image_copy";
 alias VkHostImageCopyFlagBitsEXT = VkHostImageCopyFlagBits;
 alias VkHostImageCopyFlagsEXT = VkHostImageCopyFlags;
 alias VkPhysicalDeviceHostImageCopyFeaturesEXT = VkPhysicalDeviceHostImageCopyFeatures;
@@ -12136,13 +12764,15 @@ alias PFN_vkCopyImageToMemoryEXT = VkResult function(VkDevice device, const(VkCo
 alias PFN_vkCopyImageToImageEXT = VkResult function(VkDevice device, const(VkCopyImageToImageInfo)* pCopyImageToImageInfo);
 alias PFN_vkTransitionImageLayoutEXT = VkResult function(VkDevice device, uint transitionCount, const(VkHostImageLayoutTransitionInfo)* pTransitions);
 alias PFN_vkGetImageSubresourceLayout2EXT = void function(VkDevice device, VkImage image, const(VkImageSubresource2)* pSubresource, VkSubresourceLayout2* pLayout);
-VkResult vkCopyMemoryToImageEXT(VkDevice device, const(VkCopyMemoryToImageInfo)* pCopyMemoryToImageInfo);
-VkResult vkCopyImageToMemoryEXT(VkDevice device, const(VkCopyImageToMemoryInfo)* pCopyImageToMemoryInfo);
-VkResult vkCopyImageToImageEXT(VkDevice device, const(VkCopyImageToImageInfo)* pCopyImageToImageInfo);
-VkResult vkTransitionImageLayoutEXT(VkDevice device, uint transitionCount, const(VkHostImageLayoutTransitionInfo)* pTransitions);
-void vkGetImageSubresourceLayout2EXT(VkDevice device, VkImage image, const(VkImageSubresource2)* pSubresource, VkSubresourceLayout2* pLayout);
+__gshared PFN_vkCopyMemoryToImageEXT vkCopyMemoryToImageEXT;
+__gshared PFN_vkCopyImageToMemoryEXT vkCopyImageToMemoryEXT;
+__gshared PFN_vkCopyImageToImageEXT vkCopyImageToImageEXT;
+__gshared PFN_vkTransitionImageLayoutEXT vkTransitionImageLayoutEXT;
+__gshared PFN_vkGetImageSubresourceLayout2EXT vkGetImageSubresourceLayout2EXT;
 
 // VK_EXT_map_memory_placed
+enum VK_EXT_MAP_MEMORY_PLACED_SPEC_VERSION = 1;
+enum VK_EXT_MAP_MEMORY_PLACED_EXTENSION_NAME = "VK_EXT_map_memory_placed";
 struct VkPhysicalDeviceMapMemoryPlacedFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -12162,6 +12792,8 @@ struct VkMemoryMapPlacedInfoEXT {
 }
 
 // VK_EXT_shader_atomic_float2
+enum VK_EXT_SHADER_ATOMIC_FLOAT_2_SPEC_VERSION = 1;
+enum VK_EXT_SHADER_ATOMIC_FLOAT_2_EXTENSION_NAME = "VK_EXT_shader_atomic_float2";
 struct VkPhysicalDeviceShaderAtomicFloat2FeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -12180,6 +12812,8 @@ struct VkPhysicalDeviceShaderAtomicFloat2FeaturesEXT {
 }
 
 // VK_EXT_surface_maintenance1
+enum VK_EXT_SURFACE_MAINTENANCE_1_SPEC_VERSION = 1;
+enum VK_EXT_SURFACE_MAINTENANCE_1_EXTENSION_NAME = "VK_EXT_surface_maintenance1";
 alias VkPresentScalingFlagBitsEXT = VkPresentScalingFlagBitsKHR;
 alias VkPresentGravityFlagBitsEXT = VkPresentGravityFlagBitsKHR;
 alias VkPresentScalingFlagsEXT = VkPresentScalingFlagsKHR;
@@ -12189,6 +12823,8 @@ alias VkSurfacePresentScalingCapabilitiesEXT = VkSurfacePresentScalingCapabiliti
 alias VkSurfacePresentModeCompatibilityEXT = VkSurfacePresentModeCompatibilityKHR;
 
 // VK_EXT_swapchain_maintenance1
+enum VK_EXT_SWAPCHAIN_MAINTENANCE_1_SPEC_VERSION = 1;
+enum VK_EXT_SWAPCHAIN_MAINTENANCE_1_EXTENSION_NAME = "VK_EXT_swapchain_maintenance1";
 alias VkPhysicalDeviceSwapchainMaintenance1FeaturesEXT = VkPhysicalDeviceSwapchainMaintenance1FeaturesKHR;
 alias VkSwapchainPresentFenceInfoEXT = VkSwapchainPresentFenceInfoKHR;
 alias VkSwapchainPresentModesCreateInfoEXT = VkSwapchainPresentModesCreateInfoKHR;
@@ -12196,13 +12832,17 @@ alias VkSwapchainPresentModeInfoEXT = VkSwapchainPresentModeInfoKHR;
 alias VkSwapchainPresentScalingCreateInfoEXT = VkSwapchainPresentScalingCreateInfoKHR;
 alias VkReleaseSwapchainImagesInfoEXT = VkReleaseSwapchainImagesInfoKHR;
 alias PFN_vkReleaseSwapchainImagesEXT = VkResult function(VkDevice device, const(VkReleaseSwapchainImagesInfoKHR)* pReleaseInfo);
-VkResult vkReleaseSwapchainImagesEXT(VkDevice device, const(VkReleaseSwapchainImagesInfoKHR)* pReleaseInfo);
+__gshared PFN_vkReleaseSwapchainImagesEXT vkReleaseSwapchainImagesEXT;
 
 // VK_EXT_shader_demote_to_helper_invocation
+enum VK_EXT_SHADER_DEMOTE_TO_HELPER_INVOCATION_SPEC_VERSION = 1;
+enum VK_EXT_SHADER_DEMOTE_TO_HELPER_INVOCATION_EXTENSION_NAME = "VK_EXT_shader_demote_to_helper_invocation";
 alias VkPhysicalDeviceShaderDemoteToHelperInvocationFeaturesEXT = VkPhysicalDeviceShaderDemoteToHelperInvocationFeatures;
 
 // VK_NV_device_generated_commands
-alias VkIndirectCommandsLayoutNV = ulong;
+enum VK_NV_DEVICE_GENERATED_COMMANDS_SPEC_VERSION = 3;
+enum VK_NV_DEVICE_GENERATED_COMMANDS_EXTENSION_NAME = "VK_NV_device_generated_commands";
+struct VkIndirectCommandsLayoutNV_handle; alias VkIndirectCommandsLayoutNV = VkIndirectCommandsLayoutNV_handle*;
 enum VkIndirectStateFlagBitsNV {
     VK_INDIRECT_STATE_FLAG_FRONTFACE_BIT_NV = 0x00000001,
 }
@@ -12338,14 +12978,16 @@ alias PFN_vkCmdExecuteGeneratedCommandsNV = void function(VkCommandBuffer comman
 alias PFN_vkCmdBindPipelineShaderGroupNV = void function(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipeline pipeline, uint groupIndex);
 alias PFN_vkCreateIndirectCommandsLayoutNV = VkResult function(VkDevice device, const(VkIndirectCommandsLayoutCreateInfoNV)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkIndirectCommandsLayoutNV* pIndirectCommandsLayout);
 alias PFN_vkDestroyIndirectCommandsLayoutNV = void function(VkDevice device, VkIndirectCommandsLayoutNV indirectCommandsLayout, const(VkAllocationCallbacks)* pAllocator);
-void vkGetGeneratedCommandsMemoryRequirementsNV(VkDevice device, const(VkGeneratedCommandsMemoryRequirementsInfoNV)* pInfo, VkMemoryRequirements2* pMemoryRequirements);
-void vkCmdPreprocessGeneratedCommandsNV(VkCommandBuffer commandBuffer, const(VkGeneratedCommandsInfoNV)* pGeneratedCommandsInfo);
-void vkCmdExecuteGeneratedCommandsNV(VkCommandBuffer commandBuffer, VkBool32 isPreprocessed, const(VkGeneratedCommandsInfoNV)* pGeneratedCommandsInfo);
-void vkCmdBindPipelineShaderGroupNV(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipeline pipeline, uint groupIndex);
-VkResult vkCreateIndirectCommandsLayoutNV(VkDevice device, const(VkIndirectCommandsLayoutCreateInfoNV)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkIndirectCommandsLayoutNV* pIndirectCommandsLayout);
-void vkDestroyIndirectCommandsLayoutNV(VkDevice device, VkIndirectCommandsLayoutNV indirectCommandsLayout, const(VkAllocationCallbacks)* pAllocator);
+__gshared PFN_vkGetGeneratedCommandsMemoryRequirementsNV vkGetGeneratedCommandsMemoryRequirementsNV;
+__gshared PFN_vkCmdPreprocessGeneratedCommandsNV vkCmdPreprocessGeneratedCommandsNV;
+__gshared PFN_vkCmdExecuteGeneratedCommandsNV vkCmdExecuteGeneratedCommandsNV;
+__gshared PFN_vkCmdBindPipelineShaderGroupNV vkCmdBindPipelineShaderGroupNV;
+__gshared PFN_vkCreateIndirectCommandsLayoutNV vkCreateIndirectCommandsLayoutNV;
+__gshared PFN_vkDestroyIndirectCommandsLayoutNV vkDestroyIndirectCommandsLayoutNV;
 
 // VK_NV_inherited_viewport_scissor
+enum VK_NV_INHERITED_VIEWPORT_SCISSOR_SPEC_VERSION = 1;
+enum VK_NV_INHERITED_VIEWPORT_SCISSOR_EXTENSION_NAME = "VK_NV_inherited_viewport_scissor";
 struct VkPhysicalDeviceInheritedViewportScissorFeaturesNV {
     VkStructureType sType;
     void* pNext;
@@ -12360,6 +13002,8 @@ struct VkCommandBufferInheritanceViewportScissorInfoNV {
 }
 
 // VK_EXT_texel_buffer_alignment
+enum VK_EXT_TEXEL_BUFFER_ALIGNMENT_SPEC_VERSION = 1;
+enum VK_EXT_TEXEL_BUFFER_ALIGNMENT_EXTENSION_NAME = "VK_EXT_texel_buffer_alignment";
 struct VkPhysicalDeviceTexelBufferAlignmentFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -12368,6 +13012,8 @@ struct VkPhysicalDeviceTexelBufferAlignmentFeaturesEXT {
 alias VkPhysicalDeviceTexelBufferAlignmentPropertiesEXT = VkPhysicalDeviceTexelBufferAlignmentProperties;
 
 // VK_QCOM_render_pass_transform
+enum VK_QCOM_RENDER_PASS_TRANSFORM_SPEC_VERSION = 5;
+enum VK_QCOM_RENDER_PASS_TRANSFORM_EXTENSION_NAME = "VK_QCOM_render_pass_transform";
 struct VkRenderPassTransformBeginInfoQCOM {
     VkStructureType sType;
     const(void)* pNext;
@@ -12381,6 +13027,8 @@ struct VkCommandBufferInheritanceRenderPassTransformInfoQCOM {
 }
 
 // VK_EXT_depth_bias_control
+enum VK_EXT_DEPTH_BIAS_CONTROL_SPEC_VERSION = 1;
+enum VK_EXT_DEPTH_BIAS_CONTROL_EXTENSION_NAME = "VK_EXT_depth_bias_control";
 enum VkDepthBiasRepresentationEXT {
     VK_DEPTH_BIAS_REPRESENTATION_LEAST_REPRESENTABLE_VALUE_FORMAT_EXT = 0,
     VK_DEPTH_BIAS_REPRESENTATION_LEAST_REPRESENTABLE_VALUE_FORCE_UNORM_EXT = 1,
@@ -12408,9 +13056,11 @@ struct VkDepthBiasRepresentationInfoEXT {
     VkBool32 depthBiasExact;
 }
 alias PFN_vkCmdSetDepthBias2EXT = void function(VkCommandBuffer commandBuffer, const(VkDepthBiasInfoEXT)* pDepthBiasInfo);
-void vkCmdSetDepthBias2EXT(VkCommandBuffer commandBuffer, const(VkDepthBiasInfoEXT)* pDepthBiasInfo);
+__gshared PFN_vkCmdSetDepthBias2EXT vkCmdSetDepthBias2EXT;
 
 // VK_EXT_device_memory_report
+enum VK_EXT_DEVICE_MEMORY_REPORT_SPEC_VERSION = 2;
+enum VK_EXT_DEVICE_MEMORY_REPORT_EXTENSION_NAME = "VK_EXT_device_memory_report";
 enum VkDeviceMemoryReportEventTypeEXT {
     VK_DEVICE_MEMORY_REPORT_EVENT_TYPE_ALLOCATE_EXT = 0,
     VK_DEVICE_MEMORY_REPORT_EVENT_TYPE_FREE_EXT = 1,
@@ -12445,16 +13095,22 @@ struct VkDeviceDeviceMemoryReportCreateInfoEXT {
 }
 
 // VK_EXT_acquire_drm_display
+enum VK_EXT_ACQUIRE_DRM_DISPLAY_SPEC_VERSION = 1;
+enum VK_EXT_ACQUIRE_DRM_DISPLAY_EXTENSION_NAME = "VK_EXT_acquire_drm_display";
 alias PFN_vkAcquireDrmDisplayEXT = VkResult function(VkPhysicalDevice physicalDevice, int drmFd, VkDisplayKHR display);
 alias PFN_vkGetDrmDisplayEXT = VkResult function(VkPhysicalDevice physicalDevice, int drmFd, uint connectorId, VkDisplayKHR* display);
-VkResult vkAcquireDrmDisplayEXT(VkPhysicalDevice physicalDevice, int drmFd, VkDisplayKHR display);
-VkResult vkGetDrmDisplayEXT(VkPhysicalDevice physicalDevice, int drmFd, uint connectorId, VkDisplayKHR* display);
+__gshared PFN_vkAcquireDrmDisplayEXT vkAcquireDrmDisplayEXT;
+__gshared PFN_vkGetDrmDisplayEXT vkGetDrmDisplayEXT;
 
 // VK_EXT_robustness2
+enum VK_EXT_ROBUSTNESS_2_SPEC_VERSION = 1;
+enum VK_EXT_ROBUSTNESS_2_EXTENSION_NAME = "VK_EXT_robustness2";
 alias VkPhysicalDeviceRobustness2FeaturesEXT = VkPhysicalDeviceRobustness2FeaturesKHR;
 alias VkPhysicalDeviceRobustness2PropertiesEXT = VkPhysicalDeviceRobustness2PropertiesKHR;
 
 // VK_EXT_custom_border_color
+enum VK_EXT_CUSTOM_BORDER_COLOR_SPEC_VERSION = 12;
+enum VK_EXT_CUSTOM_BORDER_COLOR_EXTENSION_NAME = "VK_EXT_custom_border_color";
 struct VkSamplerCustomBorderColorCreateInfoEXT {
     VkStructureType sType;
     const(void)* pNext;
@@ -12474,13 +13130,21 @@ struct VkPhysicalDeviceCustomBorderColorFeaturesEXT {
 }
 
 // VK_EXT_texture_compression_astc_3d
+enum VK_EXT_TEXTURE_COMPRESSION_ASTC_3D_SPEC_VERSION = 1;
+enum VK_EXT_TEXTURE_COMPRESSION_ASTC_3D_EXTENSION_NAME = "VK_EXT_texture_compression_astc_3d";
 struct VkPhysicalDeviceTextureCompressionASTC3DFeaturesEXT {
     VkStructureType sType;
     void* pNext;
     VkBool32 textureCompressionASTC_3D;
 }
 
+// VK_GOOGLE_user_type
+enum VK_GOOGLE_USER_TYPE_SPEC_VERSION = 1;
+enum VK_GOOGLE_USER_TYPE_EXTENSION_NAME = "VK_GOOGLE_user_type";
+
 // VK_NV_present_barrier
+enum VK_NV_PRESENT_BARRIER_SPEC_VERSION = 1;
+enum VK_NV_PRESENT_BARRIER_EXTENSION_NAME = "VK_NV_present_barrier";
 struct VkPhysicalDevicePresentBarrierFeaturesNV {
     VkStructureType sType;
     void* pNext;
@@ -12498,6 +13162,8 @@ struct VkSwapchainPresentBarrierCreateInfoNV {
 }
 
 // VK_EXT_private_data
+enum VK_EXT_PRIVATE_DATA_SPEC_VERSION = 1;
+enum VK_EXT_PRIVATE_DATA_EXTENSION_NAME = "VK_EXT_private_data";
 alias VkPrivateDataSlotEXT = VkPrivateDataSlot;
 alias VkPrivateDataSlotCreateFlagsEXT = VkPrivateDataSlotCreateFlags;
 alias VkPhysicalDevicePrivateDataFeaturesEXT = VkPhysicalDevicePrivateDataFeatures;
@@ -12507,15 +13173,19 @@ alias PFN_vkCreatePrivateDataSlotEXT = VkResult function(VkDevice device, const(
 alias PFN_vkDestroyPrivateDataSlotEXT = void function(VkDevice device, VkPrivateDataSlot privateDataSlot, const(VkAllocationCallbacks)* pAllocator);
 alias PFN_vkSetPrivateDataEXT = VkResult function(VkDevice device, VkObjectType objectType, ulong objectHandle, VkPrivateDataSlot privateDataSlot, ulong data);
 alias PFN_vkGetPrivateDataEXT = void function(VkDevice device, VkObjectType objectType, ulong objectHandle, VkPrivateDataSlot privateDataSlot, ulong* pData);
-VkResult vkCreatePrivateDataSlotEXT(VkDevice device, const(VkPrivateDataSlotCreateInfo)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkPrivateDataSlot* pPrivateDataSlot);
-void vkDestroyPrivateDataSlotEXT(VkDevice device, VkPrivateDataSlot privateDataSlot, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkSetPrivateDataEXT(VkDevice device, VkObjectType objectType, ulong objectHandle, VkPrivateDataSlot privateDataSlot, ulong data);
-void vkGetPrivateDataEXT(VkDevice device, VkObjectType objectType, ulong objectHandle, VkPrivateDataSlot privateDataSlot, ulong* pData);
+__gshared PFN_vkCreatePrivateDataSlotEXT vkCreatePrivateDataSlotEXT;
+__gshared PFN_vkDestroyPrivateDataSlotEXT vkDestroyPrivateDataSlotEXT;
+__gshared PFN_vkSetPrivateDataEXT vkSetPrivateDataEXT;
+__gshared PFN_vkGetPrivateDataEXT vkGetPrivateDataEXT;
 
 // VK_EXT_pipeline_creation_cache_control
+enum VK_EXT_PIPELINE_CREATION_CACHE_CONTROL_SPEC_VERSION = 3;
+enum VK_EXT_PIPELINE_CREATION_CACHE_CONTROL_EXTENSION_NAME = "VK_EXT_pipeline_creation_cache_control";
 alias VkPhysicalDevicePipelineCreationCacheControlFeaturesEXT = VkPhysicalDevicePipelineCreationCacheControlFeatures;
 
 // VK_NV_device_diagnostics_config
+enum VK_NV_DEVICE_DIAGNOSTICS_CONFIG_SPEC_VERSION = 2;
+enum VK_NV_DEVICE_DIAGNOSTICS_CONFIG_EXTENSION_NAME = "VK_NV_device_diagnostics_config";
 enum VkDeviceDiagnosticsConfigFlagBitsNV {
     VK_DEVICE_DIAGNOSTICS_CONFIG_ENABLE_SHADER_DEBUG_INFO_BIT_NV = 0x00000001,
     VK_DEVICE_DIAGNOSTICS_CONFIG_ENABLE_RESOURCE_TRACKING_BIT_NV = 0x00000002,
@@ -12534,7 +13204,13 @@ struct VkDeviceDiagnosticsConfigCreateInfoNV {
     VkDeviceDiagnosticsConfigFlagsNV flags;
 }
 
+// VK_QCOM_render_pass_store_ops
+enum VK_QCOM_RENDER_PASS_STORE_OPS_SPEC_VERSION = 2;
+enum VK_QCOM_RENDER_PASS_STORE_OPS_EXTENSION_NAME = "VK_QCOM_render_pass_store_ops";
+
 // VK_QCOM_tile_shading
+enum VK_QCOM_TILE_SHADING_SPEC_VERSION = 2;
+enum VK_QCOM_TILE_SHADING_EXTENSION_NAME = "VK_QCOM_tile_shading";
 enum VkTileShadingRenderPassFlagBitsQCOM {
     VK_TILE_SHADING_RENDER_PASS_ENABLE_BIT_QCOM = 0x00000001,
     VK_TILE_SHADING_RENDER_PASS_PER_TILE_EXECUTION_BIT_QCOM = 0x00000002,
@@ -12587,11 +13263,13 @@ struct VkDispatchTileInfoQCOM {
 alias PFN_vkCmdDispatchTileQCOM = void function(VkCommandBuffer commandBuffer, const(VkDispatchTileInfoQCOM)* pDispatchTileInfo);
 alias PFN_vkCmdBeginPerTileExecutionQCOM = void function(VkCommandBuffer commandBuffer, const(VkPerTileBeginInfoQCOM)* pPerTileBeginInfo);
 alias PFN_vkCmdEndPerTileExecutionQCOM = void function(VkCommandBuffer commandBuffer, const(VkPerTileEndInfoQCOM)* pPerTileEndInfo);
-void vkCmdDispatchTileQCOM(VkCommandBuffer commandBuffer, const(VkDispatchTileInfoQCOM)* pDispatchTileInfo);
-void vkCmdBeginPerTileExecutionQCOM(VkCommandBuffer commandBuffer, const(VkPerTileBeginInfoQCOM)* pPerTileBeginInfo);
-void vkCmdEndPerTileExecutionQCOM(VkCommandBuffer commandBuffer, const(VkPerTileEndInfoQCOM)* pPerTileEndInfo);
+__gshared PFN_vkCmdDispatchTileQCOM vkCmdDispatchTileQCOM;
+__gshared PFN_vkCmdBeginPerTileExecutionQCOM vkCmdBeginPerTileExecutionQCOM;
+__gshared PFN_vkCmdEndPerTileExecutionQCOM vkCmdEndPerTileExecutionQCOM;
 
 // VK_NV_low_latency
+enum VK_NV_LOW_LATENCY_SPEC_VERSION = 1;
+enum VK_NV_LOW_LATENCY_EXTENSION_NAME = "VK_NV_low_latency";
 struct VkQueryLowLatencySupportNV {
     VkStructureType sType;
     const(void)* pNext;
@@ -12599,7 +13277,9 @@ struct VkQueryLowLatencySupportNV {
 }
 
 // VK_EXT_descriptor_buffer
-alias VkAccelerationStructureKHR = ulong;
+enum VK_EXT_DESCRIPTOR_BUFFER_SPEC_VERSION = 1;
+enum VK_EXT_DESCRIPTOR_BUFFER_EXTENSION_NAME = "VK_EXT_descriptor_buffer";
+struct VkAccelerationStructureKHR_handle; alias VkAccelerationStructureKHR = VkAccelerationStructureKHR_handle*;
 struct VkPhysicalDeviceDescriptorBufferPropertiesEXT {
     VkStructureType sType;
     void* pNext;
@@ -12728,19 +13408,21 @@ alias PFN_vkGetImageOpaqueCaptureDescriptorDataEXT = VkResult function(VkDevice 
 alias PFN_vkGetImageViewOpaqueCaptureDescriptorDataEXT = VkResult function(VkDevice device, const(VkImageViewCaptureDescriptorDataInfoEXT)* pInfo, void* pData);
 alias PFN_vkGetSamplerOpaqueCaptureDescriptorDataEXT = VkResult function(VkDevice device, const(VkSamplerCaptureDescriptorDataInfoEXT)* pInfo, void* pData);
 alias PFN_vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT = VkResult function(VkDevice device, const(VkAccelerationStructureCaptureDescriptorDataInfoEXT)* pInfo, void* pData);
-void vkGetDescriptorSetLayoutSizeEXT(VkDevice device, VkDescriptorSetLayout layout, VkDeviceSize* pLayoutSizeInBytes);
-void vkGetDescriptorSetLayoutBindingOffsetEXT(VkDevice device, VkDescriptorSetLayout layout, uint binding, VkDeviceSize* pOffset);
-void vkGetDescriptorEXT(VkDevice device, const(VkDescriptorGetInfoEXT)* pDescriptorInfo, size_t dataSize, void* pDescriptor);
-void vkCmdBindDescriptorBuffersEXT(VkCommandBuffer commandBuffer, uint bufferCount, const(VkDescriptorBufferBindingInfoEXT)* pBindingInfos);
-void vkCmdSetDescriptorBufferOffsetsEXT(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipelineLayout layout, uint firstSet, uint setCount, const(uint)* pBufferIndices, const(VkDeviceSize)* pOffsets);
-void vkCmdBindDescriptorBufferEmbeddedSamplersEXT(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipelineLayout layout, uint set);
-VkResult vkGetBufferOpaqueCaptureDescriptorDataEXT(VkDevice device, const(VkBufferCaptureDescriptorDataInfoEXT)* pInfo, void* pData);
-VkResult vkGetImageOpaqueCaptureDescriptorDataEXT(VkDevice device, const(VkImageCaptureDescriptorDataInfoEXT)* pInfo, void* pData);
-VkResult vkGetImageViewOpaqueCaptureDescriptorDataEXT(VkDevice device, const(VkImageViewCaptureDescriptorDataInfoEXT)* pInfo, void* pData);
-VkResult vkGetSamplerOpaqueCaptureDescriptorDataEXT(VkDevice device, const(VkSamplerCaptureDescriptorDataInfoEXT)* pInfo, void* pData);
-VkResult vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT(VkDevice device, const(VkAccelerationStructureCaptureDescriptorDataInfoEXT)* pInfo, void* pData);
+__gshared PFN_vkGetDescriptorSetLayoutSizeEXT vkGetDescriptorSetLayoutSizeEXT;
+__gshared PFN_vkGetDescriptorSetLayoutBindingOffsetEXT vkGetDescriptorSetLayoutBindingOffsetEXT;
+__gshared PFN_vkGetDescriptorEXT vkGetDescriptorEXT;
+__gshared PFN_vkCmdBindDescriptorBuffersEXT vkCmdBindDescriptorBuffersEXT;
+__gshared PFN_vkCmdSetDescriptorBufferOffsetsEXT vkCmdSetDescriptorBufferOffsetsEXT;
+__gshared PFN_vkCmdBindDescriptorBufferEmbeddedSamplersEXT vkCmdBindDescriptorBufferEmbeddedSamplersEXT;
+__gshared PFN_vkGetBufferOpaqueCaptureDescriptorDataEXT vkGetBufferOpaqueCaptureDescriptorDataEXT;
+__gshared PFN_vkGetImageOpaqueCaptureDescriptorDataEXT vkGetImageOpaqueCaptureDescriptorDataEXT;
+__gshared PFN_vkGetImageViewOpaqueCaptureDescriptorDataEXT vkGetImageViewOpaqueCaptureDescriptorDataEXT;
+__gshared PFN_vkGetSamplerOpaqueCaptureDescriptorDataEXT vkGetSamplerOpaqueCaptureDescriptorDataEXT;
+__gshared PFN_vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT;
 
 // VK_EXT_graphics_pipeline_library
+enum VK_EXT_GRAPHICS_PIPELINE_LIBRARY_SPEC_VERSION = 1;
+enum VK_EXT_GRAPHICS_PIPELINE_LIBRARY_EXTENSION_NAME = "VK_EXT_graphics_pipeline_library";
 enum VkGraphicsPipelineLibraryFlagBitsEXT {
     VK_GRAPHICS_PIPELINE_LIBRARY_VERTEX_INPUT_INTERFACE_BIT_EXT = 0x00000001,
     VK_GRAPHICS_PIPELINE_LIBRARY_PRE_RASTERIZATION_SHADERS_BIT_EXT = 0x00000002,
@@ -12766,6 +13448,8 @@ struct VkGraphicsPipelineLibraryCreateInfoEXT {
 }
 
 // VK_AMD_shader_early_and_late_fragment_tests
+enum VK_AMD_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_SPEC_VERSION = 1;
+enum VK_AMD_SHADER_EARLY_AND_LATE_FRAGMENT_TESTS_EXTENSION_NAME = "VK_AMD_shader_early_and_late_fragment_tests";
 struct VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesAMD {
     VkStructureType sType;
     void* pNext;
@@ -12773,6 +13457,8 @@ struct VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesAMD {
 }
 
 // VK_NV_fragment_shading_rate_enums
+enum VK_NV_FRAGMENT_SHADING_RATE_ENUMS_SPEC_VERSION = 1;
+enum VK_NV_FRAGMENT_SHADING_RATE_ENUMS_EXTENSION_NAME = "VK_NV_fragment_shading_rate_enums";
 enum VkFragmentShadingRateTypeNV {
     VK_FRAGMENT_SHADING_RATE_TYPE_FRAGMENT_SIZE_NV = 0,
     VK_FRAGMENT_SHADING_RATE_TYPE_ENUMS_NV = 1,
@@ -12811,9 +13497,11 @@ struct VkPipelineFragmentShadingRateEnumStateCreateInfoNV {
     VkFragmentShadingRateCombinerOpKHR[2] combinerOps;
 }
 alias PFN_vkCmdSetFragmentShadingRateEnumNV = void function(VkCommandBuffer commandBuffer, VkFragmentShadingRateNV shadingRate, const(VkFragmentShadingRateCombinerOpKHR[2]) combinerOps);
-void vkCmdSetFragmentShadingRateEnumNV(VkCommandBuffer commandBuffer, VkFragmentShadingRateNV shadingRate, const(VkFragmentShadingRateCombinerOpKHR[2]) combinerOps);
+__gshared PFN_vkCmdSetFragmentShadingRateEnumNV vkCmdSetFragmentShadingRateEnumNV;
 
 // VK_NV_ray_tracing_motion_blur
+enum VK_NV_RAY_TRACING_MOTION_BLUR_SPEC_VERSION = 1;
+enum VK_NV_RAY_TRACING_MOTION_BLUR_EXTENSION_NAME = "VK_NV_ray_tracing_motion_blur";
 enum VkAccelerationStructureMotionInstanceTypeNV {
     VK_ACCELERATION_STRUCTURE_MOTION_INSTANCE_TYPE_STATIC_NV = 0,
     VK_ACCELERATION_STRUCTURE_MOTION_INSTANCE_TYPE_MATRIX_MOTION_NV = 1,
@@ -12890,6 +13578,8 @@ struct VkPhysicalDeviceRayTracingMotionBlurFeaturesNV {
 }
 
 // VK_EXT_ycbcr_2plane_444_formats
+enum VK_EXT_YCBCR_2PLANE_444_FORMATS_SPEC_VERSION = 1;
+enum VK_EXT_YCBCR_2PLANE_444_FORMATS_EXTENSION_NAME = "VK_EXT_ycbcr_2plane_444_formats";
 struct VkPhysicalDeviceYcbcr2Plane444FormatsFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -12897,6 +13587,8 @@ struct VkPhysicalDeviceYcbcr2Plane444FormatsFeaturesEXT {
 }
 
 // VK_EXT_fragment_density_map2
+enum VK_EXT_FRAGMENT_DENSITY_MAP_2_SPEC_VERSION = 1;
+enum VK_EXT_FRAGMENT_DENSITY_MAP_2_EXTENSION_NAME = "VK_EXT_fragment_density_map2";
 struct VkPhysicalDeviceFragmentDensityMap2FeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -12912,6 +13604,8 @@ struct VkPhysicalDeviceFragmentDensityMap2PropertiesEXT {
 }
 
 // VK_QCOM_rotated_copy_commands
+enum VK_QCOM_ROTATED_COPY_COMMANDS_SPEC_VERSION = 2;
+enum VK_QCOM_ROTATED_COPY_COMMANDS_EXTENSION_NAME = "VK_QCOM_rotated_copy_commands";
 struct VkCopyCommandTransformInfoQCOM {
     VkStructureType sType;
     const(void)* pNext;
@@ -12919,9 +13613,13 @@ struct VkCopyCommandTransformInfoQCOM {
 }
 
 // VK_EXT_image_robustness
+enum VK_EXT_IMAGE_ROBUSTNESS_SPEC_VERSION = 1;
+enum VK_EXT_IMAGE_ROBUSTNESS_EXTENSION_NAME = "VK_EXT_image_robustness";
 alias VkPhysicalDeviceImageRobustnessFeaturesEXT = VkPhysicalDeviceImageRobustnessFeatures;
 
 // VK_EXT_image_compression_control
+enum VK_EXT_IMAGE_COMPRESSION_CONTROL_SPEC_VERSION = 1;
+enum VK_EXT_IMAGE_COMPRESSION_CONTROL_EXTENSION_NAME = "VK_EXT_image_compression_control";
 enum VkImageCompressionFlagBitsEXT {
     VK_IMAGE_COMPRESSION_DEFAULT_EXT = 0,
     VK_IMAGE_COMPRESSION_FIXED_RATE_DEFAULT_EXT = 0x00000001,
@@ -12977,6 +13675,8 @@ struct VkImageCompressionPropertiesEXT {
 }
 
 // VK_EXT_attachment_feedback_loop_layout
+enum VK_EXT_ATTACHMENT_FEEDBACK_LOOP_LAYOUT_SPEC_VERSION = 2;
+enum VK_EXT_ATTACHMENT_FEEDBACK_LOOP_LAYOUT_EXTENSION_NAME = "VK_EXT_attachment_feedback_loop_layout";
 struct VkPhysicalDeviceAttachmentFeedbackLoopLayoutFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -12984,6 +13684,8 @@ struct VkPhysicalDeviceAttachmentFeedbackLoopLayoutFeaturesEXT {
 }
 
 // VK_EXT_4444_formats
+enum VK_EXT_4444_FORMATS_SPEC_VERSION = 1;
+enum VK_EXT_4444_FORMATS_EXTENSION_NAME = "VK_EXT_4444_formats";
 struct VkPhysicalDevice4444FormatsFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -12992,6 +13694,8 @@ struct VkPhysicalDevice4444FormatsFeaturesEXT {
 }
 
 // VK_EXT_device_fault
+enum VK_EXT_DEVICE_FAULT_SPEC_VERSION = 2;
+enum VK_EXT_DEVICE_FAULT_EXTENSION_NAME = "VK_EXT_device_fault";
 enum VkDeviceFaultAddressTypeEXT {
     VK_DEVICE_FAULT_ADDRESS_TYPE_NONE_EXT = 0,
     VK_DEVICE_FAULT_ADDRESS_TYPE_READ_INVALID_EXT = 1,
@@ -13049,9 +13753,11 @@ struct VkDeviceFaultVendorBinaryHeaderVersionOneEXT {
     uint apiVersion;
 }
 alias PFN_vkGetDeviceFaultInfoEXT = VkResult function(VkDevice device, VkDeviceFaultCountsEXT* pFaultCounts, VkDeviceFaultInfoEXT* pFaultInfo);
-VkResult vkGetDeviceFaultInfoEXT(VkDevice device, VkDeviceFaultCountsEXT* pFaultCounts, VkDeviceFaultInfoEXT* pFaultInfo);
+__gshared PFN_vkGetDeviceFaultInfoEXT vkGetDeviceFaultInfoEXT;
 
 // VK_ARM_rasterization_order_attachment_access
+enum VK_ARM_RASTERIZATION_ORDER_ATTACHMENT_ACCESS_SPEC_VERSION = 1;
+enum VK_ARM_RASTERIZATION_ORDER_ATTACHMENT_ACCESS_EXTENSION_NAME = "VK_ARM_rasterization_order_attachment_access";
 struct VkPhysicalDeviceRasterizationOrderAttachmentAccessFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13062,6 +13768,8 @@ struct VkPhysicalDeviceRasterizationOrderAttachmentAccessFeaturesEXT {
 alias VkPhysicalDeviceRasterizationOrderAttachmentAccessFeaturesARM = VkPhysicalDeviceRasterizationOrderAttachmentAccessFeaturesEXT;
 
 // VK_EXT_rgba10x6_formats
+enum VK_EXT_RGBA10X6_FORMATS_SPEC_VERSION = 1;
+enum VK_EXT_RGBA10X6_FORMATS_EXTENSION_NAME = "VK_EXT_rgba10x6_formats";
 struct VkPhysicalDeviceRGBA10X6FormatsFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13069,6 +13777,8 @@ struct VkPhysicalDeviceRGBA10X6FormatsFeaturesEXT {
 }
 
 // VK_VALVE_mutable_descriptor_type
+enum VK_VALVE_MUTABLE_DESCRIPTOR_TYPE_SPEC_VERSION = 1;
+enum VK_VALVE_MUTABLE_DESCRIPTOR_TYPE_EXTENSION_NAME = "VK_VALVE_mutable_descriptor_type";
 struct VkPhysicalDeviceMutableDescriptorTypeFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13089,6 +13799,8 @@ struct VkMutableDescriptorTypeCreateInfoEXT {
 alias VkMutableDescriptorTypeCreateInfoVALVE = VkMutableDescriptorTypeCreateInfoEXT;
 
 // VK_EXT_vertex_input_dynamic_state
+enum VK_EXT_VERTEX_INPUT_DYNAMIC_STATE_SPEC_VERSION = 2;
+enum VK_EXT_VERTEX_INPUT_DYNAMIC_STATE_EXTENSION_NAME = "VK_EXT_vertex_input_dynamic_state";
 struct VkPhysicalDeviceVertexInputDynamicStateFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13111,9 +13823,11 @@ struct VkVertexInputAttributeDescription2EXT {
     uint offset;
 }
 alias PFN_vkCmdSetVertexInputEXT = void function(VkCommandBuffer commandBuffer, uint vertexBindingDescriptionCount, const(VkVertexInputBindingDescription2EXT)* pVertexBindingDescriptions, uint vertexAttributeDescriptionCount, const(VkVertexInputAttributeDescription2EXT)* pVertexAttributeDescriptions);
-void vkCmdSetVertexInputEXT(VkCommandBuffer commandBuffer, uint vertexBindingDescriptionCount, const(VkVertexInputBindingDescription2EXT)* pVertexBindingDescriptions, uint vertexAttributeDescriptionCount, const(VkVertexInputAttributeDescription2EXT)* pVertexAttributeDescriptions);
+__gshared PFN_vkCmdSetVertexInputEXT vkCmdSetVertexInputEXT;
 
 // VK_EXT_physical_device_drm
+enum VK_EXT_PHYSICAL_DEVICE_DRM_SPEC_VERSION = 1;
+enum VK_EXT_PHYSICAL_DEVICE_DRM_EXTENSION_NAME = "VK_EXT_physical_device_drm";
 struct VkPhysicalDeviceDrmPropertiesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13126,6 +13840,8 @@ struct VkPhysicalDeviceDrmPropertiesEXT {
 }
 
 // VK_EXT_device_address_binding_report
+enum VK_EXT_DEVICE_ADDRESS_BINDING_REPORT_SPEC_VERSION = 1;
+enum VK_EXT_DEVICE_ADDRESS_BINDING_REPORT_EXTENSION_NAME = "VK_EXT_device_address_binding_report";
 enum VkDeviceAddressBindingFlagBitsEXT {
     VK_DEVICE_ADDRESS_BINDING_INTERNAL_OBJECT_BIT_EXT = 0x00000001,
 }
@@ -13149,6 +13865,8 @@ struct VkDeviceAddressBindingCallbackDataEXT {
 }
 
 // VK_EXT_depth_clip_control
+enum VK_EXT_DEPTH_CLIP_CONTROL_SPEC_VERSION = 1;
+enum VK_EXT_DEPTH_CLIP_CONTROL_EXTENSION_NAME = "VK_EXT_depth_clip_control";
 struct VkPhysicalDeviceDepthClipControlFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13161,6 +13879,8 @@ struct VkPipelineViewportDepthClipControlCreateInfoEXT {
 }
 
 // VK_EXT_primitive_topology_list_restart
+enum VK_EXT_PRIMITIVE_TOPOLOGY_LIST_RESTART_SPEC_VERSION = 1;
+enum VK_EXT_PRIMITIVE_TOPOLOGY_LIST_RESTART_EXTENSION_NAME = "VK_EXT_primitive_topology_list_restart";
 struct VkPhysicalDevicePrimitiveTopologyListRestartFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13169,9 +13889,13 @@ struct VkPhysicalDevicePrimitiveTopologyListRestartFeaturesEXT {
 }
 
 // VK_EXT_present_mode_fifo_latest_ready
+enum VK_EXT_PRESENT_MODE_FIFO_LATEST_READY_SPEC_VERSION = 1;
+enum VK_EXT_PRESENT_MODE_FIFO_LATEST_READY_EXTENSION_NAME = "VK_EXT_present_mode_fifo_latest_ready";
 alias VkPhysicalDevicePresentModeFifoLatestReadyFeaturesEXT = VkPhysicalDevicePresentModeFifoLatestReadyFeaturesKHR;
 
 // VK_HUAWEI_subpass_shading
+enum VK_HUAWEI_SUBPASS_SHADING_SPEC_VERSION = 3;
+enum VK_HUAWEI_SUBPASS_SHADING_EXTENSION_NAME = "VK_HUAWEI_subpass_shading";
 struct VkSubpassShadingPipelineCreateInfoHUAWEI {
     VkStructureType sType;
     void* pNext;
@@ -13190,19 +13914,23 @@ struct VkPhysicalDeviceSubpassShadingPropertiesHUAWEI {
 }
 alias PFN_vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI = VkResult function(VkDevice device, VkRenderPass renderpass, VkExtent2D* pMaxWorkgroupSize);
 alias PFN_vkCmdSubpassShadingHUAWEI = void function(VkCommandBuffer commandBuffer);
-VkResult vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI(VkDevice device, VkRenderPass renderpass, VkExtent2D* pMaxWorkgroupSize);
-void vkCmdSubpassShadingHUAWEI(VkCommandBuffer commandBuffer);
+__gshared PFN_vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI;
+__gshared PFN_vkCmdSubpassShadingHUAWEI vkCmdSubpassShadingHUAWEI;
 
 // VK_HUAWEI_invocation_mask
+enum VK_HUAWEI_INVOCATION_MASK_SPEC_VERSION = 1;
+enum VK_HUAWEI_INVOCATION_MASK_EXTENSION_NAME = "VK_HUAWEI_invocation_mask";
 struct VkPhysicalDeviceInvocationMaskFeaturesHUAWEI {
     VkStructureType sType;
     void* pNext;
     VkBool32 invocationMask;
 }
 alias PFN_vkCmdBindInvocationMaskHUAWEI = void function(VkCommandBuffer commandBuffer, VkImageView imageView, VkImageLayout imageLayout);
-void vkCmdBindInvocationMaskHUAWEI(VkCommandBuffer commandBuffer, VkImageView imageView, VkImageLayout imageLayout);
+__gshared PFN_vkCmdBindInvocationMaskHUAWEI vkCmdBindInvocationMaskHUAWEI;
 
 // VK_NV_external_memory_rdma
+enum VK_NV_EXTERNAL_MEMORY_RDMA_SPEC_VERSION = 1;
+enum VK_NV_EXTERNAL_MEMORY_RDMA_EXTENSION_NAME = "VK_NV_external_memory_rdma";
 alias VkRemoteAddressNV = void;
 struct VkMemoryGetRemoteAddressInfoNV {
     VkStructureType sType;
@@ -13216,9 +13944,11 @@ struct VkPhysicalDeviceExternalMemoryRDMAFeaturesNV {
     VkBool32 externalMemoryRDMA;
 }
 alias PFN_vkGetMemoryRemoteAddressNV = VkResult function(VkDevice device, const(VkMemoryGetRemoteAddressInfoNV)* pMemoryGetRemoteAddressInfo, VkRemoteAddressNV* pAddress);
-VkResult vkGetMemoryRemoteAddressNV(VkDevice device, const(VkMemoryGetRemoteAddressInfoNV)* pMemoryGetRemoteAddressInfo, VkRemoteAddressNV* pAddress);
+__gshared PFN_vkGetMemoryRemoteAddressNV vkGetMemoryRemoteAddressNV;
 
 // VK_EXT_pipeline_properties
+enum VK_EXT_PIPELINE_PROPERTIES_SPEC_VERSION = 1;
+enum VK_EXT_PIPELINE_PROPERTIES_EXTENSION_NAME = "VK_EXT_pipeline_properties";
 alias VkPipelineInfoEXT = VkPipelineInfoKHR;
 struct VkPipelinePropertiesIdentifierEXT {
     VkStructureType sType;
@@ -13231,9 +13961,11 @@ struct VkPhysicalDevicePipelinePropertiesFeaturesEXT {
     VkBool32 pipelinePropertiesIdentifier;
 }
 alias PFN_vkGetPipelinePropertiesEXT = VkResult function(VkDevice device, const(VkPipelineInfoEXT)* pPipelineInfo, VkBaseOutStructure* pPipelineProperties);
-VkResult vkGetPipelinePropertiesEXT(VkDevice device, const(VkPipelineInfoEXT)* pPipelineInfo, VkBaseOutStructure* pPipelineProperties);
+__gshared PFN_vkGetPipelinePropertiesEXT vkGetPipelinePropertiesEXT;
 
 // VK_EXT_frame_boundary
+enum VK_EXT_FRAME_BOUNDARY_SPEC_VERSION = 1;
+enum VK_EXT_FRAME_BOUNDARY_EXTENSION_NAME = "VK_EXT_frame_boundary";
 enum VkFrameBoundaryFlagBitsEXT {
     VK_FRAME_BOUNDARY_FRAME_END_BIT_EXT = 0x00000001,
 }
@@ -13258,6 +13990,8 @@ struct VkFrameBoundaryEXT {
 }
 
 // VK_EXT_multisampled_render_to_single_sampled
+enum VK_EXT_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_SPEC_VERSION = 1;
+enum VK_EXT_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_EXTENSION_NAME = "VK_EXT_multisampled_render_to_single_sampled";
 struct VkPhysicalDeviceMultisampledRenderToSingleSampledFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13276,6 +14010,8 @@ struct VkMultisampledRenderToSingleSampledInfoEXT {
 }
 
 // VK_EXT_extended_dynamic_state2
+enum VK_EXT_EXTENDED_DYNAMIC_STATE_2_SPEC_VERSION = 1;
+enum VK_EXT_EXTENDED_DYNAMIC_STATE_2_EXTENSION_NAME = "VK_EXT_extended_dynamic_state2";
 struct VkPhysicalDeviceExtendedDynamicState2FeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13288,13 +14024,15 @@ alias PFN_vkCmdSetRasterizerDiscardEnableEXT = void function(VkCommandBuffer com
 alias PFN_vkCmdSetDepthBiasEnableEXT = void function(VkCommandBuffer commandBuffer, VkBool32 depthBiasEnable);
 alias PFN_vkCmdSetLogicOpEXT = void function(VkCommandBuffer commandBuffer, VkLogicOp logicOp);
 alias PFN_vkCmdSetPrimitiveRestartEnableEXT = void function(VkCommandBuffer commandBuffer, VkBool32 primitiveRestartEnable);
-void vkCmdSetPatchControlPointsEXT(VkCommandBuffer commandBuffer, uint patchControlPoints);
-void vkCmdSetRasterizerDiscardEnableEXT(VkCommandBuffer commandBuffer, VkBool32 rasterizerDiscardEnable);
-void vkCmdSetDepthBiasEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthBiasEnable);
-void vkCmdSetLogicOpEXT(VkCommandBuffer commandBuffer, VkLogicOp logicOp);
-void vkCmdSetPrimitiveRestartEnableEXT(VkCommandBuffer commandBuffer, VkBool32 primitiveRestartEnable);
+__gshared PFN_vkCmdSetPatchControlPointsEXT vkCmdSetPatchControlPointsEXT;
+__gshared PFN_vkCmdSetRasterizerDiscardEnableEXT vkCmdSetRasterizerDiscardEnableEXT;
+__gshared PFN_vkCmdSetDepthBiasEnableEXT vkCmdSetDepthBiasEnableEXT;
+__gshared PFN_vkCmdSetLogicOpEXT vkCmdSetLogicOpEXT;
+__gshared PFN_vkCmdSetPrimitiveRestartEnableEXT vkCmdSetPrimitiveRestartEnableEXT;
 
 // VK_EXT_color_write_enable
+enum VK_EXT_COLOR_WRITE_ENABLE_SPEC_VERSION = 1;
+enum VK_EXT_COLOR_WRITE_ENABLE_EXTENSION_NAME = "VK_EXT_color_write_enable";
 struct VkPhysicalDeviceColorWriteEnableFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13307,9 +14045,11 @@ struct VkPipelineColorWriteCreateInfoEXT {
     const(VkBool32)* pColorWriteEnables;
 }
 alias PFN_vkCmdSetColorWriteEnableEXT = void function(VkCommandBuffer commandBuffer, uint attachmentCount, const(VkBool32)* pColorWriteEnables);
-void vkCmdSetColorWriteEnableEXT(VkCommandBuffer commandBuffer, uint attachmentCount, const(VkBool32)* pColorWriteEnables);
+__gshared PFN_vkCmdSetColorWriteEnableEXT vkCmdSetColorWriteEnableEXT;
 
 // VK_EXT_primitives_generated_query
+enum VK_EXT_PRIMITIVES_GENERATED_QUERY_SPEC_VERSION = 1;
+enum VK_EXT_PRIMITIVES_GENERATED_QUERY_EXTENSION_NAME = "VK_EXT_primitives_generated_query";
 struct VkPhysicalDevicePrimitivesGeneratedQueryFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13319,10 +14059,15 @@ struct VkPhysicalDevicePrimitivesGeneratedQueryFeaturesEXT {
 }
 
 // VK_EXT_global_priority_query
+enum VK_EXT_GLOBAL_PRIORITY_QUERY_SPEC_VERSION = 1;
+enum VK_EXT_GLOBAL_PRIORITY_QUERY_EXTENSION_NAME = "VK_EXT_global_priority_query";
+alias VK_MAX_GLOBAL_PRIORITY_SIZE_EXT = VK_MAX_GLOBAL_PRIORITY_SIZE;
 alias VkPhysicalDeviceGlobalPriorityQueryFeaturesEXT = VkPhysicalDeviceGlobalPriorityQueryFeatures;
 alias VkQueueFamilyGlobalPriorityPropertiesEXT = VkQueueFamilyGlobalPriorityProperties;
 
 // VK_VALVE_video_encode_rgb_conversion
+enum VK_VALVE_VIDEO_ENCODE_RGB_CONVERSION_SPEC_VERSION = 1;
+enum VK_VALVE_VIDEO_ENCODE_RGB_CONVERSION_EXTENSION_NAME = "VK_VALVE_video_encode_rgb_conversion";
 enum VkVideoEncodeRgbModelConversionFlagBitsVALVE {
     VK_VIDEO_ENCODE_RGB_MODEL_CONVERSION_RGB_IDENTITY_BIT_VALVE = 0x00000001,
     VK_VIDEO_ENCODE_RGB_MODEL_CONVERSION_YCBCR_IDENTITY_BIT_VALVE = 0x00000002,
@@ -13369,6 +14114,8 @@ struct VkVideoEncodeSessionRgbConversionCreateInfoVALVE {
 }
 
 // VK_EXT_image_view_min_lod
+enum VK_EXT_IMAGE_VIEW_MIN_LOD_SPEC_VERSION = 1;
+enum VK_EXT_IMAGE_VIEW_MIN_LOD_EXTENSION_NAME = "VK_EXT_image_view_min_lod";
 struct VkPhysicalDeviceImageViewMinLodFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13381,6 +14128,8 @@ struct VkImageViewMinLodCreateInfoEXT {
 }
 
 // VK_EXT_multi_draw
+enum VK_EXT_MULTI_DRAW_SPEC_VERSION = 1;
+enum VK_EXT_MULTI_DRAW_EXTENSION_NAME = "VK_EXT_multi_draw";
 struct VkPhysicalDeviceMultiDrawFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13402,10 +14151,12 @@ struct VkMultiDrawIndexedInfoEXT {
 }
 alias PFN_vkCmdDrawMultiEXT = void function(VkCommandBuffer commandBuffer, uint drawCount, const(VkMultiDrawInfoEXT)* pVertexInfo, uint instanceCount, uint firstInstance, uint stride);
 alias PFN_vkCmdDrawMultiIndexedEXT = void function(VkCommandBuffer commandBuffer, uint drawCount, const(VkMultiDrawIndexedInfoEXT)* pIndexInfo, uint instanceCount, uint firstInstance, uint stride, const(int)* pVertexOffset);
-void vkCmdDrawMultiEXT(VkCommandBuffer commandBuffer, uint drawCount, const(VkMultiDrawInfoEXT)* pVertexInfo, uint instanceCount, uint firstInstance, uint stride);
-void vkCmdDrawMultiIndexedEXT(VkCommandBuffer commandBuffer, uint drawCount, const(VkMultiDrawIndexedInfoEXT)* pIndexInfo, uint instanceCount, uint firstInstance, uint stride, const(int)* pVertexOffset);
+__gshared PFN_vkCmdDrawMultiEXT vkCmdDrawMultiEXT;
+__gshared PFN_vkCmdDrawMultiIndexedEXT vkCmdDrawMultiIndexedEXT;
 
 // VK_EXT_image_2d_view_of_3d
+enum VK_EXT_IMAGE_2D_VIEW_OF_3D_SPEC_VERSION = 1;
+enum VK_EXT_IMAGE_2D_VIEW_OF_3D_EXTENSION_NAME = "VK_EXT_image_2d_view_of_3d";
 struct VkPhysicalDeviceImage2DViewOf3DFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13414,6 +14165,8 @@ struct VkPhysicalDeviceImage2DViewOf3DFeaturesEXT {
 }
 
 // VK_EXT_shader_tile_image
+enum VK_EXT_SHADER_TILE_IMAGE_SPEC_VERSION = 1;
+enum VK_EXT_SHADER_TILE_IMAGE_EXTENSION_NAME = "VK_EXT_shader_tile_image";
 struct VkPhysicalDeviceShaderTileImageFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13430,7 +14183,9 @@ struct VkPhysicalDeviceShaderTileImagePropertiesEXT {
 }
 
 // VK_EXT_opacity_micromap
-alias VkMicromapEXT = ulong;
+enum VK_EXT_OPACITY_MICROMAP_SPEC_VERSION = 2;
+enum VK_EXT_OPACITY_MICROMAP_EXTENSION_NAME = "VK_EXT_opacity_micromap";
+struct VkMicromapEXT_handle; alias VkMicromapEXT = VkMicromapEXT_handle*;
 enum VkMicromapTypeEXT {
     VK_MICROMAP_TYPE_OPACITY_MICROMAP_EXT = 0,
     VK_MICROMAP_TYPE_DISPLACEMENT_MICROMAP_NV = 1000397000,
@@ -13585,22 +14340,28 @@ alias PFN_vkCmdCopyMemoryToMicromapEXT = void function(VkCommandBuffer commandBu
 alias PFN_vkCmdWriteMicromapsPropertiesEXT = void function(VkCommandBuffer commandBuffer, uint micromapCount, const(VkMicromapEXT)* pMicromaps, VkQueryType queryType, VkQueryPool queryPool, uint firstQuery);
 alias PFN_vkGetDeviceMicromapCompatibilityEXT = void function(VkDevice device, const(VkMicromapVersionInfoEXT)* pVersionInfo, VkAccelerationStructureCompatibilityKHR* pCompatibility);
 alias PFN_vkGetMicromapBuildSizesEXT = void function(VkDevice device, VkAccelerationStructureBuildTypeKHR buildType, const(VkMicromapBuildInfoEXT)* pBuildInfo, VkMicromapBuildSizesInfoEXT* pSizeInfo);
-VkResult vkCreateMicromapEXT(VkDevice device, const(VkMicromapCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkMicromapEXT* pMicromap);
-void vkDestroyMicromapEXT(VkDevice device, VkMicromapEXT micromap, const(VkAllocationCallbacks)* pAllocator);
-void vkCmdBuildMicromapsEXT(VkCommandBuffer commandBuffer, uint infoCount, const(VkMicromapBuildInfoEXT)* pInfos);
-VkResult vkBuildMicromapsEXT(VkDevice device, VkDeferredOperationKHR deferredOperation, uint infoCount, const(VkMicromapBuildInfoEXT)* pInfos);
-VkResult vkCopyMicromapEXT(VkDevice device, VkDeferredOperationKHR deferredOperation, const(VkCopyMicromapInfoEXT)* pInfo);
-VkResult vkCopyMicromapToMemoryEXT(VkDevice device, VkDeferredOperationKHR deferredOperation, const(VkCopyMicromapToMemoryInfoEXT)* pInfo);
-VkResult vkCopyMemoryToMicromapEXT(VkDevice device, VkDeferredOperationKHR deferredOperation, const(VkCopyMemoryToMicromapInfoEXT)* pInfo);
-VkResult vkWriteMicromapsPropertiesEXT(VkDevice device, uint micromapCount, const(VkMicromapEXT)* pMicromaps, VkQueryType queryType, size_t dataSize, void* pData, size_t stride);
-void vkCmdCopyMicromapEXT(VkCommandBuffer commandBuffer, const(VkCopyMicromapInfoEXT)* pInfo);
-void vkCmdCopyMicromapToMemoryEXT(VkCommandBuffer commandBuffer, const(VkCopyMicromapToMemoryInfoEXT)* pInfo);
-void vkCmdCopyMemoryToMicromapEXT(VkCommandBuffer commandBuffer, const(VkCopyMemoryToMicromapInfoEXT)* pInfo);
-void vkCmdWriteMicromapsPropertiesEXT(VkCommandBuffer commandBuffer, uint micromapCount, const(VkMicromapEXT)* pMicromaps, VkQueryType queryType, VkQueryPool queryPool, uint firstQuery);
-void vkGetDeviceMicromapCompatibilityEXT(VkDevice device, const(VkMicromapVersionInfoEXT)* pVersionInfo, VkAccelerationStructureCompatibilityKHR* pCompatibility);
-void vkGetMicromapBuildSizesEXT(VkDevice device, VkAccelerationStructureBuildTypeKHR buildType, const(VkMicromapBuildInfoEXT)* pBuildInfo, VkMicromapBuildSizesInfoEXT* pSizeInfo);
+__gshared PFN_vkCreateMicromapEXT vkCreateMicromapEXT;
+__gshared PFN_vkDestroyMicromapEXT vkDestroyMicromapEXT;
+__gshared PFN_vkCmdBuildMicromapsEXT vkCmdBuildMicromapsEXT;
+__gshared PFN_vkBuildMicromapsEXT vkBuildMicromapsEXT;
+__gshared PFN_vkCopyMicromapEXT vkCopyMicromapEXT;
+__gshared PFN_vkCopyMicromapToMemoryEXT vkCopyMicromapToMemoryEXT;
+__gshared PFN_vkCopyMemoryToMicromapEXT vkCopyMemoryToMicromapEXT;
+__gshared PFN_vkWriteMicromapsPropertiesEXT vkWriteMicromapsPropertiesEXT;
+__gshared PFN_vkCmdCopyMicromapEXT vkCmdCopyMicromapEXT;
+__gshared PFN_vkCmdCopyMicromapToMemoryEXT vkCmdCopyMicromapToMemoryEXT;
+__gshared PFN_vkCmdCopyMemoryToMicromapEXT vkCmdCopyMemoryToMicromapEXT;
+__gshared PFN_vkCmdWriteMicromapsPropertiesEXT vkCmdWriteMicromapsPropertiesEXT;
+__gshared PFN_vkGetDeviceMicromapCompatibilityEXT vkGetDeviceMicromapCompatibilityEXT;
+__gshared PFN_vkGetMicromapBuildSizesEXT vkGetMicromapBuildSizesEXT;
+
+// VK_EXT_load_store_op_none
+enum VK_EXT_LOAD_STORE_OP_NONE_SPEC_VERSION = 1;
+enum VK_EXT_LOAD_STORE_OP_NONE_EXTENSION_NAME = "VK_EXT_load_store_op_none";
 
 // VK_HUAWEI_cluster_culling_shader
+enum VK_HUAWEI_CLUSTER_CULLING_SHADER_SPEC_VERSION = 3;
+enum VK_HUAWEI_CLUSTER_CULLING_SHADER_EXTENSION_NAME = "VK_HUAWEI_cluster_culling_shader";
 struct VkPhysicalDeviceClusterCullingShaderFeaturesHUAWEI {
     VkStructureType sType;
     void* pNext;
@@ -13622,10 +14383,12 @@ struct VkPhysicalDeviceClusterCullingShaderVrsFeaturesHUAWEI {
 }
 alias PFN_vkCmdDrawClusterHUAWEI = void function(VkCommandBuffer commandBuffer, uint groupCountX, uint groupCountY, uint groupCountZ);
 alias PFN_vkCmdDrawClusterIndirectHUAWEI = void function(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset);
-void vkCmdDrawClusterHUAWEI(VkCommandBuffer commandBuffer, uint groupCountX, uint groupCountY, uint groupCountZ);
-void vkCmdDrawClusterIndirectHUAWEI(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset);
+__gshared PFN_vkCmdDrawClusterHUAWEI vkCmdDrawClusterHUAWEI;
+__gshared PFN_vkCmdDrawClusterIndirectHUAWEI vkCmdDrawClusterIndirectHUAWEI;
 
 // VK_EXT_border_color_swizzle
+enum VK_EXT_BORDER_COLOR_SWIZZLE_SPEC_VERSION = 1;
+enum VK_EXT_BORDER_COLOR_SWIZZLE_EXTENSION_NAME = "VK_EXT_border_color_swizzle";
 struct VkPhysicalDeviceBorderColorSwizzleFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13640,15 +14403,19 @@ struct VkSamplerBorderColorComponentMappingCreateInfoEXT {
 }
 
 // VK_EXT_pageable_device_local_memory
+enum VK_EXT_PAGEABLE_DEVICE_LOCAL_MEMORY_SPEC_VERSION = 1;
+enum VK_EXT_PAGEABLE_DEVICE_LOCAL_MEMORY_EXTENSION_NAME = "VK_EXT_pageable_device_local_memory";
 struct VkPhysicalDevicePageableDeviceLocalMemoryFeaturesEXT {
     VkStructureType sType;
     void* pNext;
     VkBool32 pageableDeviceLocalMemory;
 }
 alias PFN_vkSetDeviceMemoryPriorityEXT = void function(VkDevice device, VkDeviceMemory memory, float priority);
-void vkSetDeviceMemoryPriorityEXT(VkDevice device, VkDeviceMemory memory, float priority);
+__gshared PFN_vkSetDeviceMemoryPriorityEXT vkSetDeviceMemoryPriorityEXT;
 
 // VK_ARM_shader_core_properties
+enum VK_ARM_SHADER_CORE_PROPERTIES_SPEC_VERSION = 1;
+enum VK_ARM_SHADER_CORE_PROPERTIES_EXTENSION_NAME = "VK_ARM_shader_core_properties";
 struct VkPhysicalDeviceShaderCorePropertiesARM {
     VkStructureType sType;
     void* pNext;
@@ -13658,7 +14425,9 @@ struct VkPhysicalDeviceShaderCorePropertiesARM {
 }
 
 // VK_ARM_scheduling_controls
-enum VkPhysicalDeviceSchedulingControlsFlagBitsARM {
+enum VK_ARM_SCHEDULING_CONTROLS_SPEC_VERSION = 1;
+enum VK_ARM_SCHEDULING_CONTROLS_EXTENSION_NAME = "VK_ARM_scheduling_controls";
+enum VkPhysicalDeviceSchedulingControlsFlagBitsARM : ulong {
     VK_PHYSICAL_DEVICE_SCHEDULING_CONTROLS_SHADER_CORE_COUNT_ARM = 0x00000001,
 }
 alias VkPhysicalDeviceSchedulingControlsFlagsARM = VkFlags64;
@@ -13679,6 +14448,9 @@ struct VkPhysicalDeviceSchedulingControlsPropertiesARM {
 }
 
 // VK_EXT_image_sliced_view_of_3d
+enum VK_EXT_IMAGE_SLICED_VIEW_OF_3D_SPEC_VERSION = 1;
+enum VK_EXT_IMAGE_SLICED_VIEW_OF_3D_EXTENSION_NAME = "VK_EXT_image_sliced_view_of_3d";
+enum VK_REMAINING_3D_SLICES_EXT = ~0U;
 struct VkPhysicalDeviceImageSlicedViewOf3DFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13692,6 +14464,8 @@ struct VkImageViewSlicedCreateInfoEXT {
 }
 
 // VK_VALVE_descriptor_set_host_mapping
+enum VK_VALVE_DESCRIPTOR_SET_HOST_MAPPING_SPEC_VERSION = 1;
+enum VK_VALVE_DESCRIPTOR_SET_HOST_MAPPING_EXTENSION_NAME = "VK_VALVE_descriptor_set_host_mapping";
 struct VkPhysicalDeviceDescriptorSetHostMappingFeaturesVALVE {
     VkStructureType sType;
     void* pNext;
@@ -13711,13 +14485,17 @@ struct VkDescriptorSetLayoutHostMappingInfoVALVE {
 }
 alias PFN_vkGetDescriptorSetLayoutHostMappingInfoVALVE = void function(VkDevice device, const(VkDescriptorSetBindingReferenceVALVE)* pBindingReference, VkDescriptorSetLayoutHostMappingInfoVALVE* pHostMapping);
 alias PFN_vkGetDescriptorSetHostMappingVALVE = void function(VkDevice device, VkDescriptorSet descriptorSet, void** ppData);
-void vkGetDescriptorSetLayoutHostMappingInfoVALVE(VkDevice device, const(VkDescriptorSetBindingReferenceVALVE)* pBindingReference, VkDescriptorSetLayoutHostMappingInfoVALVE* pHostMapping);
-void vkGetDescriptorSetHostMappingVALVE(VkDevice device, VkDescriptorSet descriptorSet, void** ppData);
+__gshared PFN_vkGetDescriptorSetLayoutHostMappingInfoVALVE vkGetDescriptorSetLayoutHostMappingInfoVALVE;
+__gshared PFN_vkGetDescriptorSetHostMappingVALVE vkGetDescriptorSetHostMappingVALVE;
 
 // VK_EXT_depth_clamp_zero_one
+enum VK_EXT_DEPTH_CLAMP_ZERO_ONE_SPEC_VERSION = 1;
+enum VK_EXT_DEPTH_CLAMP_ZERO_ONE_EXTENSION_NAME = "VK_EXT_depth_clamp_zero_one";
 alias VkPhysicalDeviceDepthClampZeroOneFeaturesEXT = VkPhysicalDeviceDepthClampZeroOneFeaturesKHR;
 
 // VK_EXT_non_seamless_cube_map
+enum VK_EXT_NON_SEAMLESS_CUBE_MAP_SPEC_VERSION = 1;
+enum VK_EXT_NON_SEAMLESS_CUBE_MAP_EXTENSION_NAME = "VK_EXT_non_seamless_cube_map";
 struct VkPhysicalDeviceNonSeamlessCubeMapFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13725,6 +14503,8 @@ struct VkPhysicalDeviceNonSeamlessCubeMapFeaturesEXT {
 }
 
 // VK_ARM_render_pass_striped
+enum VK_ARM_RENDER_PASS_STRIPED_SPEC_VERSION = 1;
+enum VK_ARM_RENDER_PASS_STRIPED_EXTENSION_NAME = "VK_ARM_render_pass_striped";
 struct VkPhysicalDeviceRenderPassStripedFeaturesARM {
     VkStructureType sType;
     void* pNext;
@@ -13755,6 +14535,8 @@ struct VkRenderPassStripeSubmitInfoARM {
 }
 
 // VK_QCOM_fragment_density_map_offset
+enum VK_QCOM_FRAGMENT_DENSITY_MAP_OFFSET_SPEC_VERSION = 3;
+enum VK_QCOM_FRAGMENT_DENSITY_MAP_OFFSET_EXTENSION_NAME = "VK_QCOM_fragment_density_map_offset";
 struct VkPhysicalDeviceFragmentDensityMapOffsetFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13776,6 +14558,8 @@ struct VkRenderPassFragmentDensityMapOffsetEndInfoEXT {
 alias VkSubpassFragmentDensityMapOffsetEndInfoQCOM = VkRenderPassFragmentDensityMapOffsetEndInfoEXT;
 
 // VK_NV_copy_memory_indirect
+enum VK_NV_COPY_MEMORY_INDIRECT_SPEC_VERSION = 1;
+enum VK_NV_COPY_MEMORY_INDIRECT_EXTENSION_NAME = "VK_NV_copy_memory_indirect";
 alias VkCopyMemoryIndirectCommandNV = VkCopyMemoryIndirectCommandKHR;
 alias VkCopyMemoryToImageIndirectCommandNV = VkCopyMemoryToImageIndirectCommandKHR;
 struct VkPhysicalDeviceCopyMemoryIndirectFeaturesNV {
@@ -13786,11 +14570,13 @@ struct VkPhysicalDeviceCopyMemoryIndirectFeaturesNV {
 alias VkPhysicalDeviceCopyMemoryIndirectPropertiesNV = VkPhysicalDeviceCopyMemoryIndirectPropertiesKHR;
 alias PFN_vkCmdCopyMemoryIndirectNV = void function(VkCommandBuffer commandBuffer, VkDeviceAddress copyBufferAddress, uint copyCount, uint stride);
 alias PFN_vkCmdCopyMemoryToImageIndirectNV = void function(VkCommandBuffer commandBuffer, VkDeviceAddress copyBufferAddress, uint copyCount, uint stride, VkImage dstImage, VkImageLayout dstImageLayout, const(VkImageSubresourceLayers)* pImageSubresources);
-void vkCmdCopyMemoryIndirectNV(VkCommandBuffer commandBuffer, VkDeviceAddress copyBufferAddress, uint copyCount, uint stride);
-void vkCmdCopyMemoryToImageIndirectNV(VkCommandBuffer commandBuffer, VkDeviceAddress copyBufferAddress, uint copyCount, uint stride, VkImage dstImage, VkImageLayout dstImageLayout, const(VkImageSubresourceLayers)* pImageSubresources);
+__gshared PFN_vkCmdCopyMemoryIndirectNV vkCmdCopyMemoryIndirectNV;
+__gshared PFN_vkCmdCopyMemoryToImageIndirectNV vkCmdCopyMemoryToImageIndirectNV;
 
 // VK_NV_memory_decompression
-enum VkMemoryDecompressionMethodFlagBitsEXT {
+enum VK_NV_MEMORY_DECOMPRESSION_SPEC_VERSION = 1;
+enum VK_NV_MEMORY_DECOMPRESSION_EXTENSION_NAME = "VK_NV_memory_decompression";
+enum VkMemoryDecompressionMethodFlagBitsEXT : ulong {
     VK_MEMORY_DECOMPRESSION_METHOD_GDEFLATE_1_0_BIT_EXT = 0x00000001,
     VK_MEMORY_DECOMPRESSION_METHOD_GDEFLATE_1_0_BIT_NV = VK_MEMORY_DECOMPRESSION_METHOD_GDEFLATE_1_0_BIT_EXT,
 }
@@ -13819,10 +14605,12 @@ struct VkPhysicalDeviceMemoryDecompressionPropertiesEXT {
 alias VkPhysicalDeviceMemoryDecompressionPropertiesNV = VkPhysicalDeviceMemoryDecompressionPropertiesEXT;
 alias PFN_vkCmdDecompressMemoryNV = void function(VkCommandBuffer commandBuffer, uint decompressRegionCount, const(VkDecompressMemoryRegionNV)* pDecompressMemoryRegions);
 alias PFN_vkCmdDecompressMemoryIndirectCountNV = void function(VkCommandBuffer commandBuffer, VkDeviceAddress indirectCommandsAddress, VkDeviceAddress indirectCommandsCountAddress, uint stride);
-void vkCmdDecompressMemoryNV(VkCommandBuffer commandBuffer, uint decompressRegionCount, const(VkDecompressMemoryRegionNV)* pDecompressMemoryRegions);
-void vkCmdDecompressMemoryIndirectCountNV(VkCommandBuffer commandBuffer, VkDeviceAddress indirectCommandsAddress, VkDeviceAddress indirectCommandsCountAddress, uint stride);
+__gshared PFN_vkCmdDecompressMemoryNV vkCmdDecompressMemoryNV;
+__gshared PFN_vkCmdDecompressMemoryIndirectCountNV vkCmdDecompressMemoryIndirectCountNV;
 
 // VK_NV_device_generated_commands_compute
+enum VK_NV_DEVICE_GENERATED_COMMANDS_COMPUTE_SPEC_VERSION = 2;
+enum VK_NV_DEVICE_GENERATED_COMMANDS_COMPUTE_EXTENSION_NAME = "VK_NV_device_generated_commands_compute";
 struct VkPhysicalDeviceDeviceGeneratedCommandsComputeFeaturesNV {
     VkStructureType sType;
     void* pNext;
@@ -13849,11 +14637,13 @@ struct VkBindPipelineIndirectCommandNV {
 alias PFN_vkGetPipelineIndirectMemoryRequirementsNV = void function(VkDevice device, const(VkComputePipelineCreateInfo)* pCreateInfo, VkMemoryRequirements2* pMemoryRequirements);
 alias PFN_vkCmdUpdatePipelineIndirectBufferNV = void function(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipeline pipeline);
 alias PFN_vkGetPipelineIndirectDeviceAddressNV = VkDeviceAddress function(VkDevice device, const(VkPipelineIndirectDeviceAddressInfoNV)* pInfo);
-void vkGetPipelineIndirectMemoryRequirementsNV(VkDevice device, const(VkComputePipelineCreateInfo)* pCreateInfo, VkMemoryRequirements2* pMemoryRequirements);
-void vkCmdUpdatePipelineIndirectBufferNV(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, VkPipeline pipeline);
-VkDeviceAddress vkGetPipelineIndirectDeviceAddressNV(VkDevice device, const(VkPipelineIndirectDeviceAddressInfoNV)* pInfo);
+__gshared PFN_vkGetPipelineIndirectMemoryRequirementsNV vkGetPipelineIndirectMemoryRequirementsNV;
+__gshared PFN_vkCmdUpdatePipelineIndirectBufferNV vkCmdUpdatePipelineIndirectBufferNV;
+__gshared PFN_vkGetPipelineIndirectDeviceAddressNV vkGetPipelineIndirectDeviceAddressNV;
 
 // VK_NV_ray_tracing_linear_swept_spheres
+enum VK_NV_RAY_TRACING_LINEAR_SWEPT_SPHERES_SPEC_VERSION = 1;
+enum VK_NV_RAY_TRACING_LINEAR_SWEPT_SPHERES_EXTENSION_NAME = "VK_NV_ray_tracing_linear_swept_spheres";
 enum VkRayTracingLssIndexingModeNV {
     VK_RAY_TRACING_LSS_INDEXING_MODE_LIST_NV = 0,
     VK_RAY_TRACING_LSS_INDEXING_MODE_SUCCESSIVE_NV = 1,
@@ -13898,13 +14688,21 @@ struct VkAccelerationStructureGeometrySpheresDataNV {
 }
 
 // VK_NV_linear_color_attachment
+enum VK_NV_LINEAR_COLOR_ATTACHMENT_SPEC_VERSION = 1;
+enum VK_NV_LINEAR_COLOR_ATTACHMENT_EXTENSION_NAME = "VK_NV_linear_color_attachment";
 struct VkPhysicalDeviceLinearColorAttachmentFeaturesNV {
     VkStructureType sType;
     void* pNext;
     VkBool32 linearColorAttachment;
 }
 
+// VK_GOOGLE_surfaceless_query
+enum VK_GOOGLE_SURFACELESS_QUERY_SPEC_VERSION = 2;
+enum VK_GOOGLE_SURFACELESS_QUERY_EXTENSION_NAME = "VK_GOOGLE_surfaceless_query";
+
 // VK_EXT_image_compression_control_swapchain
+enum VK_EXT_IMAGE_COMPRESSION_CONTROL_SWAPCHAIN_SPEC_VERSION = 1;
+enum VK_EXT_IMAGE_COMPRESSION_CONTROL_SWAPCHAIN_EXTENSION_NAME = "VK_EXT_image_compression_control_swapchain";
 struct VkPhysicalDeviceImageCompressionControlSwapchainFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13912,6 +14710,8 @@ struct VkPhysicalDeviceImageCompressionControlSwapchainFeaturesEXT {
 }
 
 // VK_QCOM_image_processing
+enum VK_QCOM_IMAGE_PROCESSING_SPEC_VERSION = 1;
+enum VK_QCOM_IMAGE_PROCESSING_EXTENSION_NAME = "VK_QCOM_image_processing";
 struct VkImageViewSampleWeightCreateInfoQCOM {
     VkStructureType sType;
     const(void)* pNext;
@@ -13936,6 +14736,8 @@ struct VkPhysicalDeviceImageProcessingPropertiesQCOM {
 }
 
 // VK_EXT_nested_command_buffer
+enum VK_EXT_NESTED_COMMAND_BUFFER_SPEC_VERSION = 1;
+enum VK_EXT_NESTED_COMMAND_BUFFER_EXTENSION_NAME = "VK_EXT_nested_command_buffer";
 struct VkPhysicalDeviceNestedCommandBufferFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -13950,6 +14752,8 @@ struct VkPhysicalDeviceNestedCommandBufferPropertiesEXT {
 }
 
 // VK_EXT_external_memory_acquire_unmodified
+enum VK_EXT_EXTERNAL_MEMORY_ACQUIRE_UNMODIFIED_SPEC_VERSION = 1;
+enum VK_EXT_EXTERNAL_MEMORY_ACQUIRE_UNMODIFIED_EXTENSION_NAME = "VK_EXT_external_memory_acquire_unmodified";
 struct VkExternalMemoryAcquireUnmodifiedEXT {
     VkStructureType sType;
     const(void)* pNext;
@@ -13957,6 +14761,8 @@ struct VkExternalMemoryAcquireUnmodifiedEXT {
 }
 
 // VK_EXT_extended_dynamic_state3
+enum VK_EXT_EXTENDED_DYNAMIC_STATE_3_SPEC_VERSION = 2;
+enum VK_EXT_EXTENDED_DYNAMIC_STATE_3_EXTENSION_NAME = "VK_EXT_extended_dynamic_state3";
 struct VkPhysicalDeviceExtendedDynamicState3FeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -14043,39 +14849,41 @@ alias PFN_vkCmdSetCoverageModulationTableNV = void function(VkCommandBuffer comm
 alias PFN_vkCmdSetShadingRateImageEnableNV = void function(VkCommandBuffer commandBuffer, VkBool32 shadingRateImageEnable);
 alias PFN_vkCmdSetRepresentativeFragmentTestEnableNV = void function(VkCommandBuffer commandBuffer, VkBool32 representativeFragmentTestEnable);
 alias PFN_vkCmdSetCoverageReductionModeNV = void function(VkCommandBuffer commandBuffer, VkCoverageReductionModeNV coverageReductionMode);
-void vkCmdSetDepthClampEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthClampEnable);
-void vkCmdSetPolygonModeEXT(VkCommandBuffer commandBuffer, VkPolygonMode polygonMode);
-void vkCmdSetRasterizationSamplesEXT(VkCommandBuffer commandBuffer, VkSampleCountFlagBits rasterizationSamples);
-void vkCmdSetSampleMaskEXT(VkCommandBuffer commandBuffer, VkSampleCountFlagBits samples, const(VkSampleMask)* pSampleMask);
-void vkCmdSetAlphaToCoverageEnableEXT(VkCommandBuffer commandBuffer, VkBool32 alphaToCoverageEnable);
-void vkCmdSetAlphaToOneEnableEXT(VkCommandBuffer commandBuffer, VkBool32 alphaToOneEnable);
-void vkCmdSetLogicOpEnableEXT(VkCommandBuffer commandBuffer, VkBool32 logicOpEnable);
-void vkCmdSetColorBlendEnableEXT(VkCommandBuffer commandBuffer, uint firstAttachment, uint attachmentCount, const(VkBool32)* pColorBlendEnables);
-void vkCmdSetColorBlendEquationEXT(VkCommandBuffer commandBuffer, uint firstAttachment, uint attachmentCount, const(VkColorBlendEquationEXT)* pColorBlendEquations);
-void vkCmdSetColorWriteMaskEXT(VkCommandBuffer commandBuffer, uint firstAttachment, uint attachmentCount, const(VkColorComponentFlags)* pColorWriteMasks);
-void vkCmdSetTessellationDomainOriginEXT(VkCommandBuffer commandBuffer, VkTessellationDomainOrigin domainOrigin);
-void vkCmdSetRasterizationStreamEXT(VkCommandBuffer commandBuffer, uint rasterizationStream);
-void vkCmdSetConservativeRasterizationModeEXT(VkCommandBuffer commandBuffer, VkConservativeRasterizationModeEXT conservativeRasterizationMode);
-void vkCmdSetExtraPrimitiveOverestimationSizeEXT(VkCommandBuffer commandBuffer, float extraPrimitiveOverestimationSize);
-void vkCmdSetDepthClipEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthClipEnable);
-void vkCmdSetSampleLocationsEnableEXT(VkCommandBuffer commandBuffer, VkBool32 sampleLocationsEnable);
-void vkCmdSetColorBlendAdvancedEXT(VkCommandBuffer commandBuffer, uint firstAttachment, uint attachmentCount, const(VkColorBlendAdvancedEXT)* pColorBlendAdvanced);
-void vkCmdSetProvokingVertexModeEXT(VkCommandBuffer commandBuffer, VkProvokingVertexModeEXT provokingVertexMode);
-void vkCmdSetLineRasterizationModeEXT(VkCommandBuffer commandBuffer, VkLineRasterizationModeEXT lineRasterizationMode);
-void vkCmdSetLineStippleEnableEXT(VkCommandBuffer commandBuffer, VkBool32 stippledLineEnable);
-void vkCmdSetDepthClipNegativeOneToOneEXT(VkCommandBuffer commandBuffer, VkBool32 negativeOneToOne);
-void vkCmdSetViewportWScalingEnableNV(VkCommandBuffer commandBuffer, VkBool32 viewportWScalingEnable);
-void vkCmdSetViewportSwizzleNV(VkCommandBuffer commandBuffer, uint firstViewport, uint viewportCount, const(VkViewportSwizzleNV)* pViewportSwizzles);
-void vkCmdSetCoverageToColorEnableNV(VkCommandBuffer commandBuffer, VkBool32 coverageToColorEnable);
-void vkCmdSetCoverageToColorLocationNV(VkCommandBuffer commandBuffer, uint coverageToColorLocation);
-void vkCmdSetCoverageModulationModeNV(VkCommandBuffer commandBuffer, VkCoverageModulationModeNV coverageModulationMode);
-void vkCmdSetCoverageModulationTableEnableNV(VkCommandBuffer commandBuffer, VkBool32 coverageModulationTableEnable);
-void vkCmdSetCoverageModulationTableNV(VkCommandBuffer commandBuffer, uint coverageModulationTableCount, const(float)* pCoverageModulationTable);
-void vkCmdSetShadingRateImageEnableNV(VkCommandBuffer commandBuffer, VkBool32 shadingRateImageEnable);
-void vkCmdSetRepresentativeFragmentTestEnableNV(VkCommandBuffer commandBuffer, VkBool32 representativeFragmentTestEnable);
-void vkCmdSetCoverageReductionModeNV(VkCommandBuffer commandBuffer, VkCoverageReductionModeNV coverageReductionMode);
+__gshared PFN_vkCmdSetDepthClampEnableEXT vkCmdSetDepthClampEnableEXT;
+__gshared PFN_vkCmdSetPolygonModeEXT vkCmdSetPolygonModeEXT;
+__gshared PFN_vkCmdSetRasterizationSamplesEXT vkCmdSetRasterizationSamplesEXT;
+__gshared PFN_vkCmdSetSampleMaskEXT vkCmdSetSampleMaskEXT;
+__gshared PFN_vkCmdSetAlphaToCoverageEnableEXT vkCmdSetAlphaToCoverageEnableEXT;
+__gshared PFN_vkCmdSetAlphaToOneEnableEXT vkCmdSetAlphaToOneEnableEXT;
+__gshared PFN_vkCmdSetLogicOpEnableEXT vkCmdSetLogicOpEnableEXT;
+__gshared PFN_vkCmdSetColorBlendEnableEXT vkCmdSetColorBlendEnableEXT;
+__gshared PFN_vkCmdSetColorBlendEquationEXT vkCmdSetColorBlendEquationEXT;
+__gshared PFN_vkCmdSetColorWriteMaskEXT vkCmdSetColorWriteMaskEXT;
+__gshared PFN_vkCmdSetTessellationDomainOriginEXT vkCmdSetTessellationDomainOriginEXT;
+__gshared PFN_vkCmdSetRasterizationStreamEXT vkCmdSetRasterizationStreamEXT;
+__gshared PFN_vkCmdSetConservativeRasterizationModeEXT vkCmdSetConservativeRasterizationModeEXT;
+__gshared PFN_vkCmdSetExtraPrimitiveOverestimationSizeEXT vkCmdSetExtraPrimitiveOverestimationSizeEXT;
+__gshared PFN_vkCmdSetDepthClipEnableEXT vkCmdSetDepthClipEnableEXT;
+__gshared PFN_vkCmdSetSampleLocationsEnableEXT vkCmdSetSampleLocationsEnableEXT;
+__gshared PFN_vkCmdSetColorBlendAdvancedEXT vkCmdSetColorBlendAdvancedEXT;
+__gshared PFN_vkCmdSetProvokingVertexModeEXT vkCmdSetProvokingVertexModeEXT;
+__gshared PFN_vkCmdSetLineRasterizationModeEXT vkCmdSetLineRasterizationModeEXT;
+__gshared PFN_vkCmdSetLineStippleEnableEXT vkCmdSetLineStippleEnableEXT;
+__gshared PFN_vkCmdSetDepthClipNegativeOneToOneEXT vkCmdSetDepthClipNegativeOneToOneEXT;
+__gshared PFN_vkCmdSetViewportWScalingEnableNV vkCmdSetViewportWScalingEnableNV;
+__gshared PFN_vkCmdSetViewportSwizzleNV vkCmdSetViewportSwizzleNV;
+__gshared PFN_vkCmdSetCoverageToColorEnableNV vkCmdSetCoverageToColorEnableNV;
+__gshared PFN_vkCmdSetCoverageToColorLocationNV vkCmdSetCoverageToColorLocationNV;
+__gshared PFN_vkCmdSetCoverageModulationModeNV vkCmdSetCoverageModulationModeNV;
+__gshared PFN_vkCmdSetCoverageModulationTableEnableNV vkCmdSetCoverageModulationTableEnableNV;
+__gshared PFN_vkCmdSetCoverageModulationTableNV vkCmdSetCoverageModulationTableNV;
+__gshared PFN_vkCmdSetShadingRateImageEnableNV vkCmdSetShadingRateImageEnableNV;
+__gshared PFN_vkCmdSetRepresentativeFragmentTestEnableNV vkCmdSetRepresentativeFragmentTestEnableNV;
+__gshared PFN_vkCmdSetCoverageReductionModeNV vkCmdSetCoverageReductionModeNV;
 
 // VK_EXT_subpass_merge_feedback
+enum VK_EXT_SUBPASS_MERGE_FEEDBACK_SPEC_VERSION = 2;
+enum VK_EXT_SUBPASS_MERGE_FEEDBACK_EXTENSION_NAME = "VK_EXT_subpass_merge_feedback";
 enum VkSubpassMergeStatusEXT {
     VK_SUBPASS_MERGE_STATUS_MERGED_EXT = 0,
     VK_SUBPASS_MERGE_STATUS_DISALLOWED_EXT = 1,
@@ -14122,6 +14930,8 @@ struct VkRenderPassSubpassFeedbackCreateInfoEXT {
 }
 
 // VK_LUNARG_direct_driver_loading
+enum VK_LUNARG_DIRECT_DRIVER_LOADING_SPEC_VERSION = 1;
+enum VK_LUNARG_DIRECT_DRIVER_LOADING_EXTENSION_NAME = "VK_LUNARG_direct_driver_loading";
 enum VkDirectDriverLoadingModeLUNARG {
     VK_DIRECT_DRIVER_LOADING_MODE_EXCLUSIVE_LUNARG = 0,
     VK_DIRECT_DRIVER_LOADING_MODE_INCLUSIVE_LUNARG = 1,
@@ -14143,18 +14953,20 @@ struct VkDirectDriverLoadingListLUNARG {
 }
 
 // VK_ARM_tensors
-alias VkTensorARM = ulong;
-alias VkTensorViewARM = ulong;
-enum VkTensorCreateFlagBitsARM {
+enum VK_ARM_TENSORS_SPEC_VERSION = 1;
+enum VK_ARM_TENSORS_EXTENSION_NAME = "VK_ARM_tensors";
+struct VkTensorARM_handle; alias VkTensorARM = VkTensorARM_handle*;
+struct VkTensorViewARM_handle; alias VkTensorViewARM = VkTensorViewARM_handle*;
+enum VkTensorCreateFlagBitsARM : ulong {
     VK_TENSOR_CREATE_MUTABLE_FORMAT_BIT_ARM = 0x00000001,
     VK_TENSOR_CREATE_PROTECTED_BIT_ARM = 0x00000002,
     VK_TENSOR_CREATE_RESERVED_3_BIT_ARM = 0x00000008,
     VK_TENSOR_CREATE_DESCRIPTOR_BUFFER_CAPTURE_REPLAY_BIT_ARM = 0x00000004,
 }
-enum VkTensorViewCreateFlagBitsARM {
+enum VkTensorViewCreateFlagBitsARM : ulong {
     VK_TENSOR_VIEW_CREATE_DESCRIPTOR_BUFFER_CAPTURE_REPLAY_BIT_ARM = 0x00000001,
 }
-enum VkTensorUsageFlagBitsARM {
+enum VkTensorUsageFlagBitsARM : ulong {
     VK_TENSOR_USAGE_SHADER_BIT_ARM = 0x00000002,
     VK_TENSOR_USAGE_TRANSFER_SRC_BIT_ARM = 0x00000004,
     VK_TENSOR_USAGE_TRANSFER_DST_BIT_ARM = 0x00000008,
@@ -14349,19 +15161,22 @@ alias PFN_vkCmdCopyTensorARM = void function(VkCommandBuffer commandBuffer, cons
 alias PFN_vkGetPhysicalDeviceExternalTensorPropertiesARM = void function(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceExternalTensorInfoARM)* pExternalTensorInfo, VkExternalTensorPropertiesARM* pExternalTensorProperties);
 alias PFN_vkGetTensorOpaqueCaptureDescriptorDataARM = VkResult function(VkDevice device, const(VkTensorCaptureDescriptorDataInfoARM)* pInfo, void* pData);
 alias PFN_vkGetTensorViewOpaqueCaptureDescriptorDataARM = VkResult function(VkDevice device, const(VkTensorViewCaptureDescriptorDataInfoARM)* pInfo, void* pData);
-VkResult vkCreateTensorARM(VkDevice device, const(VkTensorCreateInfoARM)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkTensorARM* pTensor);
-void vkDestroyTensorARM(VkDevice device, VkTensorARM tensor, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkCreateTensorViewARM(VkDevice device, const(VkTensorViewCreateInfoARM)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkTensorViewARM* pView);
-void vkDestroyTensorViewARM(VkDevice device, VkTensorViewARM tensorView, const(VkAllocationCallbacks)* pAllocator);
-void vkGetTensorMemoryRequirementsARM(VkDevice device, const(VkTensorMemoryRequirementsInfoARM)* pInfo, VkMemoryRequirements2* pMemoryRequirements);
-VkResult vkBindTensorMemoryARM(VkDevice device, uint bindInfoCount, const(VkBindTensorMemoryInfoARM)* pBindInfos);
-void vkGetDeviceTensorMemoryRequirementsARM(VkDevice device, const(VkDeviceTensorMemoryRequirementsARM)* pInfo, VkMemoryRequirements2* pMemoryRequirements);
-void vkCmdCopyTensorARM(VkCommandBuffer commandBuffer, const(VkCopyTensorInfoARM)* pCopyTensorInfo);
-void vkGetPhysicalDeviceExternalTensorPropertiesARM(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceExternalTensorInfoARM)* pExternalTensorInfo, VkExternalTensorPropertiesARM* pExternalTensorProperties);
-VkResult vkGetTensorOpaqueCaptureDescriptorDataARM(VkDevice device, const(VkTensorCaptureDescriptorDataInfoARM)* pInfo, void* pData);
-VkResult vkGetTensorViewOpaqueCaptureDescriptorDataARM(VkDevice device, const(VkTensorViewCaptureDescriptorDataInfoARM)* pInfo, void* pData);
+__gshared PFN_vkCreateTensorARM vkCreateTensorARM;
+__gshared PFN_vkDestroyTensorARM vkDestroyTensorARM;
+__gshared PFN_vkCreateTensorViewARM vkCreateTensorViewARM;
+__gshared PFN_vkDestroyTensorViewARM vkDestroyTensorViewARM;
+__gshared PFN_vkGetTensorMemoryRequirementsARM vkGetTensorMemoryRequirementsARM;
+__gshared PFN_vkBindTensorMemoryARM vkBindTensorMemoryARM;
+__gshared PFN_vkGetDeviceTensorMemoryRequirementsARM vkGetDeviceTensorMemoryRequirementsARM;
+__gshared PFN_vkCmdCopyTensorARM vkCmdCopyTensorARM;
+__gshared PFN_vkGetPhysicalDeviceExternalTensorPropertiesARM vkGetPhysicalDeviceExternalTensorPropertiesARM;
+__gshared PFN_vkGetTensorOpaqueCaptureDescriptorDataARM vkGetTensorOpaqueCaptureDescriptorDataARM;
+__gshared PFN_vkGetTensorViewOpaqueCaptureDescriptorDataARM vkGetTensorViewOpaqueCaptureDescriptorDataARM;
 
 // VK_EXT_shader_module_identifier
+enum VK_MAX_SHADER_MODULE_IDENTIFIER_SIZE_EXT = 32;
+enum VK_EXT_SHADER_MODULE_IDENTIFIER_SPEC_VERSION = 1;
+enum VK_EXT_SHADER_MODULE_IDENTIFIER_EXTENSION_NAME = "VK_EXT_shader_module_identifier";
 struct VkPhysicalDeviceShaderModuleIdentifierFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -14386,11 +15201,17 @@ struct VkShaderModuleIdentifierEXT {
 }
 alias PFN_vkGetShaderModuleIdentifierEXT = void function(VkDevice device, VkShaderModule shaderModule, VkShaderModuleIdentifierEXT* pIdentifier);
 alias PFN_vkGetShaderModuleCreateInfoIdentifierEXT = void function(VkDevice device, const(VkShaderModuleCreateInfo)* pCreateInfo, VkShaderModuleIdentifierEXT* pIdentifier);
-void vkGetShaderModuleIdentifierEXT(VkDevice device, VkShaderModule shaderModule, VkShaderModuleIdentifierEXT* pIdentifier);
-void vkGetShaderModuleCreateInfoIdentifierEXT(VkDevice device, const(VkShaderModuleCreateInfo)* pCreateInfo, VkShaderModuleIdentifierEXT* pIdentifier);
+__gshared PFN_vkGetShaderModuleIdentifierEXT vkGetShaderModuleIdentifierEXT;
+__gshared PFN_vkGetShaderModuleCreateInfoIdentifierEXT vkGetShaderModuleCreateInfoIdentifierEXT;
+
+// VK_EXT_rasterization_order_attachment_access
+enum VK_EXT_RASTERIZATION_ORDER_ATTACHMENT_ACCESS_SPEC_VERSION = 1;
+enum VK_EXT_RASTERIZATION_ORDER_ATTACHMENT_ACCESS_EXTENSION_NAME = "VK_EXT_rasterization_order_attachment_access";
 
 // VK_NV_optical_flow
-alias VkOpticalFlowSessionNV = ulong;
+enum VK_NV_OPTICAL_FLOW_SPEC_VERSION = 1;
+enum VK_NV_OPTICAL_FLOW_EXTENSION_NAME = "VK_NV_optical_flow";
+struct VkOpticalFlowSessionNV_handle; alias VkOpticalFlowSessionNV = VkOpticalFlowSessionNV_handle*;
 enum VkOpticalFlowGridSizeFlagBitsNV {
     VK_OPTICAL_FLOW_GRID_SIZE_UNKNOWN_NV = 0,
     VK_OPTICAL_FLOW_GRID_SIZE_1X1_BIT_NV = 0x00000001,
@@ -14499,13 +15320,15 @@ alias PFN_vkCreateOpticalFlowSessionNV = VkResult function(VkDevice device, cons
 alias PFN_vkDestroyOpticalFlowSessionNV = void function(VkDevice device, VkOpticalFlowSessionNV session, const(VkAllocationCallbacks)* pAllocator);
 alias PFN_vkBindOpticalFlowSessionImageNV = VkResult function(VkDevice device, VkOpticalFlowSessionNV session, VkOpticalFlowSessionBindingPointNV bindingPoint, VkImageView view, VkImageLayout layout);
 alias PFN_vkCmdOpticalFlowExecuteNV = void function(VkCommandBuffer commandBuffer, VkOpticalFlowSessionNV session, const(VkOpticalFlowExecuteInfoNV)* pExecuteInfo);
-VkResult vkGetPhysicalDeviceOpticalFlowImageFormatsNV(VkPhysicalDevice physicalDevice, const(VkOpticalFlowImageFormatInfoNV)* pOpticalFlowImageFormatInfo, uint* pFormatCount, VkOpticalFlowImageFormatPropertiesNV* pImageFormatProperties);
-VkResult vkCreateOpticalFlowSessionNV(VkDevice device, const(VkOpticalFlowSessionCreateInfoNV)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkOpticalFlowSessionNV* pSession);
-void vkDestroyOpticalFlowSessionNV(VkDevice device, VkOpticalFlowSessionNV session, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkBindOpticalFlowSessionImageNV(VkDevice device, VkOpticalFlowSessionNV session, VkOpticalFlowSessionBindingPointNV bindingPoint, VkImageView view, VkImageLayout layout);
-void vkCmdOpticalFlowExecuteNV(VkCommandBuffer commandBuffer, VkOpticalFlowSessionNV session, const(VkOpticalFlowExecuteInfoNV)* pExecuteInfo);
+__gshared PFN_vkGetPhysicalDeviceOpticalFlowImageFormatsNV vkGetPhysicalDeviceOpticalFlowImageFormatsNV;
+__gshared PFN_vkCreateOpticalFlowSessionNV vkCreateOpticalFlowSessionNV;
+__gshared PFN_vkDestroyOpticalFlowSessionNV vkDestroyOpticalFlowSessionNV;
+__gshared PFN_vkBindOpticalFlowSessionImageNV vkBindOpticalFlowSessionImageNV;
+__gshared PFN_vkCmdOpticalFlowExecuteNV vkCmdOpticalFlowExecuteNV;
 
 // VK_EXT_legacy_dithering
+enum VK_EXT_LEGACY_DITHERING_SPEC_VERSION = 2;
+enum VK_EXT_LEGACY_DITHERING_EXTENSION_NAME = "VK_EXT_legacy_dithering";
 struct VkPhysicalDeviceLegacyDitheringFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -14513,9 +15336,13 @@ struct VkPhysicalDeviceLegacyDitheringFeaturesEXT {
 }
 
 // VK_EXT_pipeline_protected_access
+enum VK_EXT_PIPELINE_PROTECTED_ACCESS_SPEC_VERSION = 1;
+enum VK_EXT_PIPELINE_PROTECTED_ACCESS_EXTENSION_NAME = "VK_EXT_pipeline_protected_access";
 alias VkPhysicalDevicePipelineProtectedAccessFeaturesEXT = VkPhysicalDevicePipelineProtectedAccessFeatures;
 
 // VK_AMD_anti_lag
+enum VK_AMD_ANTI_LAG_SPEC_VERSION = 1;
+enum VK_AMD_ANTI_LAG_EXTENSION_NAME = "VK_AMD_anti_lag";
 enum VkAntiLagModeAMD {
     VK_ANTI_LAG_MODE_DRIVER_CONTROL_AMD = 0,
     VK_ANTI_LAG_MODE_ON_AMD = 1,
@@ -14544,10 +15371,12 @@ struct VkAntiLagDataAMD {
     const(VkAntiLagPresentationInfoAMD)* pPresentationInfo;
 }
 alias PFN_vkAntiLagUpdateAMD = void function(VkDevice device, const(VkAntiLagDataAMD)* pData);
-void vkAntiLagUpdateAMD(VkDevice device, const(VkAntiLagDataAMD)* pData);
+__gshared PFN_vkAntiLagUpdateAMD vkAntiLagUpdateAMD;
 
 // VK_EXT_shader_object
-alias VkShaderEXT = ulong;
+enum VK_EXT_SHADER_OBJECT_SPEC_VERSION = 1;
+enum VK_EXT_SHADER_OBJECT_EXTENSION_NAME = "VK_EXT_shader_object";
+struct VkShaderEXT_handle; alias VkShaderEXT = VkShaderEXT_handle*;
 enum VkShaderCreateFlagBitsEXT {
     VK_SHADER_CREATE_LINK_STAGE_BIT_EXT = 0x00000001,
     VK_SHADER_CREATE_RESERVED_17_BIT_IMG = 0x00020000,
@@ -14613,13 +15442,15 @@ alias PFN_vkDestroyShaderEXT = void function(VkDevice device, VkShaderEXT shader
 alias PFN_vkGetShaderBinaryDataEXT = VkResult function(VkDevice device, VkShaderEXT shader, size_t* pDataSize, void* pData);
 alias PFN_vkCmdBindShadersEXT = void function(VkCommandBuffer commandBuffer, uint stageCount, const(VkShaderStageFlagBits)* pStages, const(VkShaderEXT)* pShaders);
 alias PFN_vkCmdSetDepthClampRangeEXT = void function(VkCommandBuffer commandBuffer, VkDepthClampModeEXT depthClampMode, const(VkDepthClampRangeEXT)* pDepthClampRange);
-VkResult vkCreateShadersEXT(VkDevice device, uint createInfoCount, const(VkShaderCreateInfoEXT)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator, VkShaderEXT* pShaders);
-void vkDestroyShaderEXT(VkDevice device, VkShaderEXT shader, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkGetShaderBinaryDataEXT(VkDevice device, VkShaderEXT shader, size_t* pDataSize, void* pData);
-void vkCmdBindShadersEXT(VkCommandBuffer commandBuffer, uint stageCount, const(VkShaderStageFlagBits)* pStages, const(VkShaderEXT)* pShaders);
-void vkCmdSetDepthClampRangeEXT(VkCommandBuffer commandBuffer, VkDepthClampModeEXT depthClampMode, const(VkDepthClampRangeEXT)* pDepthClampRange);
+__gshared PFN_vkCreateShadersEXT vkCreateShadersEXT;
+__gshared PFN_vkDestroyShaderEXT vkDestroyShaderEXT;
+__gshared PFN_vkGetShaderBinaryDataEXT vkGetShaderBinaryDataEXT;
+__gshared PFN_vkCmdBindShadersEXT vkCmdBindShadersEXT;
+__gshared PFN_vkCmdSetDepthClampRangeEXT vkCmdSetDepthClampRangeEXT;
 
 // VK_QCOM_tile_properties
+enum VK_QCOM_TILE_PROPERTIES_SPEC_VERSION = 1;
+enum VK_QCOM_TILE_PROPERTIES_EXTENSION_NAME = "VK_QCOM_tile_properties";
 struct VkPhysicalDeviceTilePropertiesFeaturesQCOM {
     VkStructureType sType;
     void* pNext;
@@ -14634,10 +15465,12 @@ struct VkTilePropertiesQCOM {
 }
 alias PFN_vkGetFramebufferTilePropertiesQCOM = VkResult function(VkDevice device, VkFramebuffer framebuffer, uint* pPropertiesCount, VkTilePropertiesQCOM* pProperties);
 alias PFN_vkGetDynamicRenderingTilePropertiesQCOM = VkResult function(VkDevice device, const(VkRenderingInfo)* pRenderingInfo, VkTilePropertiesQCOM* pProperties);
-VkResult vkGetFramebufferTilePropertiesQCOM(VkDevice device, VkFramebuffer framebuffer, uint* pPropertiesCount, VkTilePropertiesQCOM* pProperties);
-VkResult vkGetDynamicRenderingTilePropertiesQCOM(VkDevice device, const(VkRenderingInfo)* pRenderingInfo, VkTilePropertiesQCOM* pProperties);
+__gshared PFN_vkGetFramebufferTilePropertiesQCOM vkGetFramebufferTilePropertiesQCOM;
+__gshared PFN_vkGetDynamicRenderingTilePropertiesQCOM vkGetDynamicRenderingTilePropertiesQCOM;
 
 // VK_SEC_amigo_profiling
+enum VK_SEC_AMIGO_PROFILING_SPEC_VERSION = 1;
+enum VK_SEC_AMIGO_PROFILING_EXTENSION_NAME = "VK_SEC_amigo_profiling";
 struct VkPhysicalDeviceAmigoProfilingFeaturesSEC {
     VkStructureType sType;
     void* pNext;
@@ -14651,6 +15484,8 @@ struct VkAmigoProfilingSubmitInfoSEC {
 }
 
 // VK_QCOM_multiview_per_view_viewports
+enum VK_QCOM_MULTIVIEW_PER_VIEW_VIEWPORTS_SPEC_VERSION = 1;
+enum VK_QCOM_MULTIVIEW_PER_VIEW_VIEWPORTS_EXTENSION_NAME = "VK_QCOM_multiview_per_view_viewports";
 struct VkPhysicalDeviceMultiviewPerViewViewportsFeaturesQCOM {
     VkStructureType sType;
     void* pNext;
@@ -14658,6 +15493,8 @@ struct VkPhysicalDeviceMultiviewPerViewViewportsFeaturesQCOM {
 }
 
 // VK_NV_ray_tracing_invocation_reorder
+enum VK_NV_RAY_TRACING_INVOCATION_REORDER_SPEC_VERSION = 1;
+enum VK_NV_RAY_TRACING_INVOCATION_REORDER_EXTENSION_NAME = "VK_NV_ray_tracing_invocation_reorder";
 enum VkRayTracingInvocationReorderModeEXT {
     VK_RAY_TRACING_INVOCATION_REORDER_MODE_NONE_EXT = 0,
     VK_RAY_TRACING_INVOCATION_REORDER_MODE_REORDER_EXT = 1,
@@ -14677,6 +15514,8 @@ struct VkPhysicalDeviceRayTracingInvocationReorderFeaturesNV {
 }
 
 // VK_NV_cooperative_vector
+enum VK_NV_COOPERATIVE_VECTOR_SPEC_VERSION = 4;
+enum VK_NV_COOPERATIVE_VECTOR_EXTENSION_NAME = "VK_NV_cooperative_vector";
 enum VkCooperativeVectorMatrixLayoutNV {
     VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_ROW_MAJOR_NV = 0,
     VK_COOPERATIVE_VECTOR_MATRIX_LAYOUT_COLUMN_MAJOR_NV = 1,
@@ -14726,11 +15565,13 @@ struct VkConvertCooperativeVectorMatrixInfoNV {
 alias PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesNV = VkResult function(VkPhysicalDevice physicalDevice, uint* pPropertyCount, VkCooperativeVectorPropertiesNV* pProperties);
 alias PFN_vkConvertCooperativeVectorMatrixNV = VkResult function(VkDevice device, const(VkConvertCooperativeVectorMatrixInfoNV)* pInfo);
 alias PFN_vkCmdConvertCooperativeVectorMatrixNV = void function(VkCommandBuffer commandBuffer, uint infoCount, const(VkConvertCooperativeVectorMatrixInfoNV)* pInfos);
-VkResult vkGetPhysicalDeviceCooperativeVectorPropertiesNV(VkPhysicalDevice physicalDevice, uint* pPropertyCount, VkCooperativeVectorPropertiesNV* pProperties);
-VkResult vkConvertCooperativeVectorMatrixNV(VkDevice device, const(VkConvertCooperativeVectorMatrixInfoNV)* pInfo);
-void vkCmdConvertCooperativeVectorMatrixNV(VkCommandBuffer commandBuffer, uint infoCount, const(VkConvertCooperativeVectorMatrixInfoNV)* pInfos);
+__gshared PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesNV vkGetPhysicalDeviceCooperativeVectorPropertiesNV;
+__gshared PFN_vkConvertCooperativeVectorMatrixNV vkConvertCooperativeVectorMatrixNV;
+__gshared PFN_vkCmdConvertCooperativeVectorMatrixNV vkCmdConvertCooperativeVectorMatrixNV;
 
 // VK_NV_extended_sparse_address_space
+enum VK_NV_EXTENDED_SPARSE_ADDRESS_SPACE_SPEC_VERSION = 1;
+enum VK_NV_EXTENDED_SPARSE_ADDRESS_SPACE_EXTENSION_NAME = "VK_NV_extended_sparse_address_space";
 struct VkPhysicalDeviceExtendedSparseAddressSpaceFeaturesNV {
     VkStructureType sType;
     void* pNext;
@@ -14744,7 +15585,13 @@ struct VkPhysicalDeviceExtendedSparseAddressSpacePropertiesNV {
     VkBufferUsageFlags extendedSparseBufferUsageFlags;
 }
 
+// VK_EXT_mutable_descriptor_type
+enum VK_EXT_MUTABLE_DESCRIPTOR_TYPE_SPEC_VERSION = 1;
+enum VK_EXT_MUTABLE_DESCRIPTOR_TYPE_EXTENSION_NAME = "VK_EXT_mutable_descriptor_type";
+
 // VK_EXT_legacy_vertex_attributes
+enum VK_EXT_LEGACY_VERTEX_ATTRIBUTES_SPEC_VERSION = 1;
+enum VK_EXT_LEGACY_VERTEX_ATTRIBUTES_EXTENSION_NAME = "VK_EXT_legacy_vertex_attributes";
 struct VkPhysicalDeviceLegacyVertexAttributesFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -14757,6 +15604,8 @@ struct VkPhysicalDeviceLegacyVertexAttributesPropertiesEXT {
 }
 
 // VK_EXT_layer_settings
+enum VK_EXT_LAYER_SETTINGS_SPEC_VERSION = 2;
+enum VK_EXT_LAYER_SETTINGS_EXTENSION_NAME = "VK_EXT_layer_settings";
 enum VkLayerSettingTypeEXT {
     VK_LAYER_SETTING_TYPE_BOOL32_EXT = 0,
     VK_LAYER_SETTING_TYPE_INT32_EXT = 1,
@@ -14782,6 +15631,8 @@ struct VkLayerSettingsCreateInfoEXT {
 }
 
 // VK_ARM_shader_core_builtins
+enum VK_ARM_SHADER_CORE_BUILTINS_SPEC_VERSION = 2;
+enum VK_ARM_SHADER_CORE_BUILTINS_EXTENSION_NAME = "VK_ARM_shader_core_builtins";
 struct VkPhysicalDeviceShaderCoreBuiltinsFeaturesARM {
     VkStructureType sType;
     void* pNext;
@@ -14796,6 +15647,8 @@ struct VkPhysicalDeviceShaderCoreBuiltinsPropertiesARM {
 }
 
 // VK_EXT_pipeline_library_group_handles
+enum VK_EXT_PIPELINE_LIBRARY_GROUP_HANDLES_SPEC_VERSION = 1;
+enum VK_EXT_PIPELINE_LIBRARY_GROUP_HANDLES_EXTENSION_NAME = "VK_EXT_pipeline_library_group_handles";
 struct VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -14803,6 +15656,8 @@ struct VkPhysicalDevicePipelineLibraryGroupHandlesFeaturesEXT {
 }
 
 // VK_EXT_dynamic_rendering_unused_attachments
+enum VK_EXT_DYNAMIC_RENDERING_UNUSED_ATTACHMENTS_SPEC_VERSION = 1;
+enum VK_EXT_DYNAMIC_RENDERING_UNUSED_ATTACHMENTS_EXTENSION_NAME = "VK_EXT_dynamic_rendering_unused_attachments";
 struct VkPhysicalDeviceDynamicRenderingUnusedAttachmentsFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -14810,6 +15665,8 @@ struct VkPhysicalDeviceDynamicRenderingUnusedAttachmentsFeaturesEXT {
 }
 
 // VK_NV_low_latency2
+enum VK_NV_LOW_LATENCY_2_SPEC_VERSION = 2;
+enum VK_NV_LOW_LATENCY_2_EXTENSION_NAME = "VK_NV_low_latency2";
 enum VkLatencyMarkerNV {
     VK_LATENCY_MARKER_SIMULATION_START_NV = 0,
     VK_LATENCY_MARKER_SIMULATION_END_NV = 1,
@@ -14897,28 +15754,32 @@ alias PFN_vkLatencySleepNV = VkResult function(VkDevice device, VkSwapchainKHR s
 alias PFN_vkSetLatencyMarkerNV = void function(VkDevice device, VkSwapchainKHR swapchain, const(VkSetLatencyMarkerInfoNV)* pLatencyMarkerInfo);
 alias PFN_vkGetLatencyTimingsNV = void function(VkDevice device, VkSwapchainKHR swapchain, VkGetLatencyMarkerInfoNV* pLatencyMarkerInfo);
 alias PFN_vkQueueNotifyOutOfBandNV = void function(VkQueue queue, const(VkOutOfBandQueueTypeInfoNV)* pQueueTypeInfo);
-VkResult vkSetLatencySleepModeNV(VkDevice device, VkSwapchainKHR swapchain, const(VkLatencySleepModeInfoNV)* pSleepModeInfo);
-VkResult vkLatencySleepNV(VkDevice device, VkSwapchainKHR swapchain, const(VkLatencySleepInfoNV)* pSleepInfo);
-void vkSetLatencyMarkerNV(VkDevice device, VkSwapchainKHR swapchain, const(VkSetLatencyMarkerInfoNV)* pLatencyMarkerInfo);
-void vkGetLatencyTimingsNV(VkDevice device, VkSwapchainKHR swapchain, VkGetLatencyMarkerInfoNV* pLatencyMarkerInfo);
-void vkQueueNotifyOutOfBandNV(VkQueue queue, const(VkOutOfBandQueueTypeInfoNV)* pQueueTypeInfo);
+__gshared PFN_vkSetLatencySleepModeNV vkSetLatencySleepModeNV;
+__gshared PFN_vkLatencySleepNV vkLatencySleepNV;
+__gshared PFN_vkSetLatencyMarkerNV vkSetLatencyMarkerNV;
+__gshared PFN_vkGetLatencyTimingsNV vkGetLatencyTimingsNV;
+__gshared PFN_vkQueueNotifyOutOfBandNV vkQueueNotifyOutOfBandNV;
 
 // VK_ARM_data_graph
-alias VkDataGraphPipelineSessionARM = ulong;
+enum VK_MAX_PHYSICAL_DEVICE_DATA_GRAPH_OPERATION_SET_NAME_SIZE_ARM = 128;
+enum VK_ARM_DATA_GRAPH_SPEC_VERSION = 1;
+enum VK_ARM_DATA_GRAPH_EXTENSION_NAME = "VK_ARM_data_graph";
+struct VkDataGraphPipelineSessionARM_handle; alias VkDataGraphPipelineSessionARM = VkDataGraphPipelineSessionARM_handle*;
 enum VkDataGraphPipelineSessionBindPointARM {
     VK_DATA_GRAPH_PIPELINE_SESSION_BIND_POINT_TRANSIENT_ARM = 0,
 }
 enum VkDataGraphPipelineSessionBindPointTypeARM {
     VK_DATA_GRAPH_PIPELINE_SESSION_BIND_POINT_TYPE_MEMORY_ARM = 0,
 }
-enum VkDataGraphPipelineSessionCreateFlagBitsARM {
+enum VkDataGraphPipelineSessionCreateFlagBitsARM : ulong {
     VK_DATA_GRAPH_PIPELINE_SESSION_CREATE_PROTECTED_BIT_ARM = 0x00000001,
 }
 enum VkDataGraphPipelinePropertyARM {
     VK_DATA_GRAPH_PIPELINE_PROPERTY_CREATION_LOG_ARM = 0,
     VK_DATA_GRAPH_PIPELINE_PROPERTY_IDENTIFIER_ARM = 1,
 }
-enum VkDataGraphPipelineDispatchFlagBitsARM {
+enum VkDataGraphPipelineDispatchFlagBitsARM : ulong {
+    _None = 0,
 }
 enum VkPhysicalDeviceDataGraphProcessingEngineTypeARM {
     VK_PHYSICAL_DEVICE_DATA_GRAPH_PROCESSING_ENGINE_TYPE_DEFAULT_ARM = 0,
@@ -15085,19 +15946,21 @@ alias PFN_vkGetDataGraphPipelineAvailablePropertiesARM = VkResult function(VkDev
 alias PFN_vkGetDataGraphPipelinePropertiesARM = VkResult function(VkDevice device, const(VkDataGraphPipelineInfoARM)* pPipelineInfo, uint propertiesCount, VkDataGraphPipelinePropertyQueryResultARM* pProperties);
 alias PFN_vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM = VkResult function(VkPhysicalDevice physicalDevice, uint queueFamilyIndex, uint* pQueueFamilyDataGraphPropertyCount, VkQueueFamilyDataGraphPropertiesARM* pQueueFamilyDataGraphProperties);
 alias PFN_vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM = void function(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceQueueFamilyDataGraphProcessingEngineInfoARM)* pQueueFamilyDataGraphProcessingEngineInfo, VkQueueFamilyDataGraphProcessingEnginePropertiesARM* pQueueFamilyDataGraphProcessingEngineProperties);
-VkResult vkCreateDataGraphPipelinesARM(VkDevice device, VkDeferredOperationKHR deferredOperation, VkPipelineCache pipelineCache, uint createInfoCount, const(VkDataGraphPipelineCreateInfoARM)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator, VkPipeline* pPipelines);
-VkResult vkCreateDataGraphPipelineSessionARM(VkDevice device, const(VkDataGraphPipelineSessionCreateInfoARM)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkDataGraphPipelineSessionARM* pSession);
-VkResult vkGetDataGraphPipelineSessionBindPointRequirementsARM(VkDevice device, const(VkDataGraphPipelineSessionBindPointRequirementsInfoARM)* pInfo, uint* pBindPointRequirementCount, VkDataGraphPipelineSessionBindPointRequirementARM* pBindPointRequirements);
-void vkGetDataGraphPipelineSessionMemoryRequirementsARM(VkDevice device, const(VkDataGraphPipelineSessionMemoryRequirementsInfoARM)* pInfo, VkMemoryRequirements2* pMemoryRequirements);
-VkResult vkBindDataGraphPipelineSessionMemoryARM(VkDevice device, uint bindInfoCount, const(VkBindDataGraphPipelineSessionMemoryInfoARM)* pBindInfos);
-void vkDestroyDataGraphPipelineSessionARM(VkDevice device, VkDataGraphPipelineSessionARM session, const(VkAllocationCallbacks)* pAllocator);
-void vkCmdDispatchDataGraphARM(VkCommandBuffer commandBuffer, VkDataGraphPipelineSessionARM session, const(VkDataGraphPipelineDispatchInfoARM)* pInfo);
-VkResult vkGetDataGraphPipelineAvailablePropertiesARM(VkDevice device, const(VkDataGraphPipelineInfoARM)* pPipelineInfo, uint* pPropertiesCount, VkDataGraphPipelinePropertyARM* pProperties);
-VkResult vkGetDataGraphPipelinePropertiesARM(VkDevice device, const(VkDataGraphPipelineInfoARM)* pPipelineInfo, uint propertiesCount, VkDataGraphPipelinePropertyQueryResultARM* pProperties);
-VkResult vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM(VkPhysicalDevice physicalDevice, uint queueFamilyIndex, uint* pQueueFamilyDataGraphPropertyCount, VkQueueFamilyDataGraphPropertiesARM* pQueueFamilyDataGraphProperties);
-void vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM(VkPhysicalDevice physicalDevice, const(VkPhysicalDeviceQueueFamilyDataGraphProcessingEngineInfoARM)* pQueueFamilyDataGraphProcessingEngineInfo, VkQueueFamilyDataGraphProcessingEnginePropertiesARM* pQueueFamilyDataGraphProcessingEngineProperties);
+__gshared PFN_vkCreateDataGraphPipelinesARM vkCreateDataGraphPipelinesARM;
+__gshared PFN_vkCreateDataGraphPipelineSessionARM vkCreateDataGraphPipelineSessionARM;
+__gshared PFN_vkGetDataGraphPipelineSessionBindPointRequirementsARM vkGetDataGraphPipelineSessionBindPointRequirementsARM;
+__gshared PFN_vkGetDataGraphPipelineSessionMemoryRequirementsARM vkGetDataGraphPipelineSessionMemoryRequirementsARM;
+__gshared PFN_vkBindDataGraphPipelineSessionMemoryARM vkBindDataGraphPipelineSessionMemoryARM;
+__gshared PFN_vkDestroyDataGraphPipelineSessionARM vkDestroyDataGraphPipelineSessionARM;
+__gshared PFN_vkCmdDispatchDataGraphARM vkCmdDispatchDataGraphARM;
+__gshared PFN_vkGetDataGraphPipelineAvailablePropertiesARM vkGetDataGraphPipelineAvailablePropertiesARM;
+__gshared PFN_vkGetDataGraphPipelinePropertiesARM vkGetDataGraphPipelinePropertiesARM;
+__gshared PFN_vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM;
+__gshared PFN_vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM;
 
 // VK_QCOM_multiview_per_view_render_areas
+enum VK_QCOM_MULTIVIEW_PER_VIEW_RENDER_AREAS_SPEC_VERSION = 1;
+enum VK_QCOM_MULTIVIEW_PER_VIEW_RENDER_AREAS_EXTENSION_NAME = "VK_QCOM_multiview_per_view_render_areas";
 struct VkPhysicalDeviceMultiviewPerViewRenderAreasFeaturesQCOM {
     VkStructureType sType;
     void* pNext;
@@ -15111,6 +15974,8 @@ struct VkMultiviewPerViewRenderAreasRenderPassBeginInfoQCOM {
 }
 
 // VK_NV_per_stage_descriptor_set
+enum VK_NV_PER_STAGE_DESCRIPTOR_SET_SPEC_VERSION = 1;
+enum VK_NV_PER_STAGE_DESCRIPTOR_SET_EXTENSION_NAME = "VK_NV_per_stage_descriptor_set";
 struct VkPhysicalDevicePerStageDescriptorSetFeaturesNV {
     VkStructureType sType;
     void* pNext;
@@ -15119,6 +15984,8 @@ struct VkPhysicalDevicePerStageDescriptorSetFeaturesNV {
 }
 
 // VK_QCOM_image_processing2
+enum VK_QCOM_IMAGE_PROCESSING_2_SPEC_VERSION = 1;
+enum VK_QCOM_IMAGE_PROCESSING_2_EXTENSION_NAME = "VK_QCOM_image_processing2";
 enum VkBlockMatchWindowCompareModeQCOM {
     VK_BLOCK_MATCH_WINDOW_COMPARE_MODE_MIN_QCOM = 0,
     VK_BLOCK_MATCH_WINDOW_COMPARE_MODE_MAX_QCOM = 1,
@@ -15141,6 +16008,8 @@ struct VkSamplerBlockMatchWindowCreateInfoQCOM {
 }
 
 // VK_QCOM_filter_cubic_weights
+enum VK_QCOM_FILTER_CUBIC_WEIGHTS_SPEC_VERSION = 1;
+enum VK_QCOM_FILTER_CUBIC_WEIGHTS_EXTENSION_NAME = "VK_QCOM_filter_cubic_weights";
 enum VkCubicFilterWeightsQCOM {
     VK_CUBIC_FILTER_WEIGHTS_CATMULL_ROM_QCOM = 0,
     VK_CUBIC_FILTER_WEIGHTS_ZERO_TANGENT_CARDINAL_QCOM = 1,
@@ -15164,6 +16033,8 @@ struct VkBlitImageCubicWeightsInfoQCOM {
 }
 
 // VK_QCOM_ycbcr_degamma
+enum VK_QCOM_YCBCR_DEGAMMA_SPEC_VERSION = 1;
+enum VK_QCOM_YCBCR_DEGAMMA_EXTENSION_NAME = "VK_QCOM_ycbcr_degamma";
 struct VkPhysicalDeviceYcbcrDegammaFeaturesQCOM {
     VkStructureType sType;
     void* pNext;
@@ -15177,6 +16048,8 @@ struct VkSamplerYcbcrConversionYcbcrDegammaCreateInfoQCOM {
 }
 
 // VK_QCOM_filter_cubic_clamp
+enum VK_QCOM_FILTER_CUBIC_CLAMP_SPEC_VERSION = 1;
+enum VK_QCOM_FILTER_CUBIC_CLAMP_EXTENSION_NAME = "VK_QCOM_filter_cubic_clamp";
 struct VkPhysicalDeviceCubicClampFeaturesQCOM {
     VkStructureType sType;
     void* pNext;
@@ -15184,15 +16057,19 @@ struct VkPhysicalDeviceCubicClampFeaturesQCOM {
 }
 
 // VK_EXT_attachment_feedback_loop_dynamic_state
+enum VK_EXT_ATTACHMENT_FEEDBACK_LOOP_DYNAMIC_STATE_SPEC_VERSION = 1;
+enum VK_EXT_ATTACHMENT_FEEDBACK_LOOP_DYNAMIC_STATE_EXTENSION_NAME = "VK_EXT_attachment_feedback_loop_dynamic_state";
 struct VkPhysicalDeviceAttachmentFeedbackLoopDynamicStateFeaturesEXT {
     VkStructureType sType;
     void* pNext;
     VkBool32 attachmentFeedbackLoopDynamicState;
 }
 alias PFN_vkCmdSetAttachmentFeedbackLoopEnableEXT = void function(VkCommandBuffer commandBuffer, VkImageAspectFlags aspectMask);
-void vkCmdSetAttachmentFeedbackLoopEnableEXT(VkCommandBuffer commandBuffer, VkImageAspectFlags aspectMask);
+__gshared PFN_vkCmdSetAttachmentFeedbackLoopEnableEXT vkCmdSetAttachmentFeedbackLoopEnableEXT;
 
 // VK_MSFT_layered_driver
+enum VK_MSFT_LAYERED_DRIVER_SPEC_VERSION = 1;
+enum VK_MSFT_LAYERED_DRIVER_EXTENSION_NAME = "VK_MSFT_layered_driver";
 enum VkLayeredDriverUnderlyingApiMSFT {
     VK_LAYERED_DRIVER_UNDERLYING_API_NONE_MSFT = 0,
     VK_LAYERED_DRIVER_UNDERLYING_API_D3D12_MSFT = 1,
@@ -15204,6 +16081,8 @@ struct VkPhysicalDeviceLayeredDriverPropertiesMSFT {
 }
 
 // VK_NV_descriptor_pool_overallocation
+enum VK_NV_DESCRIPTOR_POOL_OVERALLOCATION_SPEC_VERSION = 1;
+enum VK_NV_DESCRIPTOR_POOL_OVERALLOCATION_EXTENSION_NAME = "VK_NV_descriptor_pool_overallocation";
 struct VkPhysicalDeviceDescriptorPoolOverallocationFeaturesNV {
     VkStructureType sType;
     void* pNext;
@@ -15211,6 +16090,8 @@ struct VkPhysicalDeviceDescriptorPoolOverallocationFeaturesNV {
 }
 
 // VK_QCOM_tile_memory_heap
+enum VK_QCOM_TILE_MEMORY_HEAP_SPEC_VERSION = 1;
+enum VK_QCOM_TILE_MEMORY_HEAP_EXTENSION_NAME = "VK_QCOM_tile_memory_heap";
 struct VkPhysicalDeviceTileMemoryHeapFeaturesQCOM {
     VkStructureType sType;
     void* pNext;
@@ -15239,9 +16120,11 @@ struct VkTileMemorySizeInfoQCOM {
     VkDeviceSize size;
 }
 alias PFN_vkCmdBindTileMemoryQCOM = void function(VkCommandBuffer commandBuffer, const(VkTileMemoryBindInfoQCOM)* pTileMemoryBindInfo);
-void vkCmdBindTileMemoryQCOM(VkCommandBuffer commandBuffer, const(VkTileMemoryBindInfoQCOM)* pTileMemoryBindInfo);
+__gshared PFN_vkCmdBindTileMemoryQCOM vkCmdBindTileMemoryQCOM;
 
 // VK_EXT_memory_decompression
+enum VK_EXT_MEMORY_DECOMPRESSION_SPEC_VERSION = 1;
+enum VK_EXT_MEMORY_DECOMPRESSION_EXTENSION_NAME = "VK_EXT_memory_decompression";
 struct VkDecompressMemoryRegionEXT {
     VkDeviceAddress srcAddress;
     VkDeviceAddress dstAddress;
@@ -15257,10 +16140,12 @@ struct VkDecompressMemoryInfoEXT {
 }
 alias PFN_vkCmdDecompressMemoryEXT = void function(VkCommandBuffer commandBuffer, const(VkDecompressMemoryInfoEXT)* pDecompressMemoryInfoEXT);
 alias PFN_vkCmdDecompressMemoryIndirectCountEXT = void function(VkCommandBuffer commandBuffer, VkMemoryDecompressionMethodFlagsEXT decompressionMethod, VkDeviceAddress indirectCommandsAddress, VkDeviceAddress indirectCommandsCountAddress, uint maxDecompressionCount, uint stride);
-void vkCmdDecompressMemoryEXT(VkCommandBuffer commandBuffer, const(VkDecompressMemoryInfoEXT)* pDecompressMemoryInfoEXT);
-void vkCmdDecompressMemoryIndirectCountEXT(VkCommandBuffer commandBuffer, VkMemoryDecompressionMethodFlagsEXT decompressionMethod, VkDeviceAddress indirectCommandsAddress, VkDeviceAddress indirectCommandsCountAddress, uint maxDecompressionCount, uint stride);
+__gshared PFN_vkCmdDecompressMemoryEXT vkCmdDecompressMemoryEXT;
+__gshared PFN_vkCmdDecompressMemoryIndirectCountEXT vkCmdDecompressMemoryIndirectCountEXT;
 
 // VK_NV_display_stereo
+enum VK_NV_DISPLAY_STEREO_SPEC_VERSION = 1;
+enum VK_NV_DISPLAY_STEREO_EXTENSION_NAME = "VK_NV_display_stereo";
 enum VkDisplaySurfaceStereoTypeNV {
     VK_DISPLAY_SURFACE_STEREO_TYPE_NONE_NV = 0,
     VK_DISPLAY_SURFACE_STEREO_TYPE_ONBOARD_DIN_NV = 1,
@@ -15279,6 +16164,8 @@ struct VkDisplayModeStereoPropertiesNV {
 }
 
 // VK_NV_raw_access_chains
+enum VK_NV_RAW_ACCESS_CHAINS_SPEC_VERSION = 1;
+enum VK_NV_RAW_ACCESS_CHAINS_EXTENSION_NAME = "VK_NV_raw_access_chains";
 struct VkPhysicalDeviceRawAccessChainsFeaturesNV {
     VkStructureType sType;
     void* pNext;
@@ -15286,6 +16173,8 @@ struct VkPhysicalDeviceRawAccessChainsFeaturesNV {
 }
 
 // VK_NV_external_compute_queue
+enum VK_NV_EXTERNAL_COMPUTE_QUEUE_SPEC_VERSION = 1;
+enum VK_NV_EXTERNAL_COMPUTE_QUEUE_EXTENSION_NAME = "VK_NV_external_compute_queue";
 struct VkExternalComputeQueueNV_handle; alias VkExternalComputeQueueNV = VkExternalComputeQueueNV_handle*;
 struct VkExternalComputeQueueDeviceCreateInfoNV {
     VkStructureType sType;
@@ -15311,11 +16200,13 @@ struct VkPhysicalDeviceExternalComputeQueuePropertiesNV {
 alias PFN_vkCreateExternalComputeQueueNV = VkResult function(VkDevice device, const(VkExternalComputeQueueCreateInfoNV)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkExternalComputeQueueNV* pExternalQueue);
 alias PFN_vkDestroyExternalComputeQueueNV = void function(VkDevice device, VkExternalComputeQueueNV externalQueue, const(VkAllocationCallbacks)* pAllocator);
 alias PFN_vkGetExternalComputeQueueDataNV = void function(VkExternalComputeQueueNV externalQueue, VkExternalComputeQueueDataParamsNV* params, void* pData);
-VkResult vkCreateExternalComputeQueueNV(VkDevice device, const(VkExternalComputeQueueCreateInfoNV)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkExternalComputeQueueNV* pExternalQueue);
-void vkDestroyExternalComputeQueueNV(VkDevice device, VkExternalComputeQueueNV externalQueue, const(VkAllocationCallbacks)* pAllocator);
-void vkGetExternalComputeQueueDataNV(VkExternalComputeQueueNV externalQueue, VkExternalComputeQueueDataParamsNV* params, void* pData);
+__gshared PFN_vkCreateExternalComputeQueueNV vkCreateExternalComputeQueueNV;
+__gshared PFN_vkDestroyExternalComputeQueueNV vkDestroyExternalComputeQueueNV;
+__gshared PFN_vkGetExternalComputeQueueDataNV vkGetExternalComputeQueueDataNV;
 
 // VK_NV_command_buffer_inheritance
+enum VK_NV_COMMAND_BUFFER_INHERITANCE_SPEC_VERSION = 1;
+enum VK_NV_COMMAND_BUFFER_INHERITANCE_EXTENSION_NAME = "VK_NV_command_buffer_inheritance";
 struct VkPhysicalDeviceCommandBufferInheritanceFeaturesNV {
     VkStructureType sType;
     void* pNext;
@@ -15323,6 +16214,8 @@ struct VkPhysicalDeviceCommandBufferInheritanceFeaturesNV {
 }
 
 // VK_NV_shader_atomic_float16_vector
+enum VK_NV_SHADER_ATOMIC_FLOAT16_VECTOR_SPEC_VERSION = 1;
+enum VK_NV_SHADER_ATOMIC_FLOAT16_VECTOR_EXTENSION_NAME = "VK_NV_shader_atomic_float16_vector";
 struct VkPhysicalDeviceShaderAtomicFloat16VectorFeaturesNV {
     VkStructureType sType;
     void* pNext;
@@ -15330,6 +16223,8 @@ struct VkPhysicalDeviceShaderAtomicFloat16VectorFeaturesNV {
 }
 
 // VK_EXT_shader_replicated_composites
+enum VK_EXT_SHADER_REPLICATED_COMPOSITES_SPEC_VERSION = 1;
+enum VK_EXT_SHADER_REPLICATED_COMPOSITES_EXTENSION_NAME = "VK_EXT_shader_replicated_composites";
 struct VkPhysicalDeviceShaderReplicatedCompositesFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -15337,6 +16232,8 @@ struct VkPhysicalDeviceShaderReplicatedCompositesFeaturesEXT {
 }
 
 // VK_EXT_shader_float8
+enum VK_EXT_SHADER_FLOAT8_SPEC_VERSION = 1;
+enum VK_EXT_SHADER_FLOAT8_EXTENSION_NAME = "VK_EXT_shader_float8";
 struct VkPhysicalDeviceShaderFloat8FeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -15345,6 +16242,8 @@ struct VkPhysicalDeviceShaderFloat8FeaturesEXT {
 }
 
 // VK_NV_ray_tracing_validation
+enum VK_NV_RAY_TRACING_VALIDATION_SPEC_VERSION = 1;
+enum VK_NV_RAY_TRACING_VALIDATION_EXTENSION_NAME = "VK_NV_ray_tracing_validation";
 struct VkPhysicalDeviceRayTracingValidationFeaturesNV {
     VkStructureType sType;
     void* pNext;
@@ -15352,6 +16251,8 @@ struct VkPhysicalDeviceRayTracingValidationFeaturesNV {
 }
 
 // VK_NV_cluster_acceleration_structure
+enum VK_NV_CLUSTER_ACCELERATION_STRUCTURE_SPEC_VERSION = 4;
+enum VK_NV_CLUSTER_ACCELERATION_STRUCTURE_EXTENSION_NAME = "VK_NV_cluster_acceleration_structure";
 enum VkClusterAccelerationStructureTypeNV {
     VK_CLUSTER_ACCELERATION_STRUCTURE_TYPE_CLUSTERS_BOTTOM_LEVEL_NV = 0,
     VK_CLUSTER_ACCELERATION_STRUCTURE_TYPE_TRIANGLE_CLUSTER_NV = 1,
@@ -15549,10 +16450,13 @@ struct VkRayTracingPipelineClusterAccelerationStructureCreateInfoNV {
 }
 alias PFN_vkGetClusterAccelerationStructureBuildSizesNV = void function(VkDevice device, const(VkClusterAccelerationStructureInputInfoNV)* pInfo, VkAccelerationStructureBuildSizesInfoKHR* pSizeInfo);
 alias PFN_vkCmdBuildClusterAccelerationStructureIndirectNV = void function(VkCommandBuffer commandBuffer, const(VkClusterAccelerationStructureCommandsInfoNV)* pCommandInfos);
-void vkGetClusterAccelerationStructureBuildSizesNV(VkDevice device, const(VkClusterAccelerationStructureInputInfoNV)* pInfo, VkAccelerationStructureBuildSizesInfoKHR* pSizeInfo);
-void vkCmdBuildClusterAccelerationStructureIndirectNV(VkCommandBuffer commandBuffer, const(VkClusterAccelerationStructureCommandsInfoNV)* pCommandInfos);
+__gshared PFN_vkGetClusterAccelerationStructureBuildSizesNV vkGetClusterAccelerationStructureBuildSizesNV;
+__gshared PFN_vkCmdBuildClusterAccelerationStructureIndirectNV vkCmdBuildClusterAccelerationStructureIndirectNV;
 
 // VK_NV_partitioned_acceleration_structure
+enum VK_NV_PARTITIONED_ACCELERATION_STRUCTURE_SPEC_VERSION = 1;
+enum VK_NV_PARTITIONED_ACCELERATION_STRUCTURE_EXTENSION_NAME = "VK_NV_partitioned_acceleration_structure";
+enum VK_PARTITIONED_ACCELERATION_STRUCTURE_PARTITION_INDEX_GLOBAL_NV = ~0U;
 enum VkPartitionedAccelerationStructureOpTypeNV {
     VK_PARTITIONED_ACCELERATION_STRUCTURE_OP_TYPE_WRITE_INSTANCE_NV = 0,
     VK_PARTITIONED_ACCELERATION_STRUCTURE_OP_TYPE_UPDATE_INSTANCE_NV = 1,
@@ -15633,12 +16537,14 @@ struct VkBuildPartitionedAccelerationStructureInfoNV {
 }
 alias PFN_vkGetPartitionedAccelerationStructuresBuildSizesNV = void function(VkDevice device, const(VkPartitionedAccelerationStructureInstancesInputNV)* pInfo, VkAccelerationStructureBuildSizesInfoKHR* pSizeInfo);
 alias PFN_vkCmdBuildPartitionedAccelerationStructuresNV = void function(VkCommandBuffer commandBuffer, const(VkBuildPartitionedAccelerationStructureInfoNV)* pBuildInfo);
-void vkGetPartitionedAccelerationStructuresBuildSizesNV(VkDevice device, const(VkPartitionedAccelerationStructureInstancesInputNV)* pInfo, VkAccelerationStructureBuildSizesInfoKHR* pSizeInfo);
-void vkCmdBuildPartitionedAccelerationStructuresNV(VkCommandBuffer commandBuffer, const(VkBuildPartitionedAccelerationStructureInfoNV)* pBuildInfo);
+__gshared PFN_vkGetPartitionedAccelerationStructuresBuildSizesNV vkGetPartitionedAccelerationStructuresBuildSizesNV;
+__gshared PFN_vkCmdBuildPartitionedAccelerationStructuresNV vkCmdBuildPartitionedAccelerationStructuresNV;
 
 // VK_EXT_device_generated_commands
-alias VkIndirectExecutionSetEXT = ulong;
-alias VkIndirectCommandsLayoutEXT = ulong;
+enum VK_EXT_DEVICE_GENERATED_COMMANDS_SPEC_VERSION = 1;
+enum VK_EXT_DEVICE_GENERATED_COMMANDS_EXTENSION_NAME = "VK_EXT_device_generated_commands";
+struct VkIndirectExecutionSetEXT_handle; alias VkIndirectExecutionSetEXT = VkIndirectExecutionSetEXT_handle*;
+struct VkIndirectCommandsLayoutEXT_handle; alias VkIndirectCommandsLayoutEXT = VkIndirectCommandsLayoutEXT_handle*;
 enum VkIndirectCommandsInputModeFlagBitsEXT {
     VK_INDIRECT_COMMANDS_INPUT_MODE_VULKAN_INDEX_BUFFER_EXT = 0x00000001,
     VK_INDIRECT_COMMANDS_INPUT_MODE_DXGI_INDEX_BUFFER_EXT = 0x00000002,
@@ -15829,17 +16735,19 @@ alias PFN_vkCreateIndirectExecutionSetEXT = VkResult function(VkDevice device, c
 alias PFN_vkDestroyIndirectExecutionSetEXT = void function(VkDevice device, VkIndirectExecutionSetEXT indirectExecutionSet, const(VkAllocationCallbacks)* pAllocator);
 alias PFN_vkUpdateIndirectExecutionSetPipelineEXT = void function(VkDevice device, VkIndirectExecutionSetEXT indirectExecutionSet, uint executionSetWriteCount, const(VkWriteIndirectExecutionSetPipelineEXT)* pExecutionSetWrites);
 alias PFN_vkUpdateIndirectExecutionSetShaderEXT = void function(VkDevice device, VkIndirectExecutionSetEXT indirectExecutionSet, uint executionSetWriteCount, const(VkWriteIndirectExecutionSetShaderEXT)* pExecutionSetWrites);
-void vkGetGeneratedCommandsMemoryRequirementsEXT(VkDevice device, const(VkGeneratedCommandsMemoryRequirementsInfoEXT)* pInfo, VkMemoryRequirements2* pMemoryRequirements);
-void vkCmdPreprocessGeneratedCommandsEXT(VkCommandBuffer commandBuffer, const(VkGeneratedCommandsInfoEXT)* pGeneratedCommandsInfo, VkCommandBuffer stateCommandBuffer);
-void vkCmdExecuteGeneratedCommandsEXT(VkCommandBuffer commandBuffer, VkBool32 isPreprocessed, const(VkGeneratedCommandsInfoEXT)* pGeneratedCommandsInfo);
-VkResult vkCreateIndirectCommandsLayoutEXT(VkDevice device, const(VkIndirectCommandsLayoutCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkIndirectCommandsLayoutEXT* pIndirectCommandsLayout);
-void vkDestroyIndirectCommandsLayoutEXT(VkDevice device, VkIndirectCommandsLayoutEXT indirectCommandsLayout, const(VkAllocationCallbacks)* pAllocator);
-VkResult vkCreateIndirectExecutionSetEXT(VkDevice device, const(VkIndirectExecutionSetCreateInfoEXT)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkIndirectExecutionSetEXT* pIndirectExecutionSet);
-void vkDestroyIndirectExecutionSetEXT(VkDevice device, VkIndirectExecutionSetEXT indirectExecutionSet, const(VkAllocationCallbacks)* pAllocator);
-void vkUpdateIndirectExecutionSetPipelineEXT(VkDevice device, VkIndirectExecutionSetEXT indirectExecutionSet, uint executionSetWriteCount, const(VkWriteIndirectExecutionSetPipelineEXT)* pExecutionSetWrites);
-void vkUpdateIndirectExecutionSetShaderEXT(VkDevice device, VkIndirectExecutionSetEXT indirectExecutionSet, uint executionSetWriteCount, const(VkWriteIndirectExecutionSetShaderEXT)* pExecutionSetWrites);
+__gshared PFN_vkGetGeneratedCommandsMemoryRequirementsEXT vkGetGeneratedCommandsMemoryRequirementsEXT;
+__gshared PFN_vkCmdPreprocessGeneratedCommandsEXT vkCmdPreprocessGeneratedCommandsEXT;
+__gshared PFN_vkCmdExecuteGeneratedCommandsEXT vkCmdExecuteGeneratedCommandsEXT;
+__gshared PFN_vkCreateIndirectCommandsLayoutEXT vkCreateIndirectCommandsLayoutEXT;
+__gshared PFN_vkDestroyIndirectCommandsLayoutEXT vkDestroyIndirectCommandsLayoutEXT;
+__gshared PFN_vkCreateIndirectExecutionSetEXT vkCreateIndirectExecutionSetEXT;
+__gshared PFN_vkDestroyIndirectExecutionSetEXT vkDestroyIndirectExecutionSetEXT;
+__gshared PFN_vkUpdateIndirectExecutionSetPipelineEXT vkUpdateIndirectExecutionSetPipelineEXT;
+__gshared PFN_vkUpdateIndirectExecutionSetShaderEXT vkUpdateIndirectExecutionSetShaderEXT;
 
 // VK_MESA_image_alignment_control
+enum VK_MESA_IMAGE_ALIGNMENT_CONTROL_SPEC_VERSION = 1;
+enum VK_MESA_IMAGE_ALIGNMENT_CONTROL_EXTENSION_NAME = "VK_MESA_image_alignment_control";
 struct VkPhysicalDeviceImageAlignmentControlFeaturesMESA {
     VkStructureType sType;
     void* pNext;
@@ -15857,6 +16765,8 @@ struct VkImageAlignmentControlCreateInfoMESA {
 }
 
 // VK_EXT_ray_tracing_invocation_reorder
+enum VK_EXT_RAY_TRACING_INVOCATION_REORDER_SPEC_VERSION = 1;
+enum VK_EXT_RAY_TRACING_INVOCATION_REORDER_EXTENSION_NAME = "VK_EXT_ray_tracing_invocation_reorder";
 struct VkPhysicalDeviceRayTracingInvocationReorderPropertiesEXT {
     VkStructureType sType;
     void* pNext;
@@ -15870,6 +16780,8 @@ struct VkPhysicalDeviceRayTracingInvocationReorderFeaturesEXT {
 }
 
 // VK_EXT_depth_clamp_control
+enum VK_EXT_DEPTH_CLAMP_CONTROL_SPEC_VERSION = 1;
+enum VK_EXT_DEPTH_CLAMP_CONTROL_EXTENSION_NAME = "VK_EXT_depth_clamp_control";
 struct VkPhysicalDeviceDepthClampControlFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -15883,6 +16795,8 @@ struct VkPipelineViewportDepthClampControlCreateInfoEXT {
 }
 
 // VK_HUAWEI_hdr_vivid
+enum VK_HUAWEI_HDR_VIVID_SPEC_VERSION = 1;
+enum VK_HUAWEI_HDR_VIVID_EXTENSION_NAME = "VK_HUAWEI_hdr_vivid";
 struct VkPhysicalDeviceHdrVividFeaturesHUAWEI {
     VkStructureType sType;
     void* pNext;
@@ -15896,6 +16810,8 @@ struct VkHdrVividDynamicMetadataHUAWEI {
 }
 
 // VK_NV_cooperative_matrix2
+enum VK_NV_COOPERATIVE_MATRIX_2_SPEC_VERSION = 1;
+enum VK_NV_COOPERATIVE_MATRIX_2_EXTENSION_NAME = "VK_NV_cooperative_matrix2";
 struct VkCooperativeMatrixFlexibleDimensionsPropertiesNV {
     VkStructureType sType;
     void* pNext;
@@ -15929,9 +16845,11 @@ struct VkPhysicalDeviceCooperativeMatrix2PropertiesNV {
     uint cooperativeMatrixWorkgroupScopeReservedSharedMemory;
 }
 alias PFN_vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV = VkResult function(VkPhysicalDevice physicalDevice, uint* pPropertyCount, VkCooperativeMatrixFlexibleDimensionsPropertiesNV* pProperties);
-VkResult vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV(VkPhysicalDevice physicalDevice, uint* pPropertyCount, VkCooperativeMatrixFlexibleDimensionsPropertiesNV* pProperties);
+__gshared PFN_vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV;
 
 // VK_ARM_pipeline_opacity_micromap
+enum VK_ARM_PIPELINE_OPACITY_MICROMAP_SPEC_VERSION = 1;
+enum VK_ARM_PIPELINE_OPACITY_MICROMAP_EXTENSION_NAME = "VK_ARM_pipeline_opacity_micromap";
 struct VkPhysicalDevicePipelineOpacityMicromapFeaturesARM {
     VkStructureType sType;
     void* pNext;
@@ -15939,6 +16857,8 @@ struct VkPhysicalDevicePipelineOpacityMicromapFeaturesARM {
 }
 
 // VK_ARM_performance_counters_by_region
+enum VK_ARM_PERFORMANCE_COUNTERS_BY_REGION_SPEC_VERSION = 1;
+enum VK_ARM_PERFORMANCE_COUNTERS_BY_REGION_EXTENSION_NAME = "VK_ARM_performance_counters_by_region";
 alias VkPerformanceCounterDescriptionFlagsARM = VkFlags;
 struct VkPhysicalDevicePerformanceCountersByRegionFeaturesARM {
     VkStructureType sType;
@@ -15975,9 +16895,11 @@ struct VkRenderPassPerformanceCountersByRegionBeginInfoARM {
     uint* pCounterIndices;
 }
 alias PFN_vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM = VkResult function(VkPhysicalDevice physicalDevice, uint queueFamilyIndex, uint* pCounterCount, VkPerformanceCounterARM* pCounters, VkPerformanceCounterDescriptionARM* pCounterDescriptions);
-VkResult vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM(VkPhysicalDevice physicalDevice, uint queueFamilyIndex, uint* pCounterCount, VkPerformanceCounterARM* pCounters, VkPerformanceCounterDescriptionARM* pCounterDescriptions);
+__gshared PFN_vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM;
 
 // VK_EXT_vertex_attribute_robustness
+enum VK_EXT_VERTEX_ATTRIBUTE_ROBUSTNESS_SPEC_VERSION = 1;
+enum VK_EXT_VERTEX_ATTRIBUTE_ROBUSTNESS_EXTENSION_NAME = "VK_EXT_vertex_attribute_robustness";
 struct VkPhysicalDeviceVertexAttributeRobustnessFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -15985,6 +16907,8 @@ struct VkPhysicalDeviceVertexAttributeRobustnessFeaturesEXT {
 }
 
 // VK_ARM_format_pack
+enum VK_ARM_FORMAT_PACK_SPEC_VERSION = 1;
+enum VK_ARM_FORMAT_PACK_EXTENSION_NAME = "VK_ARM_format_pack";
 struct VkPhysicalDeviceFormatPackFeaturesARM {
     VkStructureType sType;
     void* pNext;
@@ -15992,6 +16916,8 @@ struct VkPhysicalDeviceFormatPackFeaturesARM {
 }
 
 // VK_VALVE_fragment_density_map_layered
+enum VK_VALVE_FRAGMENT_DENSITY_MAP_LAYERED_SPEC_VERSION = 1;
+enum VK_VALVE_FRAGMENT_DENSITY_MAP_LAYERED_EXTENSION_NAME = "VK_VALVE_fragment_density_map_layered";
 struct VkPhysicalDeviceFragmentDensityMapLayeredFeaturesVALVE {
     VkStructureType sType;
     void* pNext;
@@ -16009,6 +16935,8 @@ struct VkPipelineFragmentDensityMapLayeredCreateInfoVALVE {
 }
 
 // VK_NV_present_metering
+enum VK_NV_PRESENT_METERING_SPEC_VERSION = 1;
+enum VK_NV_PRESENT_METERING_EXTENSION_NAME = "VK_NV_present_metering";
 struct VkSetPresentConfigNV {
     VkStructureType sType;
     const(void)* pNext;
@@ -16022,11 +16950,15 @@ struct VkPhysicalDevicePresentMeteringFeaturesNV {
 }
 
 // VK_EXT_fragment_density_map_offset
+enum VK_EXT_FRAGMENT_DENSITY_MAP_OFFSET_SPEC_VERSION = 1;
+enum VK_EXT_FRAGMENT_DENSITY_MAP_OFFSET_EXTENSION_NAME = "VK_EXT_fragment_density_map_offset";
 alias VkRenderingEndInfoEXT = VkRenderingEndInfoKHR;
 alias PFN_vkCmdEndRendering2EXT = void function(VkCommandBuffer commandBuffer, const(VkRenderingEndInfoKHR)* pRenderingEndInfo);
-void vkCmdEndRendering2EXT(VkCommandBuffer commandBuffer, const(VkRenderingEndInfoKHR)* pRenderingEndInfo);
+__gshared PFN_vkCmdEndRendering2EXT vkCmdEndRendering2EXT;
 
 // VK_EXT_zero_initialize_device_memory
+enum VK_EXT_ZERO_INITIALIZE_DEVICE_MEMORY_SPEC_VERSION = 1;
+enum VK_EXT_ZERO_INITIALIZE_DEVICE_MEMORY_EXTENSION_NAME = "VK_EXT_zero_initialize_device_memory";
 struct VkPhysicalDeviceZeroInitializeDeviceMemoryFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -16034,6 +16966,8 @@ struct VkPhysicalDeviceZeroInitializeDeviceMemoryFeaturesEXT {
 }
 
 // VK_EXT_shader_64bit_indexing
+enum VK_EXT_SHADER_64BIT_INDEXING_SPEC_VERSION = 1;
+enum VK_EXT_SHADER_64BIT_INDEXING_EXTENSION_NAME = "VK_EXT_shader_64bit_indexing";
 struct VkPhysicalDeviceShader64BitIndexingFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -16041,6 +16975,8 @@ struct VkPhysicalDeviceShader64BitIndexingFeaturesEXT {
 }
 
 // VK_EXT_custom_resolve
+enum VK_EXT_CUSTOM_RESOLVE_SPEC_VERSION = 1;
+enum VK_EXT_CUSTOM_RESOLVE_EXTENSION_NAME = "VK_EXT_custom_resolve";
 struct VkPhysicalDeviceCustomResolveFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -16060,9 +16996,12 @@ struct VkCustomResolveCreateInfoEXT {
     VkFormat stencilAttachmentFormat;
 }
 alias PFN_vkCmdBeginCustomResolveEXT = void function(VkCommandBuffer commandBuffer, const(VkBeginCustomResolveInfoEXT)* pBeginCustomResolveInfo);
-void vkCmdBeginCustomResolveEXT(VkCommandBuffer commandBuffer, const(VkBeginCustomResolveInfoEXT)* pBeginCustomResolveInfo);
+__gshared PFN_vkCmdBeginCustomResolveEXT vkCmdBeginCustomResolveEXT;
 
 // VK_QCOM_data_graph_model
+enum VK_DATA_GRAPH_MODEL_TOOLCHAIN_VERSION_LENGTH_QCOM = 3;
+enum VK_QCOM_DATA_GRAPH_MODEL_SPEC_VERSION = 1;
+enum VK_QCOM_DATA_GRAPH_MODEL_EXTENSION_NAME = "VK_QCOM_data_graph_model";
 enum VkDataGraphModelCacheTypeQCOM {
     VK_DATA_GRAPH_MODEL_CACHE_TYPE_GENERIC_BINARY_QCOM = 0,
 }
@@ -16085,6 +17024,8 @@ struct VkPhysicalDeviceDataGraphModelFeaturesQCOM {
 }
 
 // VK_EXT_shader_long_vector
+enum VK_EXT_SHADER_LONG_VECTOR_SPEC_VERSION = 1;
+enum VK_EXT_SHADER_LONG_VECTOR_EXTENSION_NAME = "VK_EXT_shader_long_vector";
 struct VkPhysicalDeviceShaderLongVectorFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -16097,6 +17038,8 @@ struct VkPhysicalDeviceShaderLongVectorPropertiesEXT {
 }
 
 // VK_SEC_pipeline_cache_incremental_mode
+enum VK_SEC_PIPELINE_CACHE_INCREMENTAL_MODE_SPEC_VERSION = 1;
+enum VK_SEC_PIPELINE_CACHE_INCREMENTAL_MODE_EXTENSION_NAME = "VK_SEC_pipeline_cache_incremental_mode";
 struct VkPhysicalDevicePipelineCacheIncrementalModeFeaturesSEC {
     VkStructureType sType;
     void* pNext;
@@ -16104,6 +17047,8 @@ struct VkPhysicalDevicePipelineCacheIncrementalModeFeaturesSEC {
 }
 
 // VK_EXT_shader_uniform_buffer_unsized_array
+enum VK_EXT_SHADER_UNIFORM_BUFFER_UNSIZED_ARRAY_SPEC_VERSION = 1;
+enum VK_EXT_SHADER_UNIFORM_BUFFER_UNSIZED_ARRAY_EXTENSION_NAME = "VK_EXT_shader_uniform_buffer_unsized_array";
 struct VkPhysicalDeviceShaderUniformBufferUnsizedArrayFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -16111,6 +17056,11 @@ struct VkPhysicalDeviceShaderUniformBufferUnsizedArrayFeaturesEXT {
 }
 
 // VK_NV_compute_occupancy_priority
+enum VK_NV_COMPUTE_OCCUPANCY_PRIORITY_SPEC_VERSION = 1;
+enum VK_NV_COMPUTE_OCCUPANCY_PRIORITY_EXTENSION_NAME = "VK_NV_compute_occupancy_priority";
+enum VK_COMPUTE_OCCUPANCY_PRIORITY_LOW_NV = 0.25f;
+enum VK_COMPUTE_OCCUPANCY_PRIORITY_NORMAL_NV = 0.50f;
+enum VK_COMPUTE_OCCUPANCY_PRIORITY_HIGH_NV = 0.75f;
 struct VkComputeOccupancyPriorityParametersNV {
     VkStructureType sType;
     const(void)* pNext;
@@ -16123,9 +17073,11 @@ struct VkPhysicalDeviceComputeOccupancyPriorityFeaturesNV {
     VkBool32 computeOccupancyPriority;
 }
 alias PFN_vkCmdSetComputeOccupancyPriorityNV = void function(VkCommandBuffer commandBuffer, const(VkComputeOccupancyPriorityParametersNV)* pParameters);
-void vkCmdSetComputeOccupancyPriorityNV(VkCommandBuffer commandBuffer, const(VkComputeOccupancyPriorityParametersNV)* pParameters);
+__gshared PFN_vkCmdSetComputeOccupancyPriorityNV vkCmdSetComputeOccupancyPriorityNV;
 
 // VK_KHR_acceleration_structure
+enum VK_KHR_ACCELERATION_STRUCTURE_SPEC_VERSION = 13;
+enum VK_KHR_ACCELERATION_STRUCTURE_EXTENSION_NAME = "VK_KHR_acceleration_structure";
 enum VkBuildAccelerationStructureModeKHR {
     VK_BUILD_ACCELERATION_STRUCTURE_MODE_BUILD_KHR = 0,
     VK_BUILD_ACCELERATION_STRUCTURE_MODE_UPDATE_KHR = 1,
@@ -16274,24 +17226,26 @@ alias PFN_vkGetAccelerationStructureDeviceAddressKHR = VkDeviceAddress function(
 alias PFN_vkCmdWriteAccelerationStructuresPropertiesKHR = void function(VkCommandBuffer commandBuffer, uint accelerationStructureCount, const(VkAccelerationStructureKHR)* pAccelerationStructures, VkQueryType queryType, VkQueryPool queryPool, uint firstQuery);
 alias PFN_vkGetDeviceAccelerationStructureCompatibilityKHR = void function(VkDevice device, const(VkAccelerationStructureVersionInfoKHR)* pVersionInfo, VkAccelerationStructureCompatibilityKHR* pCompatibility);
 alias PFN_vkGetAccelerationStructureBuildSizesKHR = void function(VkDevice device, VkAccelerationStructureBuildTypeKHR buildType, const(VkAccelerationStructureBuildGeometryInfoKHR)* pBuildInfo, const(uint)* pMaxPrimitiveCounts, VkAccelerationStructureBuildSizesInfoKHR* pSizeInfo);
-VkResult vkCreateAccelerationStructureKHR(VkDevice device, const(VkAccelerationStructureCreateInfoKHR)* pCreateInfo, const(VkAllocationCallbacks)* pAllocator, VkAccelerationStructureKHR* pAccelerationStructure);
-void vkDestroyAccelerationStructureKHR(VkDevice device, VkAccelerationStructureKHR accelerationStructure, const(VkAllocationCallbacks)* pAllocator);
-void vkCmdBuildAccelerationStructuresKHR(VkCommandBuffer commandBuffer, uint infoCount, const(VkAccelerationStructureBuildGeometryInfoKHR)* pInfos, const(VkAccelerationStructureBuildRangeInfoKHR*)* ppBuildRangeInfos);
-void vkCmdBuildAccelerationStructuresIndirectKHR(VkCommandBuffer commandBuffer, uint infoCount, const(VkAccelerationStructureBuildGeometryInfoKHR)* pInfos, const(VkDeviceAddress)* pIndirectDeviceAddresses, const(uint)* pIndirectStrides, const(uint*)* ppMaxPrimitiveCounts);
-VkResult vkBuildAccelerationStructuresKHR(VkDevice device, VkDeferredOperationKHR deferredOperation, uint infoCount, const(VkAccelerationStructureBuildGeometryInfoKHR)* pInfos, const(VkAccelerationStructureBuildRangeInfoKHR*)* ppBuildRangeInfos);
-VkResult vkCopyAccelerationStructureKHR(VkDevice device, VkDeferredOperationKHR deferredOperation, const(VkCopyAccelerationStructureInfoKHR)* pInfo);
-VkResult vkCopyAccelerationStructureToMemoryKHR(VkDevice device, VkDeferredOperationKHR deferredOperation, const(VkCopyAccelerationStructureToMemoryInfoKHR)* pInfo);
-VkResult vkCopyMemoryToAccelerationStructureKHR(VkDevice device, VkDeferredOperationKHR deferredOperation, const(VkCopyMemoryToAccelerationStructureInfoKHR)* pInfo);
-VkResult vkWriteAccelerationStructuresPropertiesKHR(VkDevice device, uint accelerationStructureCount, const(VkAccelerationStructureKHR)* pAccelerationStructures, VkQueryType queryType, size_t dataSize, void* pData, size_t stride);
-void vkCmdCopyAccelerationStructureKHR(VkCommandBuffer commandBuffer, const(VkCopyAccelerationStructureInfoKHR)* pInfo);
-void vkCmdCopyAccelerationStructureToMemoryKHR(VkCommandBuffer commandBuffer, const(VkCopyAccelerationStructureToMemoryInfoKHR)* pInfo);
-void vkCmdCopyMemoryToAccelerationStructureKHR(VkCommandBuffer commandBuffer, const(VkCopyMemoryToAccelerationStructureInfoKHR)* pInfo);
-VkDeviceAddress vkGetAccelerationStructureDeviceAddressKHR(VkDevice device, const(VkAccelerationStructureDeviceAddressInfoKHR)* pInfo);
-void vkCmdWriteAccelerationStructuresPropertiesKHR(VkCommandBuffer commandBuffer, uint accelerationStructureCount, const(VkAccelerationStructureKHR)* pAccelerationStructures, VkQueryType queryType, VkQueryPool queryPool, uint firstQuery);
-void vkGetDeviceAccelerationStructureCompatibilityKHR(VkDevice device, const(VkAccelerationStructureVersionInfoKHR)* pVersionInfo, VkAccelerationStructureCompatibilityKHR* pCompatibility);
-void vkGetAccelerationStructureBuildSizesKHR(VkDevice device, VkAccelerationStructureBuildTypeKHR buildType, const(VkAccelerationStructureBuildGeometryInfoKHR)* pBuildInfo, const(uint)* pMaxPrimitiveCounts, VkAccelerationStructureBuildSizesInfoKHR* pSizeInfo);
+__gshared PFN_vkCreateAccelerationStructureKHR vkCreateAccelerationStructureKHR;
+__gshared PFN_vkDestroyAccelerationStructureKHR vkDestroyAccelerationStructureKHR;
+__gshared PFN_vkCmdBuildAccelerationStructuresKHR vkCmdBuildAccelerationStructuresKHR;
+__gshared PFN_vkCmdBuildAccelerationStructuresIndirectKHR vkCmdBuildAccelerationStructuresIndirectKHR;
+__gshared PFN_vkBuildAccelerationStructuresKHR vkBuildAccelerationStructuresKHR;
+__gshared PFN_vkCopyAccelerationStructureKHR vkCopyAccelerationStructureKHR;
+__gshared PFN_vkCopyAccelerationStructureToMemoryKHR vkCopyAccelerationStructureToMemoryKHR;
+__gshared PFN_vkCopyMemoryToAccelerationStructureKHR vkCopyMemoryToAccelerationStructureKHR;
+__gshared PFN_vkWriteAccelerationStructuresPropertiesKHR vkWriteAccelerationStructuresPropertiesKHR;
+__gshared PFN_vkCmdCopyAccelerationStructureKHR vkCmdCopyAccelerationStructureKHR;
+__gshared PFN_vkCmdCopyAccelerationStructureToMemoryKHR vkCmdCopyAccelerationStructureToMemoryKHR;
+__gshared PFN_vkCmdCopyMemoryToAccelerationStructureKHR vkCmdCopyMemoryToAccelerationStructureKHR;
+__gshared PFN_vkGetAccelerationStructureDeviceAddressKHR vkGetAccelerationStructureDeviceAddressKHR;
+__gshared PFN_vkCmdWriteAccelerationStructuresPropertiesKHR vkCmdWriteAccelerationStructuresPropertiesKHR;
+__gshared PFN_vkGetDeviceAccelerationStructureCompatibilityKHR vkGetDeviceAccelerationStructureCompatibilityKHR;
+__gshared PFN_vkGetAccelerationStructureBuildSizesKHR vkGetAccelerationStructureBuildSizesKHR;
 
 // VK_KHR_ray_tracing_pipeline
+enum VK_KHR_RAY_TRACING_PIPELINE_SPEC_VERSION = 1;
+enum VK_KHR_RAY_TRACING_PIPELINE_EXTENSION_NAME = "VK_KHR_ray_tracing_pipeline";
 enum VkShaderGroupShaderKHR {
     VK_SHADER_GROUP_SHADER_GENERAL_KHR = 0,
     VK_SHADER_GROUP_SHADER_CLOSEST_HIT_KHR = 1,
@@ -16362,14 +17316,16 @@ alias PFN_vkGetRayTracingCaptureReplayShaderGroupHandlesKHR = VkResult function(
 alias PFN_vkCmdTraceRaysIndirectKHR = void function(VkCommandBuffer commandBuffer, const(VkStridedDeviceAddressRegionKHR)* pRaygenShaderBindingTable, const(VkStridedDeviceAddressRegionKHR)* pMissShaderBindingTable, const(VkStridedDeviceAddressRegionKHR)* pHitShaderBindingTable, const(VkStridedDeviceAddressRegionKHR)* pCallableShaderBindingTable, VkDeviceAddress indirectDeviceAddress);
 alias PFN_vkGetRayTracingShaderGroupStackSizeKHR = VkDeviceSize function(VkDevice device, VkPipeline pipeline, uint group, VkShaderGroupShaderKHR groupShader);
 alias PFN_vkCmdSetRayTracingPipelineStackSizeKHR = void function(VkCommandBuffer commandBuffer, uint pipelineStackSize);
-void vkCmdTraceRaysKHR(VkCommandBuffer commandBuffer, const(VkStridedDeviceAddressRegionKHR)* pRaygenShaderBindingTable, const(VkStridedDeviceAddressRegionKHR)* pMissShaderBindingTable, const(VkStridedDeviceAddressRegionKHR)* pHitShaderBindingTable, const(VkStridedDeviceAddressRegionKHR)* pCallableShaderBindingTable, uint width, uint height, uint depth);
-VkResult vkCreateRayTracingPipelinesKHR(VkDevice device, VkDeferredOperationKHR deferredOperation, VkPipelineCache pipelineCache, uint createInfoCount, const(VkRayTracingPipelineCreateInfoKHR)* pCreateInfos, const(VkAllocationCallbacks)* pAllocator, VkPipeline* pPipelines);
-VkResult vkGetRayTracingCaptureReplayShaderGroupHandlesKHR(VkDevice device, VkPipeline pipeline, uint firstGroup, uint groupCount, size_t dataSize, void* pData);
-void vkCmdTraceRaysIndirectKHR(VkCommandBuffer commandBuffer, const(VkStridedDeviceAddressRegionKHR)* pRaygenShaderBindingTable, const(VkStridedDeviceAddressRegionKHR)* pMissShaderBindingTable, const(VkStridedDeviceAddressRegionKHR)* pHitShaderBindingTable, const(VkStridedDeviceAddressRegionKHR)* pCallableShaderBindingTable, VkDeviceAddress indirectDeviceAddress);
-VkDeviceSize vkGetRayTracingShaderGroupStackSizeKHR(VkDevice device, VkPipeline pipeline, uint group, VkShaderGroupShaderKHR groupShader);
-void vkCmdSetRayTracingPipelineStackSizeKHR(VkCommandBuffer commandBuffer, uint pipelineStackSize);
+__gshared PFN_vkCmdTraceRaysKHR vkCmdTraceRaysKHR;
+__gshared PFN_vkCreateRayTracingPipelinesKHR vkCreateRayTracingPipelinesKHR;
+__gshared PFN_vkGetRayTracingCaptureReplayShaderGroupHandlesKHR vkGetRayTracingCaptureReplayShaderGroupHandlesKHR;
+__gshared PFN_vkCmdTraceRaysIndirectKHR vkCmdTraceRaysIndirectKHR;
+__gshared PFN_vkGetRayTracingShaderGroupStackSizeKHR vkGetRayTracingShaderGroupStackSizeKHR;
+__gshared PFN_vkCmdSetRayTracingPipelineStackSizeKHR vkCmdSetRayTracingPipelineStackSizeKHR;
 
 // VK_KHR_ray_query
+enum VK_KHR_RAY_QUERY_SPEC_VERSION = 1;
+enum VK_KHR_RAY_QUERY_EXTENSION_NAME = "VK_KHR_ray_query";
 struct VkPhysicalDeviceRayQueryFeaturesKHR {
     VkStructureType sType;
     void* pNext;
@@ -16377,6 +17333,8 @@ struct VkPhysicalDeviceRayQueryFeaturesKHR {
 }
 
 // VK_EXT_mesh_shader
+enum VK_EXT_MESH_SHADER_SPEC_VERSION = 1;
+enum VK_EXT_MESH_SHADER_EXTENSION_NAME = "VK_EXT_mesh_shader";
 struct VkPhysicalDeviceMeshShaderFeaturesEXT {
     VkStructureType sType;
     void* pNext;
@@ -16426,6 +17384,2166 @@ struct VkDrawMeshTasksIndirectCommandEXT {
 alias PFN_vkCmdDrawMeshTasksEXT = void function(VkCommandBuffer commandBuffer, uint groupCountX, uint groupCountY, uint groupCountZ);
 alias PFN_vkCmdDrawMeshTasksIndirectEXT = void function(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, uint drawCount, uint stride);
 alias PFN_vkCmdDrawMeshTasksIndirectCountEXT = void function(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, VkBuffer countBuffer, VkDeviceSize countBufferOffset, uint maxDrawCount, uint stride);
-void vkCmdDrawMeshTasksEXT(VkCommandBuffer commandBuffer, uint groupCountX, uint groupCountY, uint groupCountZ);
-void vkCmdDrawMeshTasksIndirectEXT(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, uint drawCount, uint stride);
-void vkCmdDrawMeshTasksIndirectCountEXT(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset, VkBuffer countBuffer, VkDeviceSize countBufferOffset, uint maxDrawCount, uint stride);
+__gshared PFN_vkCmdDrawMeshTasksEXT vkCmdDrawMeshTasksEXT;
+__gshared PFN_vkCmdDrawMeshTasksIndirectEXT vkCmdDrawMeshTasksIndirectEXT;
+__gshared PFN_vkCmdDrawMeshTasksIndirectCountEXT vkCmdDrawMeshTasksIndirectCountEXT;
+
+// Dynamic Loader
+void loadVulkanGlobal(string libName = "vulkan-1.dll") {
+    version(Windows) {
+        auto lib = LoadLibraryA(toStringz(libName));
+        if (!lib) throw new Exception("Failed to load Vulkan library");
+        auto getInstanceProcAddr = cast(PFN_vkGetInstanceProcAddr) GetProcAddress(lib, "vkGetInstanceProcAddr");
+    } else version(Posix) {
+        auto lib = dlopen(toStringz(libName), RTLD_NOW);
+        if (!lib) throw new Exception("Failed to load Vulkan library");
+        auto getInstanceProcAddr = cast(PFN_vkGetInstanceProcAddr) dlsym(lib, "vkGetInstanceProcAddr");
+    }
+    if (!getInstanceProcAddr) throw new Exception("Failed to load vkGetInstanceProcAddr");
+    vkGetInstanceProcAddr = getInstanceProcAddr;
+    vkCreateInstance = cast(PFN_vkCreateInstance) vkGetInstanceProcAddr(null, "vkCreateInstance");
+    if (!vkCreateInstance) vkCreateInstance = cast(PFN_vkCreateInstance) &sharedStub;
+    vkEnumerateInstanceExtensionProperties = cast(PFN_vkEnumerateInstanceExtensionProperties) vkGetInstanceProcAddr(null, "vkEnumerateInstanceExtensionProperties");
+    if (!vkEnumerateInstanceExtensionProperties) vkEnumerateInstanceExtensionProperties = cast(PFN_vkEnumerateInstanceExtensionProperties) &sharedStub;
+    vkEnumerateInstanceLayerProperties = cast(PFN_vkEnumerateInstanceLayerProperties) vkGetInstanceProcAddr(null, "vkEnumerateInstanceLayerProperties");
+    if (!vkEnumerateInstanceLayerProperties) vkEnumerateInstanceLayerProperties = cast(PFN_vkEnumerateInstanceLayerProperties) &sharedStub;
+    vkEnumerateInstanceVersion = cast(PFN_vkEnumerateInstanceVersion) vkGetInstanceProcAddr(null, "vkEnumerateInstanceVersion");
+    if (!vkEnumerateInstanceVersion) vkEnumerateInstanceVersion = cast(PFN_vkEnumerateInstanceVersion) &sharedStub;
+    vkGetExternalComputeQueueDataNV = cast(PFN_vkGetExternalComputeQueueDataNV) vkGetInstanceProcAddr(null, "vkGetExternalComputeQueueDataNV");
+    if (!vkGetExternalComputeQueueDataNV) vkGetExternalComputeQueueDataNV = cast(PFN_vkGetExternalComputeQueueDataNV) &sharedStub;
+}
+
+void loadVulkanInstance(VkInstance instance) {
+    vkGetDeviceProcAddr = cast(PFN_vkGetDeviceProcAddr) vkGetInstanceProcAddr(instance, "vkGetDeviceProcAddr");
+    if (!vkGetDeviceProcAddr) vkGetDeviceProcAddr = cast(PFN_vkGetDeviceProcAddr) &sharedStub;
+    vkDestroyInstance = cast(PFN_vkDestroyInstance) vkGetInstanceProcAddr(instance, "vkDestroyInstance");
+    if (!vkDestroyInstance) vkDestroyInstance = cast(PFN_vkDestroyInstance) &sharedStub;
+    vkEnumeratePhysicalDevices = cast(PFN_vkEnumeratePhysicalDevices) vkGetInstanceProcAddr(instance, "vkEnumeratePhysicalDevices");
+    if (!vkEnumeratePhysicalDevices) vkEnumeratePhysicalDevices = cast(PFN_vkEnumeratePhysicalDevices) &sharedStub;
+    vkGetPhysicalDeviceFeatures = cast(PFN_vkGetPhysicalDeviceFeatures) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceFeatures");
+    if (!vkGetPhysicalDeviceFeatures) vkGetPhysicalDeviceFeatures = cast(PFN_vkGetPhysicalDeviceFeatures) &sharedStub;
+    vkGetPhysicalDeviceFormatProperties = cast(PFN_vkGetPhysicalDeviceFormatProperties) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceFormatProperties");
+    if (!vkGetPhysicalDeviceFormatProperties) vkGetPhysicalDeviceFormatProperties = cast(PFN_vkGetPhysicalDeviceFormatProperties) &sharedStub;
+    vkGetPhysicalDeviceImageFormatProperties = cast(PFN_vkGetPhysicalDeviceImageFormatProperties) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceImageFormatProperties");
+    if (!vkGetPhysicalDeviceImageFormatProperties) vkGetPhysicalDeviceImageFormatProperties = cast(PFN_vkGetPhysicalDeviceImageFormatProperties) &sharedStub;
+    vkGetPhysicalDeviceProperties = cast(PFN_vkGetPhysicalDeviceProperties) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceProperties");
+    if (!vkGetPhysicalDeviceProperties) vkGetPhysicalDeviceProperties = cast(PFN_vkGetPhysicalDeviceProperties) &sharedStub;
+    vkGetPhysicalDeviceQueueFamilyProperties = cast(PFN_vkGetPhysicalDeviceQueueFamilyProperties) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceQueueFamilyProperties");
+    if (!vkGetPhysicalDeviceQueueFamilyProperties) vkGetPhysicalDeviceQueueFamilyProperties = cast(PFN_vkGetPhysicalDeviceQueueFamilyProperties) &sharedStub;
+    vkGetPhysicalDeviceMemoryProperties = cast(PFN_vkGetPhysicalDeviceMemoryProperties) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceMemoryProperties");
+    if (!vkGetPhysicalDeviceMemoryProperties) vkGetPhysicalDeviceMemoryProperties = cast(PFN_vkGetPhysicalDeviceMemoryProperties) &sharedStub;
+    vkCreateDevice = cast(PFN_vkCreateDevice) vkGetInstanceProcAddr(instance, "vkCreateDevice");
+    if (!vkCreateDevice) vkCreateDevice = cast(PFN_vkCreateDevice) &sharedStub;
+    vkEnumerateDeviceExtensionProperties = cast(PFN_vkEnumerateDeviceExtensionProperties) vkGetInstanceProcAddr(instance, "vkEnumerateDeviceExtensionProperties");
+    if (!vkEnumerateDeviceExtensionProperties) vkEnumerateDeviceExtensionProperties = cast(PFN_vkEnumerateDeviceExtensionProperties) &sharedStub;
+    vkEnumerateDeviceLayerProperties = cast(PFN_vkEnumerateDeviceLayerProperties) vkGetInstanceProcAddr(instance, "vkEnumerateDeviceLayerProperties");
+    if (!vkEnumerateDeviceLayerProperties) vkEnumerateDeviceLayerProperties = cast(PFN_vkEnumerateDeviceLayerProperties) &sharedStub;
+    vkGetPhysicalDeviceSparseImageFormatProperties = cast(PFN_vkGetPhysicalDeviceSparseImageFormatProperties) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceSparseImageFormatProperties");
+    if (!vkGetPhysicalDeviceSparseImageFormatProperties) vkGetPhysicalDeviceSparseImageFormatProperties = cast(PFN_vkGetPhysicalDeviceSparseImageFormatProperties) &sharedStub;
+    vkEnumeratePhysicalDeviceGroups = cast(PFN_vkEnumeratePhysicalDeviceGroups) vkGetInstanceProcAddr(instance, "vkEnumeratePhysicalDeviceGroups");
+    if (!vkEnumeratePhysicalDeviceGroups) vkEnumeratePhysicalDeviceGroups = cast(PFN_vkEnumeratePhysicalDeviceGroups) &sharedStub;
+    vkGetPhysicalDeviceFeatures2 = cast(PFN_vkGetPhysicalDeviceFeatures2) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceFeatures2");
+    if (!vkGetPhysicalDeviceFeatures2) vkGetPhysicalDeviceFeatures2 = cast(PFN_vkGetPhysicalDeviceFeatures2) &sharedStub;
+    vkGetPhysicalDeviceProperties2 = cast(PFN_vkGetPhysicalDeviceProperties2) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceProperties2");
+    if (!vkGetPhysicalDeviceProperties2) vkGetPhysicalDeviceProperties2 = cast(PFN_vkGetPhysicalDeviceProperties2) &sharedStub;
+    vkGetPhysicalDeviceFormatProperties2 = cast(PFN_vkGetPhysicalDeviceFormatProperties2) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceFormatProperties2");
+    if (!vkGetPhysicalDeviceFormatProperties2) vkGetPhysicalDeviceFormatProperties2 = cast(PFN_vkGetPhysicalDeviceFormatProperties2) &sharedStub;
+    vkGetPhysicalDeviceImageFormatProperties2 = cast(PFN_vkGetPhysicalDeviceImageFormatProperties2) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceImageFormatProperties2");
+    if (!vkGetPhysicalDeviceImageFormatProperties2) vkGetPhysicalDeviceImageFormatProperties2 = cast(PFN_vkGetPhysicalDeviceImageFormatProperties2) &sharedStub;
+    vkGetPhysicalDeviceQueueFamilyProperties2 = cast(PFN_vkGetPhysicalDeviceQueueFamilyProperties2) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceQueueFamilyProperties2");
+    if (!vkGetPhysicalDeviceQueueFamilyProperties2) vkGetPhysicalDeviceQueueFamilyProperties2 = cast(PFN_vkGetPhysicalDeviceQueueFamilyProperties2) &sharedStub;
+    vkGetPhysicalDeviceMemoryProperties2 = cast(PFN_vkGetPhysicalDeviceMemoryProperties2) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceMemoryProperties2");
+    if (!vkGetPhysicalDeviceMemoryProperties2) vkGetPhysicalDeviceMemoryProperties2 = cast(PFN_vkGetPhysicalDeviceMemoryProperties2) &sharedStub;
+    vkGetPhysicalDeviceSparseImageFormatProperties2 = cast(PFN_vkGetPhysicalDeviceSparseImageFormatProperties2) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceSparseImageFormatProperties2");
+    if (!vkGetPhysicalDeviceSparseImageFormatProperties2) vkGetPhysicalDeviceSparseImageFormatProperties2 = cast(PFN_vkGetPhysicalDeviceSparseImageFormatProperties2) &sharedStub;
+    vkGetPhysicalDeviceExternalBufferProperties = cast(PFN_vkGetPhysicalDeviceExternalBufferProperties) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceExternalBufferProperties");
+    if (!vkGetPhysicalDeviceExternalBufferProperties) vkGetPhysicalDeviceExternalBufferProperties = cast(PFN_vkGetPhysicalDeviceExternalBufferProperties) &sharedStub;
+    vkGetPhysicalDeviceExternalFenceProperties = cast(PFN_vkGetPhysicalDeviceExternalFenceProperties) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceExternalFenceProperties");
+    if (!vkGetPhysicalDeviceExternalFenceProperties) vkGetPhysicalDeviceExternalFenceProperties = cast(PFN_vkGetPhysicalDeviceExternalFenceProperties) &sharedStub;
+    vkGetPhysicalDeviceExternalSemaphoreProperties = cast(PFN_vkGetPhysicalDeviceExternalSemaphoreProperties) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceExternalSemaphoreProperties");
+    if (!vkGetPhysicalDeviceExternalSemaphoreProperties) vkGetPhysicalDeviceExternalSemaphoreProperties = cast(PFN_vkGetPhysicalDeviceExternalSemaphoreProperties) &sharedStub;
+    vkGetPhysicalDeviceToolProperties = cast(PFN_vkGetPhysicalDeviceToolProperties) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceToolProperties");
+    if (!vkGetPhysicalDeviceToolProperties) vkGetPhysicalDeviceToolProperties = cast(PFN_vkGetPhysicalDeviceToolProperties) &sharedStub;
+    vkDestroySurfaceKHR = cast(PFN_vkDestroySurfaceKHR) vkGetInstanceProcAddr(instance, "vkDestroySurfaceKHR");
+    if (!vkDestroySurfaceKHR) vkDestroySurfaceKHR = cast(PFN_vkDestroySurfaceKHR) &sharedStub;
+    vkGetPhysicalDeviceSurfaceSupportKHR = cast(PFN_vkGetPhysicalDeviceSurfaceSupportKHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceSurfaceSupportKHR");
+    if (!vkGetPhysicalDeviceSurfaceSupportKHR) vkGetPhysicalDeviceSurfaceSupportKHR = cast(PFN_vkGetPhysicalDeviceSurfaceSupportKHR) &sharedStub;
+    vkGetPhysicalDeviceSurfaceCapabilitiesKHR = cast(PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceSurfaceCapabilitiesKHR");
+    if (!vkGetPhysicalDeviceSurfaceCapabilitiesKHR) vkGetPhysicalDeviceSurfaceCapabilitiesKHR = cast(PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR) &sharedStub;
+    vkGetPhysicalDeviceSurfaceFormatsKHR = cast(PFN_vkGetPhysicalDeviceSurfaceFormatsKHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceSurfaceFormatsKHR");
+    if (!vkGetPhysicalDeviceSurfaceFormatsKHR) vkGetPhysicalDeviceSurfaceFormatsKHR = cast(PFN_vkGetPhysicalDeviceSurfaceFormatsKHR) &sharedStub;
+    vkGetPhysicalDeviceSurfacePresentModesKHR = cast(PFN_vkGetPhysicalDeviceSurfacePresentModesKHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceSurfacePresentModesKHR");
+    if (!vkGetPhysicalDeviceSurfacePresentModesKHR) vkGetPhysicalDeviceSurfacePresentModesKHR = cast(PFN_vkGetPhysicalDeviceSurfacePresentModesKHR) &sharedStub;
+    vkGetPhysicalDevicePresentRectanglesKHR = cast(PFN_vkGetPhysicalDevicePresentRectanglesKHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDevicePresentRectanglesKHR");
+    if (!vkGetPhysicalDevicePresentRectanglesKHR) vkGetPhysicalDevicePresentRectanglesKHR = cast(PFN_vkGetPhysicalDevicePresentRectanglesKHR) &sharedStub;
+    vkGetPhysicalDeviceDisplayPropertiesKHR = cast(PFN_vkGetPhysicalDeviceDisplayPropertiesKHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceDisplayPropertiesKHR");
+    if (!vkGetPhysicalDeviceDisplayPropertiesKHR) vkGetPhysicalDeviceDisplayPropertiesKHR = cast(PFN_vkGetPhysicalDeviceDisplayPropertiesKHR) &sharedStub;
+    vkGetPhysicalDeviceDisplayPlanePropertiesKHR = cast(PFN_vkGetPhysicalDeviceDisplayPlanePropertiesKHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceDisplayPlanePropertiesKHR");
+    if (!vkGetPhysicalDeviceDisplayPlanePropertiesKHR) vkGetPhysicalDeviceDisplayPlanePropertiesKHR = cast(PFN_vkGetPhysicalDeviceDisplayPlanePropertiesKHR) &sharedStub;
+    vkGetDisplayPlaneSupportedDisplaysKHR = cast(PFN_vkGetDisplayPlaneSupportedDisplaysKHR) vkGetInstanceProcAddr(instance, "vkGetDisplayPlaneSupportedDisplaysKHR");
+    if (!vkGetDisplayPlaneSupportedDisplaysKHR) vkGetDisplayPlaneSupportedDisplaysKHR = cast(PFN_vkGetDisplayPlaneSupportedDisplaysKHR) &sharedStub;
+    vkGetDisplayModePropertiesKHR = cast(PFN_vkGetDisplayModePropertiesKHR) vkGetInstanceProcAddr(instance, "vkGetDisplayModePropertiesKHR");
+    if (!vkGetDisplayModePropertiesKHR) vkGetDisplayModePropertiesKHR = cast(PFN_vkGetDisplayModePropertiesKHR) &sharedStub;
+    vkCreateDisplayModeKHR = cast(PFN_vkCreateDisplayModeKHR) vkGetInstanceProcAddr(instance, "vkCreateDisplayModeKHR");
+    if (!vkCreateDisplayModeKHR) vkCreateDisplayModeKHR = cast(PFN_vkCreateDisplayModeKHR) &sharedStub;
+    vkGetDisplayPlaneCapabilitiesKHR = cast(PFN_vkGetDisplayPlaneCapabilitiesKHR) vkGetInstanceProcAddr(instance, "vkGetDisplayPlaneCapabilitiesKHR");
+    if (!vkGetDisplayPlaneCapabilitiesKHR) vkGetDisplayPlaneCapabilitiesKHR = cast(PFN_vkGetDisplayPlaneCapabilitiesKHR) &sharedStub;
+    vkCreateDisplayPlaneSurfaceKHR = cast(PFN_vkCreateDisplayPlaneSurfaceKHR) vkGetInstanceProcAddr(instance, "vkCreateDisplayPlaneSurfaceKHR");
+    if (!vkCreateDisplayPlaneSurfaceKHR) vkCreateDisplayPlaneSurfaceKHR = cast(PFN_vkCreateDisplayPlaneSurfaceKHR) &sharedStub;
+    vkGetPhysicalDeviceVideoCapabilitiesKHR = cast(PFN_vkGetPhysicalDeviceVideoCapabilitiesKHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceVideoCapabilitiesKHR");
+    if (!vkGetPhysicalDeviceVideoCapabilitiesKHR) vkGetPhysicalDeviceVideoCapabilitiesKHR = cast(PFN_vkGetPhysicalDeviceVideoCapabilitiesKHR) &sharedStub;
+    vkGetPhysicalDeviceVideoFormatPropertiesKHR = cast(PFN_vkGetPhysicalDeviceVideoFormatPropertiesKHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceVideoFormatPropertiesKHR");
+    if (!vkGetPhysicalDeviceVideoFormatPropertiesKHR) vkGetPhysicalDeviceVideoFormatPropertiesKHR = cast(PFN_vkGetPhysicalDeviceVideoFormatPropertiesKHR) &sharedStub;
+    vkGetPhysicalDeviceFeatures2KHR = cast(PFN_vkGetPhysicalDeviceFeatures2KHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceFeatures2KHR");
+    if (!vkGetPhysicalDeviceFeatures2KHR) vkGetPhysicalDeviceFeatures2KHR = cast(PFN_vkGetPhysicalDeviceFeatures2KHR) &sharedStub;
+    vkGetPhysicalDeviceProperties2KHR = cast(PFN_vkGetPhysicalDeviceProperties2KHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceProperties2KHR");
+    if (!vkGetPhysicalDeviceProperties2KHR) vkGetPhysicalDeviceProperties2KHR = cast(PFN_vkGetPhysicalDeviceProperties2KHR) &sharedStub;
+    vkGetPhysicalDeviceFormatProperties2KHR = cast(PFN_vkGetPhysicalDeviceFormatProperties2KHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceFormatProperties2KHR");
+    if (!vkGetPhysicalDeviceFormatProperties2KHR) vkGetPhysicalDeviceFormatProperties2KHR = cast(PFN_vkGetPhysicalDeviceFormatProperties2KHR) &sharedStub;
+    vkGetPhysicalDeviceImageFormatProperties2KHR = cast(PFN_vkGetPhysicalDeviceImageFormatProperties2KHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceImageFormatProperties2KHR");
+    if (!vkGetPhysicalDeviceImageFormatProperties2KHR) vkGetPhysicalDeviceImageFormatProperties2KHR = cast(PFN_vkGetPhysicalDeviceImageFormatProperties2KHR) &sharedStub;
+    vkGetPhysicalDeviceQueueFamilyProperties2KHR = cast(PFN_vkGetPhysicalDeviceQueueFamilyProperties2KHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceQueueFamilyProperties2KHR");
+    if (!vkGetPhysicalDeviceQueueFamilyProperties2KHR) vkGetPhysicalDeviceQueueFamilyProperties2KHR = cast(PFN_vkGetPhysicalDeviceQueueFamilyProperties2KHR) &sharedStub;
+    vkGetPhysicalDeviceMemoryProperties2KHR = cast(PFN_vkGetPhysicalDeviceMemoryProperties2KHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceMemoryProperties2KHR");
+    if (!vkGetPhysicalDeviceMemoryProperties2KHR) vkGetPhysicalDeviceMemoryProperties2KHR = cast(PFN_vkGetPhysicalDeviceMemoryProperties2KHR) &sharedStub;
+    vkGetPhysicalDeviceSparseImageFormatProperties2KHR = cast(PFN_vkGetPhysicalDeviceSparseImageFormatProperties2KHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceSparseImageFormatProperties2KHR");
+    if (!vkGetPhysicalDeviceSparseImageFormatProperties2KHR) vkGetPhysicalDeviceSparseImageFormatProperties2KHR = cast(PFN_vkGetPhysicalDeviceSparseImageFormatProperties2KHR) &sharedStub;
+    vkEnumeratePhysicalDeviceGroupsKHR = cast(PFN_vkEnumeratePhysicalDeviceGroupsKHR) vkGetInstanceProcAddr(instance, "vkEnumeratePhysicalDeviceGroupsKHR");
+    if (!vkEnumeratePhysicalDeviceGroupsKHR) vkEnumeratePhysicalDeviceGroupsKHR = cast(PFN_vkEnumeratePhysicalDeviceGroupsKHR) &sharedStub;
+    vkGetPhysicalDeviceExternalBufferPropertiesKHR = cast(PFN_vkGetPhysicalDeviceExternalBufferPropertiesKHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceExternalBufferPropertiesKHR");
+    if (!vkGetPhysicalDeviceExternalBufferPropertiesKHR) vkGetPhysicalDeviceExternalBufferPropertiesKHR = cast(PFN_vkGetPhysicalDeviceExternalBufferPropertiesKHR) &sharedStub;
+    vkGetPhysicalDeviceExternalSemaphorePropertiesKHR = cast(PFN_vkGetPhysicalDeviceExternalSemaphorePropertiesKHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceExternalSemaphorePropertiesKHR");
+    if (!vkGetPhysicalDeviceExternalSemaphorePropertiesKHR) vkGetPhysicalDeviceExternalSemaphorePropertiesKHR = cast(PFN_vkGetPhysicalDeviceExternalSemaphorePropertiesKHR) &sharedStub;
+    vkGetPhysicalDeviceExternalFencePropertiesKHR = cast(PFN_vkGetPhysicalDeviceExternalFencePropertiesKHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceExternalFencePropertiesKHR");
+    if (!vkGetPhysicalDeviceExternalFencePropertiesKHR) vkGetPhysicalDeviceExternalFencePropertiesKHR = cast(PFN_vkGetPhysicalDeviceExternalFencePropertiesKHR) &sharedStub;
+    vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR = cast(PFN_vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR) vkGetInstanceProcAddr(instance, "vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR");
+    if (!vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR) vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR = cast(PFN_vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR) &sharedStub;
+    vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR = cast(PFN_vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR");
+    if (!vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR) vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR = cast(PFN_vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR) &sharedStub;
+    vkGetPhysicalDeviceSurfaceCapabilities2KHR = cast(PFN_vkGetPhysicalDeviceSurfaceCapabilities2KHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceSurfaceCapabilities2KHR");
+    if (!vkGetPhysicalDeviceSurfaceCapabilities2KHR) vkGetPhysicalDeviceSurfaceCapabilities2KHR = cast(PFN_vkGetPhysicalDeviceSurfaceCapabilities2KHR) &sharedStub;
+    vkGetPhysicalDeviceSurfaceFormats2KHR = cast(PFN_vkGetPhysicalDeviceSurfaceFormats2KHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceSurfaceFormats2KHR");
+    if (!vkGetPhysicalDeviceSurfaceFormats2KHR) vkGetPhysicalDeviceSurfaceFormats2KHR = cast(PFN_vkGetPhysicalDeviceSurfaceFormats2KHR) &sharedStub;
+    vkGetPhysicalDeviceDisplayProperties2KHR = cast(PFN_vkGetPhysicalDeviceDisplayProperties2KHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceDisplayProperties2KHR");
+    if (!vkGetPhysicalDeviceDisplayProperties2KHR) vkGetPhysicalDeviceDisplayProperties2KHR = cast(PFN_vkGetPhysicalDeviceDisplayProperties2KHR) &sharedStub;
+    vkGetPhysicalDeviceDisplayPlaneProperties2KHR = cast(PFN_vkGetPhysicalDeviceDisplayPlaneProperties2KHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceDisplayPlaneProperties2KHR");
+    if (!vkGetPhysicalDeviceDisplayPlaneProperties2KHR) vkGetPhysicalDeviceDisplayPlaneProperties2KHR = cast(PFN_vkGetPhysicalDeviceDisplayPlaneProperties2KHR) &sharedStub;
+    vkGetDisplayModeProperties2KHR = cast(PFN_vkGetDisplayModeProperties2KHR) vkGetInstanceProcAddr(instance, "vkGetDisplayModeProperties2KHR");
+    if (!vkGetDisplayModeProperties2KHR) vkGetDisplayModeProperties2KHR = cast(PFN_vkGetDisplayModeProperties2KHR) &sharedStub;
+    vkGetDisplayPlaneCapabilities2KHR = cast(PFN_vkGetDisplayPlaneCapabilities2KHR) vkGetInstanceProcAddr(instance, "vkGetDisplayPlaneCapabilities2KHR");
+    if (!vkGetDisplayPlaneCapabilities2KHR) vkGetDisplayPlaneCapabilities2KHR = cast(PFN_vkGetDisplayPlaneCapabilities2KHR) &sharedStub;
+    vkGetPhysicalDeviceFragmentShadingRatesKHR = cast(PFN_vkGetPhysicalDeviceFragmentShadingRatesKHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceFragmentShadingRatesKHR");
+    if (!vkGetPhysicalDeviceFragmentShadingRatesKHR) vkGetPhysicalDeviceFragmentShadingRatesKHR = cast(PFN_vkGetPhysicalDeviceFragmentShadingRatesKHR) &sharedStub;
+    vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR = cast(PFN_vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR");
+    if (!vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR) vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR = cast(PFN_vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR) &sharedStub;
+    vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR = cast(PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR");
+    if (!vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR) vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR = cast(PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR) &sharedStub;
+    vkGetPhysicalDeviceCalibrateableTimeDomainsKHR = cast(PFN_vkGetPhysicalDeviceCalibrateableTimeDomainsKHR) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceCalibrateableTimeDomainsKHR");
+    if (!vkGetPhysicalDeviceCalibrateableTimeDomainsKHR) vkGetPhysicalDeviceCalibrateableTimeDomainsKHR = cast(PFN_vkGetPhysicalDeviceCalibrateableTimeDomainsKHR) &sharedStub;
+    vkCreateDebugReportCallbackEXT = cast(PFN_vkCreateDebugReportCallbackEXT) vkGetInstanceProcAddr(instance, "vkCreateDebugReportCallbackEXT");
+    if (!vkCreateDebugReportCallbackEXT) vkCreateDebugReportCallbackEXT = cast(PFN_vkCreateDebugReportCallbackEXT) &sharedStub;
+    vkDestroyDebugReportCallbackEXT = cast(PFN_vkDestroyDebugReportCallbackEXT) vkGetInstanceProcAddr(instance, "vkDestroyDebugReportCallbackEXT");
+    if (!vkDestroyDebugReportCallbackEXT) vkDestroyDebugReportCallbackEXT = cast(PFN_vkDestroyDebugReportCallbackEXT) &sharedStub;
+    vkDebugReportMessageEXT = cast(PFN_vkDebugReportMessageEXT) vkGetInstanceProcAddr(instance, "vkDebugReportMessageEXT");
+    if (!vkDebugReportMessageEXT) vkDebugReportMessageEXT = cast(PFN_vkDebugReportMessageEXT) &sharedStub;
+    vkGetPhysicalDeviceExternalImageFormatPropertiesNV = cast(PFN_vkGetPhysicalDeviceExternalImageFormatPropertiesNV) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceExternalImageFormatPropertiesNV");
+    if (!vkGetPhysicalDeviceExternalImageFormatPropertiesNV) vkGetPhysicalDeviceExternalImageFormatPropertiesNV = cast(PFN_vkGetPhysicalDeviceExternalImageFormatPropertiesNV) &sharedStub;
+    vkReleaseDisplayEXT = cast(PFN_vkReleaseDisplayEXT) vkGetInstanceProcAddr(instance, "vkReleaseDisplayEXT");
+    if (!vkReleaseDisplayEXT) vkReleaseDisplayEXT = cast(PFN_vkReleaseDisplayEXT) &sharedStub;
+    vkGetPhysicalDeviceSurfaceCapabilities2EXT = cast(PFN_vkGetPhysicalDeviceSurfaceCapabilities2EXT) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceSurfaceCapabilities2EXT");
+    if (!vkGetPhysicalDeviceSurfaceCapabilities2EXT) vkGetPhysicalDeviceSurfaceCapabilities2EXT = cast(PFN_vkGetPhysicalDeviceSurfaceCapabilities2EXT) &sharedStub;
+    vkCreateDebugUtilsMessengerEXT = cast(PFN_vkCreateDebugUtilsMessengerEXT) vkGetInstanceProcAddr(instance, "vkCreateDebugUtilsMessengerEXT");
+    if (!vkCreateDebugUtilsMessengerEXT) vkCreateDebugUtilsMessengerEXT = cast(PFN_vkCreateDebugUtilsMessengerEXT) &sharedStub;
+    vkDestroyDebugUtilsMessengerEXT = cast(PFN_vkDestroyDebugUtilsMessengerEXT) vkGetInstanceProcAddr(instance, "vkDestroyDebugUtilsMessengerEXT");
+    if (!vkDestroyDebugUtilsMessengerEXT) vkDestroyDebugUtilsMessengerEXT = cast(PFN_vkDestroyDebugUtilsMessengerEXT) &sharedStub;
+    vkSubmitDebugUtilsMessageEXT = cast(PFN_vkSubmitDebugUtilsMessageEXT) vkGetInstanceProcAddr(instance, "vkSubmitDebugUtilsMessageEXT");
+    if (!vkSubmitDebugUtilsMessageEXT) vkSubmitDebugUtilsMessageEXT = cast(PFN_vkSubmitDebugUtilsMessageEXT) &sharedStub;
+    vkGetPhysicalDeviceMultisamplePropertiesEXT = cast(PFN_vkGetPhysicalDeviceMultisamplePropertiesEXT) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceMultisamplePropertiesEXT");
+    if (!vkGetPhysicalDeviceMultisamplePropertiesEXT) vkGetPhysicalDeviceMultisamplePropertiesEXT = cast(PFN_vkGetPhysicalDeviceMultisamplePropertiesEXT) &sharedStub;
+    vkGetPhysicalDeviceCalibrateableTimeDomainsEXT = cast(PFN_vkGetPhysicalDeviceCalibrateableTimeDomainsEXT) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceCalibrateableTimeDomainsEXT");
+    if (!vkGetPhysicalDeviceCalibrateableTimeDomainsEXT) vkGetPhysicalDeviceCalibrateableTimeDomainsEXT = cast(PFN_vkGetPhysicalDeviceCalibrateableTimeDomainsEXT) &sharedStub;
+    vkGetPhysicalDeviceToolPropertiesEXT = cast(PFN_vkGetPhysicalDeviceToolPropertiesEXT) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceToolPropertiesEXT");
+    if (!vkGetPhysicalDeviceToolPropertiesEXT) vkGetPhysicalDeviceToolPropertiesEXT = cast(PFN_vkGetPhysicalDeviceToolPropertiesEXT) &sharedStub;
+    vkGetPhysicalDeviceCooperativeMatrixPropertiesNV = cast(PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesNV) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceCooperativeMatrixPropertiesNV");
+    if (!vkGetPhysicalDeviceCooperativeMatrixPropertiesNV) vkGetPhysicalDeviceCooperativeMatrixPropertiesNV = cast(PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesNV) &sharedStub;
+    vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV = cast(PFN_vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV");
+    if (!vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV) vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV = cast(PFN_vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV) &sharedStub;
+    vkCreateHeadlessSurfaceEXT = cast(PFN_vkCreateHeadlessSurfaceEXT) vkGetInstanceProcAddr(instance, "vkCreateHeadlessSurfaceEXT");
+    if (!vkCreateHeadlessSurfaceEXT) vkCreateHeadlessSurfaceEXT = cast(PFN_vkCreateHeadlessSurfaceEXT) &sharedStub;
+    vkAcquireDrmDisplayEXT = cast(PFN_vkAcquireDrmDisplayEXT) vkGetInstanceProcAddr(instance, "vkAcquireDrmDisplayEXT");
+    if (!vkAcquireDrmDisplayEXT) vkAcquireDrmDisplayEXT = cast(PFN_vkAcquireDrmDisplayEXT) &sharedStub;
+    vkGetDrmDisplayEXT = cast(PFN_vkGetDrmDisplayEXT) vkGetInstanceProcAddr(instance, "vkGetDrmDisplayEXT");
+    if (!vkGetDrmDisplayEXT) vkGetDrmDisplayEXT = cast(PFN_vkGetDrmDisplayEXT) &sharedStub;
+    vkGetPhysicalDeviceExternalTensorPropertiesARM = cast(PFN_vkGetPhysicalDeviceExternalTensorPropertiesARM) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceExternalTensorPropertiesARM");
+    if (!vkGetPhysicalDeviceExternalTensorPropertiesARM) vkGetPhysicalDeviceExternalTensorPropertiesARM = cast(PFN_vkGetPhysicalDeviceExternalTensorPropertiesARM) &sharedStub;
+    vkGetPhysicalDeviceOpticalFlowImageFormatsNV = cast(PFN_vkGetPhysicalDeviceOpticalFlowImageFormatsNV) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceOpticalFlowImageFormatsNV");
+    if (!vkGetPhysicalDeviceOpticalFlowImageFormatsNV) vkGetPhysicalDeviceOpticalFlowImageFormatsNV = cast(PFN_vkGetPhysicalDeviceOpticalFlowImageFormatsNV) &sharedStub;
+    vkGetPhysicalDeviceCooperativeVectorPropertiesNV = cast(PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesNV) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceCooperativeVectorPropertiesNV");
+    if (!vkGetPhysicalDeviceCooperativeVectorPropertiesNV) vkGetPhysicalDeviceCooperativeVectorPropertiesNV = cast(PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesNV) &sharedStub;
+    vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM = cast(PFN_vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM");
+    if (!vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM) vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM = cast(PFN_vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM) &sharedStub;
+    vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM = cast(PFN_vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM");
+    if (!vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM) vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM = cast(PFN_vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM) &sharedStub;
+    vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV = cast(PFN_vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV) vkGetInstanceProcAddr(instance, "vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV");
+    if (!vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV) vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV = cast(PFN_vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV) &sharedStub;
+    vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM = cast(PFN_vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM) vkGetInstanceProcAddr(instance, "vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM");
+    if (!vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM) vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM = cast(PFN_vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM) &sharedStub;
+}
+
+void loadVulkanDevice(VkDevice device) {
+    if (vkGetDeviceProcAddr && vkGetDeviceProcAddr != cast(PFN_vkGetDeviceProcAddr)&sharedStub) {
+        auto optimizedGetDeviceProcAddr = cast(PFN_vkGetDeviceProcAddr) vkGetDeviceProcAddr(device, "vkGetDeviceProcAddr");
+        if (optimizedGetDeviceProcAddr) vkGetDeviceProcAddr = optimizedGetDeviceProcAddr;
+    }
+    vkDestroyDevice = cast(PFN_vkDestroyDevice) vkGetDeviceProcAddr(device, "vkDestroyDevice");
+    if (!vkDestroyDevice) vkDestroyDevice = cast(PFN_vkDestroyDevice) &sharedStub;
+    vkGetDeviceQueue = cast(PFN_vkGetDeviceQueue) vkGetDeviceProcAddr(device, "vkGetDeviceQueue");
+    if (!vkGetDeviceQueue) vkGetDeviceQueue = cast(PFN_vkGetDeviceQueue) &sharedStub;
+    vkQueueSubmit = cast(PFN_vkQueueSubmit) vkGetDeviceProcAddr(device, "vkQueueSubmit");
+    if (!vkQueueSubmit) vkQueueSubmit = cast(PFN_vkQueueSubmit) &sharedStub;
+    vkQueueWaitIdle = cast(PFN_vkQueueWaitIdle) vkGetDeviceProcAddr(device, "vkQueueWaitIdle");
+    if (!vkQueueWaitIdle) vkQueueWaitIdle = cast(PFN_vkQueueWaitIdle) &sharedStub;
+    vkDeviceWaitIdle = cast(PFN_vkDeviceWaitIdle) vkGetDeviceProcAddr(device, "vkDeviceWaitIdle");
+    if (!vkDeviceWaitIdle) vkDeviceWaitIdle = cast(PFN_vkDeviceWaitIdle) &sharedStub;
+    vkAllocateMemory = cast(PFN_vkAllocateMemory) vkGetDeviceProcAddr(device, "vkAllocateMemory");
+    if (!vkAllocateMemory) vkAllocateMemory = cast(PFN_vkAllocateMemory) &sharedStub;
+    vkFreeMemory = cast(PFN_vkFreeMemory) vkGetDeviceProcAddr(device, "vkFreeMemory");
+    if (!vkFreeMemory) vkFreeMemory = cast(PFN_vkFreeMemory) &sharedStub;
+    vkMapMemory = cast(PFN_vkMapMemory) vkGetDeviceProcAddr(device, "vkMapMemory");
+    if (!vkMapMemory) vkMapMemory = cast(PFN_vkMapMemory) &sharedStub;
+    vkUnmapMemory = cast(PFN_vkUnmapMemory) vkGetDeviceProcAddr(device, "vkUnmapMemory");
+    if (!vkUnmapMemory) vkUnmapMemory = cast(PFN_vkUnmapMemory) &sharedStub;
+    vkFlushMappedMemoryRanges = cast(PFN_vkFlushMappedMemoryRanges) vkGetDeviceProcAddr(device, "vkFlushMappedMemoryRanges");
+    if (!vkFlushMappedMemoryRanges) vkFlushMappedMemoryRanges = cast(PFN_vkFlushMappedMemoryRanges) &sharedStub;
+    vkInvalidateMappedMemoryRanges = cast(PFN_vkInvalidateMappedMemoryRanges) vkGetDeviceProcAddr(device, "vkInvalidateMappedMemoryRanges");
+    if (!vkInvalidateMappedMemoryRanges) vkInvalidateMappedMemoryRanges = cast(PFN_vkInvalidateMappedMemoryRanges) &sharedStub;
+    vkGetDeviceMemoryCommitment = cast(PFN_vkGetDeviceMemoryCommitment) vkGetDeviceProcAddr(device, "vkGetDeviceMemoryCommitment");
+    if (!vkGetDeviceMemoryCommitment) vkGetDeviceMemoryCommitment = cast(PFN_vkGetDeviceMemoryCommitment) &sharedStub;
+    vkBindBufferMemory = cast(PFN_vkBindBufferMemory) vkGetDeviceProcAddr(device, "vkBindBufferMemory");
+    if (!vkBindBufferMemory) vkBindBufferMemory = cast(PFN_vkBindBufferMemory) &sharedStub;
+    vkBindImageMemory = cast(PFN_vkBindImageMemory) vkGetDeviceProcAddr(device, "vkBindImageMemory");
+    if (!vkBindImageMemory) vkBindImageMemory = cast(PFN_vkBindImageMemory) &sharedStub;
+    vkGetBufferMemoryRequirements = cast(PFN_vkGetBufferMemoryRequirements) vkGetDeviceProcAddr(device, "vkGetBufferMemoryRequirements");
+    if (!vkGetBufferMemoryRequirements) vkGetBufferMemoryRequirements = cast(PFN_vkGetBufferMemoryRequirements) &sharedStub;
+    vkGetImageMemoryRequirements = cast(PFN_vkGetImageMemoryRequirements) vkGetDeviceProcAddr(device, "vkGetImageMemoryRequirements");
+    if (!vkGetImageMemoryRequirements) vkGetImageMemoryRequirements = cast(PFN_vkGetImageMemoryRequirements) &sharedStub;
+    vkGetImageSparseMemoryRequirements = cast(PFN_vkGetImageSparseMemoryRequirements) vkGetDeviceProcAddr(device, "vkGetImageSparseMemoryRequirements");
+    if (!vkGetImageSparseMemoryRequirements) vkGetImageSparseMemoryRequirements = cast(PFN_vkGetImageSparseMemoryRequirements) &sharedStub;
+    vkQueueBindSparse = cast(PFN_vkQueueBindSparse) vkGetDeviceProcAddr(device, "vkQueueBindSparse");
+    if (!vkQueueBindSparse) vkQueueBindSparse = cast(PFN_vkQueueBindSparse) &sharedStub;
+    vkCreateFence = cast(PFN_vkCreateFence) vkGetDeviceProcAddr(device, "vkCreateFence");
+    if (!vkCreateFence) vkCreateFence = cast(PFN_vkCreateFence) &sharedStub;
+    vkDestroyFence = cast(PFN_vkDestroyFence) vkGetDeviceProcAddr(device, "vkDestroyFence");
+    if (!vkDestroyFence) vkDestroyFence = cast(PFN_vkDestroyFence) &sharedStub;
+    vkResetFences = cast(PFN_vkResetFences) vkGetDeviceProcAddr(device, "vkResetFences");
+    if (!vkResetFences) vkResetFences = cast(PFN_vkResetFences) &sharedStub;
+    vkGetFenceStatus = cast(PFN_vkGetFenceStatus) vkGetDeviceProcAddr(device, "vkGetFenceStatus");
+    if (!vkGetFenceStatus) vkGetFenceStatus = cast(PFN_vkGetFenceStatus) &sharedStub;
+    vkWaitForFences = cast(PFN_vkWaitForFences) vkGetDeviceProcAddr(device, "vkWaitForFences");
+    if (!vkWaitForFences) vkWaitForFences = cast(PFN_vkWaitForFences) &sharedStub;
+    vkCreateSemaphore = cast(PFN_vkCreateSemaphore) vkGetDeviceProcAddr(device, "vkCreateSemaphore");
+    if (!vkCreateSemaphore) vkCreateSemaphore = cast(PFN_vkCreateSemaphore) &sharedStub;
+    vkDestroySemaphore = cast(PFN_vkDestroySemaphore) vkGetDeviceProcAddr(device, "vkDestroySemaphore");
+    if (!vkDestroySemaphore) vkDestroySemaphore = cast(PFN_vkDestroySemaphore) &sharedStub;
+    vkCreateQueryPool = cast(PFN_vkCreateQueryPool) vkGetDeviceProcAddr(device, "vkCreateQueryPool");
+    if (!vkCreateQueryPool) vkCreateQueryPool = cast(PFN_vkCreateQueryPool) &sharedStub;
+    vkDestroyQueryPool = cast(PFN_vkDestroyQueryPool) vkGetDeviceProcAddr(device, "vkDestroyQueryPool");
+    if (!vkDestroyQueryPool) vkDestroyQueryPool = cast(PFN_vkDestroyQueryPool) &sharedStub;
+    vkGetQueryPoolResults = cast(PFN_vkGetQueryPoolResults) vkGetDeviceProcAddr(device, "vkGetQueryPoolResults");
+    if (!vkGetQueryPoolResults) vkGetQueryPoolResults = cast(PFN_vkGetQueryPoolResults) &sharedStub;
+    vkCreateBuffer = cast(PFN_vkCreateBuffer) vkGetDeviceProcAddr(device, "vkCreateBuffer");
+    if (!vkCreateBuffer) vkCreateBuffer = cast(PFN_vkCreateBuffer) &sharedStub;
+    vkDestroyBuffer = cast(PFN_vkDestroyBuffer) vkGetDeviceProcAddr(device, "vkDestroyBuffer");
+    if (!vkDestroyBuffer) vkDestroyBuffer = cast(PFN_vkDestroyBuffer) &sharedStub;
+    vkCreateImage = cast(PFN_vkCreateImage) vkGetDeviceProcAddr(device, "vkCreateImage");
+    if (!vkCreateImage) vkCreateImage = cast(PFN_vkCreateImage) &sharedStub;
+    vkDestroyImage = cast(PFN_vkDestroyImage) vkGetDeviceProcAddr(device, "vkDestroyImage");
+    if (!vkDestroyImage) vkDestroyImage = cast(PFN_vkDestroyImage) &sharedStub;
+    vkGetImageSubresourceLayout = cast(PFN_vkGetImageSubresourceLayout) vkGetDeviceProcAddr(device, "vkGetImageSubresourceLayout");
+    if (!vkGetImageSubresourceLayout) vkGetImageSubresourceLayout = cast(PFN_vkGetImageSubresourceLayout) &sharedStub;
+    vkCreateImageView = cast(PFN_vkCreateImageView) vkGetDeviceProcAddr(device, "vkCreateImageView");
+    if (!vkCreateImageView) vkCreateImageView = cast(PFN_vkCreateImageView) &sharedStub;
+    vkDestroyImageView = cast(PFN_vkDestroyImageView) vkGetDeviceProcAddr(device, "vkDestroyImageView");
+    if (!vkDestroyImageView) vkDestroyImageView = cast(PFN_vkDestroyImageView) &sharedStub;
+    vkCreateCommandPool = cast(PFN_vkCreateCommandPool) vkGetDeviceProcAddr(device, "vkCreateCommandPool");
+    if (!vkCreateCommandPool) vkCreateCommandPool = cast(PFN_vkCreateCommandPool) &sharedStub;
+    vkDestroyCommandPool = cast(PFN_vkDestroyCommandPool) vkGetDeviceProcAddr(device, "vkDestroyCommandPool");
+    if (!vkDestroyCommandPool) vkDestroyCommandPool = cast(PFN_vkDestroyCommandPool) &sharedStub;
+    vkResetCommandPool = cast(PFN_vkResetCommandPool) vkGetDeviceProcAddr(device, "vkResetCommandPool");
+    if (!vkResetCommandPool) vkResetCommandPool = cast(PFN_vkResetCommandPool) &sharedStub;
+    vkAllocateCommandBuffers = cast(PFN_vkAllocateCommandBuffers) vkGetDeviceProcAddr(device, "vkAllocateCommandBuffers");
+    if (!vkAllocateCommandBuffers) vkAllocateCommandBuffers = cast(PFN_vkAllocateCommandBuffers) &sharedStub;
+    vkFreeCommandBuffers = cast(PFN_vkFreeCommandBuffers) vkGetDeviceProcAddr(device, "vkFreeCommandBuffers");
+    if (!vkFreeCommandBuffers) vkFreeCommandBuffers = cast(PFN_vkFreeCommandBuffers) &sharedStub;
+    vkBeginCommandBuffer = cast(PFN_vkBeginCommandBuffer) vkGetDeviceProcAddr(device, "vkBeginCommandBuffer");
+    if (!vkBeginCommandBuffer) vkBeginCommandBuffer = cast(PFN_vkBeginCommandBuffer) &sharedStub;
+    vkEndCommandBuffer = cast(PFN_vkEndCommandBuffer) vkGetDeviceProcAddr(device, "vkEndCommandBuffer");
+    if (!vkEndCommandBuffer) vkEndCommandBuffer = cast(PFN_vkEndCommandBuffer) &sharedStub;
+    vkResetCommandBuffer = cast(PFN_vkResetCommandBuffer) vkGetDeviceProcAddr(device, "vkResetCommandBuffer");
+    if (!vkResetCommandBuffer) vkResetCommandBuffer = cast(PFN_vkResetCommandBuffer) &sharedStub;
+    vkCmdCopyBuffer = cast(PFN_vkCmdCopyBuffer) vkGetDeviceProcAddr(device, "vkCmdCopyBuffer");
+    if (!vkCmdCopyBuffer) vkCmdCopyBuffer = cast(PFN_vkCmdCopyBuffer) &sharedStub;
+    vkCmdCopyImage = cast(PFN_vkCmdCopyImage) vkGetDeviceProcAddr(device, "vkCmdCopyImage");
+    if (!vkCmdCopyImage) vkCmdCopyImage = cast(PFN_vkCmdCopyImage) &sharedStub;
+    vkCmdCopyBufferToImage = cast(PFN_vkCmdCopyBufferToImage) vkGetDeviceProcAddr(device, "vkCmdCopyBufferToImage");
+    if (!vkCmdCopyBufferToImage) vkCmdCopyBufferToImage = cast(PFN_vkCmdCopyBufferToImage) &sharedStub;
+    vkCmdCopyImageToBuffer = cast(PFN_vkCmdCopyImageToBuffer) vkGetDeviceProcAddr(device, "vkCmdCopyImageToBuffer");
+    if (!vkCmdCopyImageToBuffer) vkCmdCopyImageToBuffer = cast(PFN_vkCmdCopyImageToBuffer) &sharedStub;
+    vkCmdUpdateBuffer = cast(PFN_vkCmdUpdateBuffer) vkGetDeviceProcAddr(device, "vkCmdUpdateBuffer");
+    if (!vkCmdUpdateBuffer) vkCmdUpdateBuffer = cast(PFN_vkCmdUpdateBuffer) &sharedStub;
+    vkCmdFillBuffer = cast(PFN_vkCmdFillBuffer) vkGetDeviceProcAddr(device, "vkCmdFillBuffer");
+    if (!vkCmdFillBuffer) vkCmdFillBuffer = cast(PFN_vkCmdFillBuffer) &sharedStub;
+    vkCmdPipelineBarrier = cast(PFN_vkCmdPipelineBarrier) vkGetDeviceProcAddr(device, "vkCmdPipelineBarrier");
+    if (!vkCmdPipelineBarrier) vkCmdPipelineBarrier = cast(PFN_vkCmdPipelineBarrier) &sharedStub;
+    vkCmdBeginQuery = cast(PFN_vkCmdBeginQuery) vkGetDeviceProcAddr(device, "vkCmdBeginQuery");
+    if (!vkCmdBeginQuery) vkCmdBeginQuery = cast(PFN_vkCmdBeginQuery) &sharedStub;
+    vkCmdEndQuery = cast(PFN_vkCmdEndQuery) vkGetDeviceProcAddr(device, "vkCmdEndQuery");
+    if (!vkCmdEndQuery) vkCmdEndQuery = cast(PFN_vkCmdEndQuery) &sharedStub;
+    vkCmdResetQueryPool = cast(PFN_vkCmdResetQueryPool) vkGetDeviceProcAddr(device, "vkCmdResetQueryPool");
+    if (!vkCmdResetQueryPool) vkCmdResetQueryPool = cast(PFN_vkCmdResetQueryPool) &sharedStub;
+    vkCmdWriteTimestamp = cast(PFN_vkCmdWriteTimestamp) vkGetDeviceProcAddr(device, "vkCmdWriteTimestamp");
+    if (!vkCmdWriteTimestamp) vkCmdWriteTimestamp = cast(PFN_vkCmdWriteTimestamp) &sharedStub;
+    vkCmdCopyQueryPoolResults = cast(PFN_vkCmdCopyQueryPoolResults) vkGetDeviceProcAddr(device, "vkCmdCopyQueryPoolResults");
+    if (!vkCmdCopyQueryPoolResults) vkCmdCopyQueryPoolResults = cast(PFN_vkCmdCopyQueryPoolResults) &sharedStub;
+    vkCmdExecuteCommands = cast(PFN_vkCmdExecuteCommands) vkGetDeviceProcAddr(device, "vkCmdExecuteCommands");
+    if (!vkCmdExecuteCommands) vkCmdExecuteCommands = cast(PFN_vkCmdExecuteCommands) &sharedStub;
+    vkCreateEvent = cast(PFN_vkCreateEvent) vkGetDeviceProcAddr(device, "vkCreateEvent");
+    if (!vkCreateEvent) vkCreateEvent = cast(PFN_vkCreateEvent) &sharedStub;
+    vkDestroyEvent = cast(PFN_vkDestroyEvent) vkGetDeviceProcAddr(device, "vkDestroyEvent");
+    if (!vkDestroyEvent) vkDestroyEvent = cast(PFN_vkDestroyEvent) &sharedStub;
+    vkGetEventStatus = cast(PFN_vkGetEventStatus) vkGetDeviceProcAddr(device, "vkGetEventStatus");
+    if (!vkGetEventStatus) vkGetEventStatus = cast(PFN_vkGetEventStatus) &sharedStub;
+    vkSetEvent = cast(PFN_vkSetEvent) vkGetDeviceProcAddr(device, "vkSetEvent");
+    if (!vkSetEvent) vkSetEvent = cast(PFN_vkSetEvent) &sharedStub;
+    vkResetEvent = cast(PFN_vkResetEvent) vkGetDeviceProcAddr(device, "vkResetEvent");
+    if (!vkResetEvent) vkResetEvent = cast(PFN_vkResetEvent) &sharedStub;
+    vkCreateBufferView = cast(PFN_vkCreateBufferView) vkGetDeviceProcAddr(device, "vkCreateBufferView");
+    if (!vkCreateBufferView) vkCreateBufferView = cast(PFN_vkCreateBufferView) &sharedStub;
+    vkDestroyBufferView = cast(PFN_vkDestroyBufferView) vkGetDeviceProcAddr(device, "vkDestroyBufferView");
+    if (!vkDestroyBufferView) vkDestroyBufferView = cast(PFN_vkDestroyBufferView) &sharedStub;
+    vkCreateShaderModule = cast(PFN_vkCreateShaderModule) vkGetDeviceProcAddr(device, "vkCreateShaderModule");
+    if (!vkCreateShaderModule) vkCreateShaderModule = cast(PFN_vkCreateShaderModule) &sharedStub;
+    vkDestroyShaderModule = cast(PFN_vkDestroyShaderModule) vkGetDeviceProcAddr(device, "vkDestroyShaderModule");
+    if (!vkDestroyShaderModule) vkDestroyShaderModule = cast(PFN_vkDestroyShaderModule) &sharedStub;
+    vkCreatePipelineCache = cast(PFN_vkCreatePipelineCache) vkGetDeviceProcAddr(device, "vkCreatePipelineCache");
+    if (!vkCreatePipelineCache) vkCreatePipelineCache = cast(PFN_vkCreatePipelineCache) &sharedStub;
+    vkDestroyPipelineCache = cast(PFN_vkDestroyPipelineCache) vkGetDeviceProcAddr(device, "vkDestroyPipelineCache");
+    if (!vkDestroyPipelineCache) vkDestroyPipelineCache = cast(PFN_vkDestroyPipelineCache) &sharedStub;
+    vkGetPipelineCacheData = cast(PFN_vkGetPipelineCacheData) vkGetDeviceProcAddr(device, "vkGetPipelineCacheData");
+    if (!vkGetPipelineCacheData) vkGetPipelineCacheData = cast(PFN_vkGetPipelineCacheData) &sharedStub;
+    vkMergePipelineCaches = cast(PFN_vkMergePipelineCaches) vkGetDeviceProcAddr(device, "vkMergePipelineCaches");
+    if (!vkMergePipelineCaches) vkMergePipelineCaches = cast(PFN_vkMergePipelineCaches) &sharedStub;
+    vkCreateComputePipelines = cast(PFN_vkCreateComputePipelines) vkGetDeviceProcAddr(device, "vkCreateComputePipelines");
+    if (!vkCreateComputePipelines) vkCreateComputePipelines = cast(PFN_vkCreateComputePipelines) &sharedStub;
+    vkDestroyPipeline = cast(PFN_vkDestroyPipeline) vkGetDeviceProcAddr(device, "vkDestroyPipeline");
+    if (!vkDestroyPipeline) vkDestroyPipeline = cast(PFN_vkDestroyPipeline) &sharedStub;
+    vkCreatePipelineLayout = cast(PFN_vkCreatePipelineLayout) vkGetDeviceProcAddr(device, "vkCreatePipelineLayout");
+    if (!vkCreatePipelineLayout) vkCreatePipelineLayout = cast(PFN_vkCreatePipelineLayout) &sharedStub;
+    vkDestroyPipelineLayout = cast(PFN_vkDestroyPipelineLayout) vkGetDeviceProcAddr(device, "vkDestroyPipelineLayout");
+    if (!vkDestroyPipelineLayout) vkDestroyPipelineLayout = cast(PFN_vkDestroyPipelineLayout) &sharedStub;
+    vkCreateSampler = cast(PFN_vkCreateSampler) vkGetDeviceProcAddr(device, "vkCreateSampler");
+    if (!vkCreateSampler) vkCreateSampler = cast(PFN_vkCreateSampler) &sharedStub;
+    vkDestroySampler = cast(PFN_vkDestroySampler) vkGetDeviceProcAddr(device, "vkDestroySampler");
+    if (!vkDestroySampler) vkDestroySampler = cast(PFN_vkDestroySampler) &sharedStub;
+    vkCreateDescriptorSetLayout = cast(PFN_vkCreateDescriptorSetLayout) vkGetDeviceProcAddr(device, "vkCreateDescriptorSetLayout");
+    if (!vkCreateDescriptorSetLayout) vkCreateDescriptorSetLayout = cast(PFN_vkCreateDescriptorSetLayout) &sharedStub;
+    vkDestroyDescriptorSetLayout = cast(PFN_vkDestroyDescriptorSetLayout) vkGetDeviceProcAddr(device, "vkDestroyDescriptorSetLayout");
+    if (!vkDestroyDescriptorSetLayout) vkDestroyDescriptorSetLayout = cast(PFN_vkDestroyDescriptorSetLayout) &sharedStub;
+    vkCreateDescriptorPool = cast(PFN_vkCreateDescriptorPool) vkGetDeviceProcAddr(device, "vkCreateDescriptorPool");
+    if (!vkCreateDescriptorPool) vkCreateDescriptorPool = cast(PFN_vkCreateDescriptorPool) &sharedStub;
+    vkDestroyDescriptorPool = cast(PFN_vkDestroyDescriptorPool) vkGetDeviceProcAddr(device, "vkDestroyDescriptorPool");
+    if (!vkDestroyDescriptorPool) vkDestroyDescriptorPool = cast(PFN_vkDestroyDescriptorPool) &sharedStub;
+    vkResetDescriptorPool = cast(PFN_vkResetDescriptorPool) vkGetDeviceProcAddr(device, "vkResetDescriptorPool");
+    if (!vkResetDescriptorPool) vkResetDescriptorPool = cast(PFN_vkResetDescriptorPool) &sharedStub;
+    vkAllocateDescriptorSets = cast(PFN_vkAllocateDescriptorSets) vkGetDeviceProcAddr(device, "vkAllocateDescriptorSets");
+    if (!vkAllocateDescriptorSets) vkAllocateDescriptorSets = cast(PFN_vkAllocateDescriptorSets) &sharedStub;
+    vkFreeDescriptorSets = cast(PFN_vkFreeDescriptorSets) vkGetDeviceProcAddr(device, "vkFreeDescriptorSets");
+    if (!vkFreeDescriptorSets) vkFreeDescriptorSets = cast(PFN_vkFreeDescriptorSets) &sharedStub;
+    vkUpdateDescriptorSets = cast(PFN_vkUpdateDescriptorSets) vkGetDeviceProcAddr(device, "vkUpdateDescriptorSets");
+    if (!vkUpdateDescriptorSets) vkUpdateDescriptorSets = cast(PFN_vkUpdateDescriptorSets) &sharedStub;
+    vkCmdBindPipeline = cast(PFN_vkCmdBindPipeline) vkGetDeviceProcAddr(device, "vkCmdBindPipeline");
+    if (!vkCmdBindPipeline) vkCmdBindPipeline = cast(PFN_vkCmdBindPipeline) &sharedStub;
+    vkCmdBindDescriptorSets = cast(PFN_vkCmdBindDescriptorSets) vkGetDeviceProcAddr(device, "vkCmdBindDescriptorSets");
+    if (!vkCmdBindDescriptorSets) vkCmdBindDescriptorSets = cast(PFN_vkCmdBindDescriptorSets) &sharedStub;
+    vkCmdClearColorImage = cast(PFN_vkCmdClearColorImage) vkGetDeviceProcAddr(device, "vkCmdClearColorImage");
+    if (!vkCmdClearColorImage) vkCmdClearColorImage = cast(PFN_vkCmdClearColorImage) &sharedStub;
+    vkCmdDispatch = cast(PFN_vkCmdDispatch) vkGetDeviceProcAddr(device, "vkCmdDispatch");
+    if (!vkCmdDispatch) vkCmdDispatch = cast(PFN_vkCmdDispatch) &sharedStub;
+    vkCmdDispatchIndirect = cast(PFN_vkCmdDispatchIndirect) vkGetDeviceProcAddr(device, "vkCmdDispatchIndirect");
+    if (!vkCmdDispatchIndirect) vkCmdDispatchIndirect = cast(PFN_vkCmdDispatchIndirect) &sharedStub;
+    vkCmdSetEvent = cast(PFN_vkCmdSetEvent) vkGetDeviceProcAddr(device, "vkCmdSetEvent");
+    if (!vkCmdSetEvent) vkCmdSetEvent = cast(PFN_vkCmdSetEvent) &sharedStub;
+    vkCmdResetEvent = cast(PFN_vkCmdResetEvent) vkGetDeviceProcAddr(device, "vkCmdResetEvent");
+    if (!vkCmdResetEvent) vkCmdResetEvent = cast(PFN_vkCmdResetEvent) &sharedStub;
+    vkCmdWaitEvents = cast(PFN_vkCmdWaitEvents) vkGetDeviceProcAddr(device, "vkCmdWaitEvents");
+    if (!vkCmdWaitEvents) vkCmdWaitEvents = cast(PFN_vkCmdWaitEvents) &sharedStub;
+    vkCmdPushConstants = cast(PFN_vkCmdPushConstants) vkGetDeviceProcAddr(device, "vkCmdPushConstants");
+    if (!vkCmdPushConstants) vkCmdPushConstants = cast(PFN_vkCmdPushConstants) &sharedStub;
+    vkCreateGraphicsPipelines = cast(PFN_vkCreateGraphicsPipelines) vkGetDeviceProcAddr(device, "vkCreateGraphicsPipelines");
+    if (!vkCreateGraphicsPipelines) vkCreateGraphicsPipelines = cast(PFN_vkCreateGraphicsPipelines) &sharedStub;
+    vkCreateFramebuffer = cast(PFN_vkCreateFramebuffer) vkGetDeviceProcAddr(device, "vkCreateFramebuffer");
+    if (!vkCreateFramebuffer) vkCreateFramebuffer = cast(PFN_vkCreateFramebuffer) &sharedStub;
+    vkDestroyFramebuffer = cast(PFN_vkDestroyFramebuffer) vkGetDeviceProcAddr(device, "vkDestroyFramebuffer");
+    if (!vkDestroyFramebuffer) vkDestroyFramebuffer = cast(PFN_vkDestroyFramebuffer) &sharedStub;
+    vkCreateRenderPass = cast(PFN_vkCreateRenderPass) vkGetDeviceProcAddr(device, "vkCreateRenderPass");
+    if (!vkCreateRenderPass) vkCreateRenderPass = cast(PFN_vkCreateRenderPass) &sharedStub;
+    vkDestroyRenderPass = cast(PFN_vkDestroyRenderPass) vkGetDeviceProcAddr(device, "vkDestroyRenderPass");
+    if (!vkDestroyRenderPass) vkDestroyRenderPass = cast(PFN_vkDestroyRenderPass) &sharedStub;
+    vkGetRenderAreaGranularity = cast(PFN_vkGetRenderAreaGranularity) vkGetDeviceProcAddr(device, "vkGetRenderAreaGranularity");
+    if (!vkGetRenderAreaGranularity) vkGetRenderAreaGranularity = cast(PFN_vkGetRenderAreaGranularity) &sharedStub;
+    vkCmdSetViewport = cast(PFN_vkCmdSetViewport) vkGetDeviceProcAddr(device, "vkCmdSetViewport");
+    if (!vkCmdSetViewport) vkCmdSetViewport = cast(PFN_vkCmdSetViewport) &sharedStub;
+    vkCmdSetScissor = cast(PFN_vkCmdSetScissor) vkGetDeviceProcAddr(device, "vkCmdSetScissor");
+    if (!vkCmdSetScissor) vkCmdSetScissor = cast(PFN_vkCmdSetScissor) &sharedStub;
+    vkCmdSetLineWidth = cast(PFN_vkCmdSetLineWidth) vkGetDeviceProcAddr(device, "vkCmdSetLineWidth");
+    if (!vkCmdSetLineWidth) vkCmdSetLineWidth = cast(PFN_vkCmdSetLineWidth) &sharedStub;
+    vkCmdSetDepthBias = cast(PFN_vkCmdSetDepthBias) vkGetDeviceProcAddr(device, "vkCmdSetDepthBias");
+    if (!vkCmdSetDepthBias) vkCmdSetDepthBias = cast(PFN_vkCmdSetDepthBias) &sharedStub;
+    vkCmdSetBlendConstants = cast(PFN_vkCmdSetBlendConstants) vkGetDeviceProcAddr(device, "vkCmdSetBlendConstants");
+    if (!vkCmdSetBlendConstants) vkCmdSetBlendConstants = cast(PFN_vkCmdSetBlendConstants) &sharedStub;
+    vkCmdSetDepthBounds = cast(PFN_vkCmdSetDepthBounds) vkGetDeviceProcAddr(device, "vkCmdSetDepthBounds");
+    if (!vkCmdSetDepthBounds) vkCmdSetDepthBounds = cast(PFN_vkCmdSetDepthBounds) &sharedStub;
+    vkCmdSetStencilCompareMask = cast(PFN_vkCmdSetStencilCompareMask) vkGetDeviceProcAddr(device, "vkCmdSetStencilCompareMask");
+    if (!vkCmdSetStencilCompareMask) vkCmdSetStencilCompareMask = cast(PFN_vkCmdSetStencilCompareMask) &sharedStub;
+    vkCmdSetStencilWriteMask = cast(PFN_vkCmdSetStencilWriteMask) vkGetDeviceProcAddr(device, "vkCmdSetStencilWriteMask");
+    if (!vkCmdSetStencilWriteMask) vkCmdSetStencilWriteMask = cast(PFN_vkCmdSetStencilWriteMask) &sharedStub;
+    vkCmdSetStencilReference = cast(PFN_vkCmdSetStencilReference) vkGetDeviceProcAddr(device, "vkCmdSetStencilReference");
+    if (!vkCmdSetStencilReference) vkCmdSetStencilReference = cast(PFN_vkCmdSetStencilReference) &sharedStub;
+    vkCmdBindIndexBuffer = cast(PFN_vkCmdBindIndexBuffer) vkGetDeviceProcAddr(device, "vkCmdBindIndexBuffer");
+    if (!vkCmdBindIndexBuffer) vkCmdBindIndexBuffer = cast(PFN_vkCmdBindIndexBuffer) &sharedStub;
+    vkCmdBindVertexBuffers = cast(PFN_vkCmdBindVertexBuffers) vkGetDeviceProcAddr(device, "vkCmdBindVertexBuffers");
+    if (!vkCmdBindVertexBuffers) vkCmdBindVertexBuffers = cast(PFN_vkCmdBindVertexBuffers) &sharedStub;
+    vkCmdDraw = cast(PFN_vkCmdDraw) vkGetDeviceProcAddr(device, "vkCmdDraw");
+    if (!vkCmdDraw) vkCmdDraw = cast(PFN_vkCmdDraw) &sharedStub;
+    vkCmdDrawIndexed = cast(PFN_vkCmdDrawIndexed) vkGetDeviceProcAddr(device, "vkCmdDrawIndexed");
+    if (!vkCmdDrawIndexed) vkCmdDrawIndexed = cast(PFN_vkCmdDrawIndexed) &sharedStub;
+    vkCmdDrawIndirect = cast(PFN_vkCmdDrawIndirect) vkGetDeviceProcAddr(device, "vkCmdDrawIndirect");
+    if (!vkCmdDrawIndirect) vkCmdDrawIndirect = cast(PFN_vkCmdDrawIndirect) &sharedStub;
+    vkCmdDrawIndexedIndirect = cast(PFN_vkCmdDrawIndexedIndirect) vkGetDeviceProcAddr(device, "vkCmdDrawIndexedIndirect");
+    if (!vkCmdDrawIndexedIndirect) vkCmdDrawIndexedIndirect = cast(PFN_vkCmdDrawIndexedIndirect) &sharedStub;
+    vkCmdBlitImage = cast(PFN_vkCmdBlitImage) vkGetDeviceProcAddr(device, "vkCmdBlitImage");
+    if (!vkCmdBlitImage) vkCmdBlitImage = cast(PFN_vkCmdBlitImage) &sharedStub;
+    vkCmdClearDepthStencilImage = cast(PFN_vkCmdClearDepthStencilImage) vkGetDeviceProcAddr(device, "vkCmdClearDepthStencilImage");
+    if (!vkCmdClearDepthStencilImage) vkCmdClearDepthStencilImage = cast(PFN_vkCmdClearDepthStencilImage) &sharedStub;
+    vkCmdClearAttachments = cast(PFN_vkCmdClearAttachments) vkGetDeviceProcAddr(device, "vkCmdClearAttachments");
+    if (!vkCmdClearAttachments) vkCmdClearAttachments = cast(PFN_vkCmdClearAttachments) &sharedStub;
+    vkCmdResolveImage = cast(PFN_vkCmdResolveImage) vkGetDeviceProcAddr(device, "vkCmdResolveImage");
+    if (!vkCmdResolveImage) vkCmdResolveImage = cast(PFN_vkCmdResolveImage) &sharedStub;
+    vkCmdBeginRenderPass = cast(PFN_vkCmdBeginRenderPass) vkGetDeviceProcAddr(device, "vkCmdBeginRenderPass");
+    if (!vkCmdBeginRenderPass) vkCmdBeginRenderPass = cast(PFN_vkCmdBeginRenderPass) &sharedStub;
+    vkCmdNextSubpass = cast(PFN_vkCmdNextSubpass) vkGetDeviceProcAddr(device, "vkCmdNextSubpass");
+    if (!vkCmdNextSubpass) vkCmdNextSubpass = cast(PFN_vkCmdNextSubpass) &sharedStub;
+    vkCmdEndRenderPass = cast(PFN_vkCmdEndRenderPass) vkGetDeviceProcAddr(device, "vkCmdEndRenderPass");
+    if (!vkCmdEndRenderPass) vkCmdEndRenderPass = cast(PFN_vkCmdEndRenderPass) &sharedStub;
+    vkBindBufferMemory2 = cast(PFN_vkBindBufferMemory2) vkGetDeviceProcAddr(device, "vkBindBufferMemory2");
+    if (!vkBindBufferMemory2) vkBindBufferMemory2 = cast(PFN_vkBindBufferMemory2) &sharedStub;
+    vkBindImageMemory2 = cast(PFN_vkBindImageMemory2) vkGetDeviceProcAddr(device, "vkBindImageMemory2");
+    if (!vkBindImageMemory2) vkBindImageMemory2 = cast(PFN_vkBindImageMemory2) &sharedStub;
+    vkGetDeviceGroupPeerMemoryFeatures = cast(PFN_vkGetDeviceGroupPeerMemoryFeatures) vkGetDeviceProcAddr(device, "vkGetDeviceGroupPeerMemoryFeatures");
+    if (!vkGetDeviceGroupPeerMemoryFeatures) vkGetDeviceGroupPeerMemoryFeatures = cast(PFN_vkGetDeviceGroupPeerMemoryFeatures) &sharedStub;
+    vkCmdSetDeviceMask = cast(PFN_vkCmdSetDeviceMask) vkGetDeviceProcAddr(device, "vkCmdSetDeviceMask");
+    if (!vkCmdSetDeviceMask) vkCmdSetDeviceMask = cast(PFN_vkCmdSetDeviceMask) &sharedStub;
+    vkGetImageMemoryRequirements2 = cast(PFN_vkGetImageMemoryRequirements2) vkGetDeviceProcAddr(device, "vkGetImageMemoryRequirements2");
+    if (!vkGetImageMemoryRequirements2) vkGetImageMemoryRequirements2 = cast(PFN_vkGetImageMemoryRequirements2) &sharedStub;
+    vkGetBufferMemoryRequirements2 = cast(PFN_vkGetBufferMemoryRequirements2) vkGetDeviceProcAddr(device, "vkGetBufferMemoryRequirements2");
+    if (!vkGetBufferMemoryRequirements2) vkGetBufferMemoryRequirements2 = cast(PFN_vkGetBufferMemoryRequirements2) &sharedStub;
+    vkGetImageSparseMemoryRequirements2 = cast(PFN_vkGetImageSparseMemoryRequirements2) vkGetDeviceProcAddr(device, "vkGetImageSparseMemoryRequirements2");
+    if (!vkGetImageSparseMemoryRequirements2) vkGetImageSparseMemoryRequirements2 = cast(PFN_vkGetImageSparseMemoryRequirements2) &sharedStub;
+    vkTrimCommandPool = cast(PFN_vkTrimCommandPool) vkGetDeviceProcAddr(device, "vkTrimCommandPool");
+    if (!vkTrimCommandPool) vkTrimCommandPool = cast(PFN_vkTrimCommandPool) &sharedStub;
+    vkGetDeviceQueue2 = cast(PFN_vkGetDeviceQueue2) vkGetDeviceProcAddr(device, "vkGetDeviceQueue2");
+    if (!vkGetDeviceQueue2) vkGetDeviceQueue2 = cast(PFN_vkGetDeviceQueue2) &sharedStub;
+    vkCmdDispatchBase = cast(PFN_vkCmdDispatchBase) vkGetDeviceProcAddr(device, "vkCmdDispatchBase");
+    if (!vkCmdDispatchBase) vkCmdDispatchBase = cast(PFN_vkCmdDispatchBase) &sharedStub;
+    vkCreateDescriptorUpdateTemplate = cast(PFN_vkCreateDescriptorUpdateTemplate) vkGetDeviceProcAddr(device, "vkCreateDescriptorUpdateTemplate");
+    if (!vkCreateDescriptorUpdateTemplate) vkCreateDescriptorUpdateTemplate = cast(PFN_vkCreateDescriptorUpdateTemplate) &sharedStub;
+    vkDestroyDescriptorUpdateTemplate = cast(PFN_vkDestroyDescriptorUpdateTemplate) vkGetDeviceProcAddr(device, "vkDestroyDescriptorUpdateTemplate");
+    if (!vkDestroyDescriptorUpdateTemplate) vkDestroyDescriptorUpdateTemplate = cast(PFN_vkDestroyDescriptorUpdateTemplate) &sharedStub;
+    vkUpdateDescriptorSetWithTemplate = cast(PFN_vkUpdateDescriptorSetWithTemplate) vkGetDeviceProcAddr(device, "vkUpdateDescriptorSetWithTemplate");
+    if (!vkUpdateDescriptorSetWithTemplate) vkUpdateDescriptorSetWithTemplate = cast(PFN_vkUpdateDescriptorSetWithTemplate) &sharedStub;
+    vkGetDescriptorSetLayoutSupport = cast(PFN_vkGetDescriptorSetLayoutSupport) vkGetDeviceProcAddr(device, "vkGetDescriptorSetLayoutSupport");
+    if (!vkGetDescriptorSetLayoutSupport) vkGetDescriptorSetLayoutSupport = cast(PFN_vkGetDescriptorSetLayoutSupport) &sharedStub;
+    vkCreateSamplerYcbcrConversion = cast(PFN_vkCreateSamplerYcbcrConversion) vkGetDeviceProcAddr(device, "vkCreateSamplerYcbcrConversion");
+    if (!vkCreateSamplerYcbcrConversion) vkCreateSamplerYcbcrConversion = cast(PFN_vkCreateSamplerYcbcrConversion) &sharedStub;
+    vkDestroySamplerYcbcrConversion = cast(PFN_vkDestroySamplerYcbcrConversion) vkGetDeviceProcAddr(device, "vkDestroySamplerYcbcrConversion");
+    if (!vkDestroySamplerYcbcrConversion) vkDestroySamplerYcbcrConversion = cast(PFN_vkDestroySamplerYcbcrConversion) &sharedStub;
+    vkResetQueryPool = cast(PFN_vkResetQueryPool) vkGetDeviceProcAddr(device, "vkResetQueryPool");
+    if (!vkResetQueryPool) vkResetQueryPool = cast(PFN_vkResetQueryPool) &sharedStub;
+    vkGetSemaphoreCounterValue = cast(PFN_vkGetSemaphoreCounterValue) vkGetDeviceProcAddr(device, "vkGetSemaphoreCounterValue");
+    if (!vkGetSemaphoreCounterValue) vkGetSemaphoreCounterValue = cast(PFN_vkGetSemaphoreCounterValue) &sharedStub;
+    vkWaitSemaphores = cast(PFN_vkWaitSemaphores) vkGetDeviceProcAddr(device, "vkWaitSemaphores");
+    if (!vkWaitSemaphores) vkWaitSemaphores = cast(PFN_vkWaitSemaphores) &sharedStub;
+    vkSignalSemaphore = cast(PFN_vkSignalSemaphore) vkGetDeviceProcAddr(device, "vkSignalSemaphore");
+    if (!vkSignalSemaphore) vkSignalSemaphore = cast(PFN_vkSignalSemaphore) &sharedStub;
+    vkGetBufferDeviceAddress = cast(PFN_vkGetBufferDeviceAddress) vkGetDeviceProcAddr(device, "vkGetBufferDeviceAddress");
+    if (!vkGetBufferDeviceAddress) vkGetBufferDeviceAddress = cast(PFN_vkGetBufferDeviceAddress) &sharedStub;
+    vkGetBufferOpaqueCaptureAddress = cast(PFN_vkGetBufferOpaqueCaptureAddress) vkGetDeviceProcAddr(device, "vkGetBufferOpaqueCaptureAddress");
+    if (!vkGetBufferOpaqueCaptureAddress) vkGetBufferOpaqueCaptureAddress = cast(PFN_vkGetBufferOpaqueCaptureAddress) &sharedStub;
+    vkGetDeviceMemoryOpaqueCaptureAddress = cast(PFN_vkGetDeviceMemoryOpaqueCaptureAddress) vkGetDeviceProcAddr(device, "vkGetDeviceMemoryOpaqueCaptureAddress");
+    if (!vkGetDeviceMemoryOpaqueCaptureAddress) vkGetDeviceMemoryOpaqueCaptureAddress = cast(PFN_vkGetDeviceMemoryOpaqueCaptureAddress) &sharedStub;
+    vkCmdDrawIndirectCount = cast(PFN_vkCmdDrawIndirectCount) vkGetDeviceProcAddr(device, "vkCmdDrawIndirectCount");
+    if (!vkCmdDrawIndirectCount) vkCmdDrawIndirectCount = cast(PFN_vkCmdDrawIndirectCount) &sharedStub;
+    vkCmdDrawIndexedIndirectCount = cast(PFN_vkCmdDrawIndexedIndirectCount) vkGetDeviceProcAddr(device, "vkCmdDrawIndexedIndirectCount");
+    if (!vkCmdDrawIndexedIndirectCount) vkCmdDrawIndexedIndirectCount = cast(PFN_vkCmdDrawIndexedIndirectCount) &sharedStub;
+    vkCreateRenderPass2 = cast(PFN_vkCreateRenderPass2) vkGetDeviceProcAddr(device, "vkCreateRenderPass2");
+    if (!vkCreateRenderPass2) vkCreateRenderPass2 = cast(PFN_vkCreateRenderPass2) &sharedStub;
+    vkCmdBeginRenderPass2 = cast(PFN_vkCmdBeginRenderPass2) vkGetDeviceProcAddr(device, "vkCmdBeginRenderPass2");
+    if (!vkCmdBeginRenderPass2) vkCmdBeginRenderPass2 = cast(PFN_vkCmdBeginRenderPass2) &sharedStub;
+    vkCmdNextSubpass2 = cast(PFN_vkCmdNextSubpass2) vkGetDeviceProcAddr(device, "vkCmdNextSubpass2");
+    if (!vkCmdNextSubpass2) vkCmdNextSubpass2 = cast(PFN_vkCmdNextSubpass2) &sharedStub;
+    vkCmdEndRenderPass2 = cast(PFN_vkCmdEndRenderPass2) vkGetDeviceProcAddr(device, "vkCmdEndRenderPass2");
+    if (!vkCmdEndRenderPass2) vkCmdEndRenderPass2 = cast(PFN_vkCmdEndRenderPass2) &sharedStub;
+    vkCreatePrivateDataSlot = cast(PFN_vkCreatePrivateDataSlot) vkGetDeviceProcAddr(device, "vkCreatePrivateDataSlot");
+    if (!vkCreatePrivateDataSlot) vkCreatePrivateDataSlot = cast(PFN_vkCreatePrivateDataSlot) &sharedStub;
+    vkDestroyPrivateDataSlot = cast(PFN_vkDestroyPrivateDataSlot) vkGetDeviceProcAddr(device, "vkDestroyPrivateDataSlot");
+    if (!vkDestroyPrivateDataSlot) vkDestroyPrivateDataSlot = cast(PFN_vkDestroyPrivateDataSlot) &sharedStub;
+    vkSetPrivateData = cast(PFN_vkSetPrivateData) vkGetDeviceProcAddr(device, "vkSetPrivateData");
+    if (!vkSetPrivateData) vkSetPrivateData = cast(PFN_vkSetPrivateData) &sharedStub;
+    vkGetPrivateData = cast(PFN_vkGetPrivateData) vkGetDeviceProcAddr(device, "vkGetPrivateData");
+    if (!vkGetPrivateData) vkGetPrivateData = cast(PFN_vkGetPrivateData) &sharedStub;
+    vkCmdPipelineBarrier2 = cast(PFN_vkCmdPipelineBarrier2) vkGetDeviceProcAddr(device, "vkCmdPipelineBarrier2");
+    if (!vkCmdPipelineBarrier2) vkCmdPipelineBarrier2 = cast(PFN_vkCmdPipelineBarrier2) &sharedStub;
+    vkCmdWriteTimestamp2 = cast(PFN_vkCmdWriteTimestamp2) vkGetDeviceProcAddr(device, "vkCmdWriteTimestamp2");
+    if (!vkCmdWriteTimestamp2) vkCmdWriteTimestamp2 = cast(PFN_vkCmdWriteTimestamp2) &sharedStub;
+    vkQueueSubmit2 = cast(PFN_vkQueueSubmit2) vkGetDeviceProcAddr(device, "vkQueueSubmit2");
+    if (!vkQueueSubmit2) vkQueueSubmit2 = cast(PFN_vkQueueSubmit2) &sharedStub;
+    vkCmdCopyBuffer2 = cast(PFN_vkCmdCopyBuffer2) vkGetDeviceProcAddr(device, "vkCmdCopyBuffer2");
+    if (!vkCmdCopyBuffer2) vkCmdCopyBuffer2 = cast(PFN_vkCmdCopyBuffer2) &sharedStub;
+    vkCmdCopyImage2 = cast(PFN_vkCmdCopyImage2) vkGetDeviceProcAddr(device, "vkCmdCopyImage2");
+    if (!vkCmdCopyImage2) vkCmdCopyImage2 = cast(PFN_vkCmdCopyImage2) &sharedStub;
+    vkCmdCopyBufferToImage2 = cast(PFN_vkCmdCopyBufferToImage2) vkGetDeviceProcAddr(device, "vkCmdCopyBufferToImage2");
+    if (!vkCmdCopyBufferToImage2) vkCmdCopyBufferToImage2 = cast(PFN_vkCmdCopyBufferToImage2) &sharedStub;
+    vkCmdCopyImageToBuffer2 = cast(PFN_vkCmdCopyImageToBuffer2) vkGetDeviceProcAddr(device, "vkCmdCopyImageToBuffer2");
+    if (!vkCmdCopyImageToBuffer2) vkCmdCopyImageToBuffer2 = cast(PFN_vkCmdCopyImageToBuffer2) &sharedStub;
+    vkGetDeviceBufferMemoryRequirements = cast(PFN_vkGetDeviceBufferMemoryRequirements) vkGetDeviceProcAddr(device, "vkGetDeviceBufferMemoryRequirements");
+    if (!vkGetDeviceBufferMemoryRequirements) vkGetDeviceBufferMemoryRequirements = cast(PFN_vkGetDeviceBufferMemoryRequirements) &sharedStub;
+    vkGetDeviceImageMemoryRequirements = cast(PFN_vkGetDeviceImageMemoryRequirements) vkGetDeviceProcAddr(device, "vkGetDeviceImageMemoryRequirements");
+    if (!vkGetDeviceImageMemoryRequirements) vkGetDeviceImageMemoryRequirements = cast(PFN_vkGetDeviceImageMemoryRequirements) &sharedStub;
+    vkGetDeviceImageSparseMemoryRequirements = cast(PFN_vkGetDeviceImageSparseMemoryRequirements) vkGetDeviceProcAddr(device, "vkGetDeviceImageSparseMemoryRequirements");
+    if (!vkGetDeviceImageSparseMemoryRequirements) vkGetDeviceImageSparseMemoryRequirements = cast(PFN_vkGetDeviceImageSparseMemoryRequirements) &sharedStub;
+    vkCmdSetEvent2 = cast(PFN_vkCmdSetEvent2) vkGetDeviceProcAddr(device, "vkCmdSetEvent2");
+    if (!vkCmdSetEvent2) vkCmdSetEvent2 = cast(PFN_vkCmdSetEvent2) &sharedStub;
+    vkCmdResetEvent2 = cast(PFN_vkCmdResetEvent2) vkGetDeviceProcAddr(device, "vkCmdResetEvent2");
+    if (!vkCmdResetEvent2) vkCmdResetEvent2 = cast(PFN_vkCmdResetEvent2) &sharedStub;
+    vkCmdWaitEvents2 = cast(PFN_vkCmdWaitEvents2) vkGetDeviceProcAddr(device, "vkCmdWaitEvents2");
+    if (!vkCmdWaitEvents2) vkCmdWaitEvents2 = cast(PFN_vkCmdWaitEvents2) &sharedStub;
+    vkCmdBlitImage2 = cast(PFN_vkCmdBlitImage2) vkGetDeviceProcAddr(device, "vkCmdBlitImage2");
+    if (!vkCmdBlitImage2) vkCmdBlitImage2 = cast(PFN_vkCmdBlitImage2) &sharedStub;
+    vkCmdResolveImage2 = cast(PFN_vkCmdResolveImage2) vkGetDeviceProcAddr(device, "vkCmdResolveImage2");
+    if (!vkCmdResolveImage2) vkCmdResolveImage2 = cast(PFN_vkCmdResolveImage2) &sharedStub;
+    vkCmdBeginRendering = cast(PFN_vkCmdBeginRendering) vkGetDeviceProcAddr(device, "vkCmdBeginRendering");
+    if (!vkCmdBeginRendering) vkCmdBeginRendering = cast(PFN_vkCmdBeginRendering) &sharedStub;
+    vkCmdEndRendering = cast(PFN_vkCmdEndRendering) vkGetDeviceProcAddr(device, "vkCmdEndRendering");
+    if (!vkCmdEndRendering) vkCmdEndRendering = cast(PFN_vkCmdEndRendering) &sharedStub;
+    vkCmdSetCullMode = cast(PFN_vkCmdSetCullMode) vkGetDeviceProcAddr(device, "vkCmdSetCullMode");
+    if (!vkCmdSetCullMode) vkCmdSetCullMode = cast(PFN_vkCmdSetCullMode) &sharedStub;
+    vkCmdSetFrontFace = cast(PFN_vkCmdSetFrontFace) vkGetDeviceProcAddr(device, "vkCmdSetFrontFace");
+    if (!vkCmdSetFrontFace) vkCmdSetFrontFace = cast(PFN_vkCmdSetFrontFace) &sharedStub;
+    vkCmdSetPrimitiveTopology = cast(PFN_vkCmdSetPrimitiveTopology) vkGetDeviceProcAddr(device, "vkCmdSetPrimitiveTopology");
+    if (!vkCmdSetPrimitiveTopology) vkCmdSetPrimitiveTopology = cast(PFN_vkCmdSetPrimitiveTopology) &sharedStub;
+    vkCmdSetViewportWithCount = cast(PFN_vkCmdSetViewportWithCount) vkGetDeviceProcAddr(device, "vkCmdSetViewportWithCount");
+    if (!vkCmdSetViewportWithCount) vkCmdSetViewportWithCount = cast(PFN_vkCmdSetViewportWithCount) &sharedStub;
+    vkCmdSetScissorWithCount = cast(PFN_vkCmdSetScissorWithCount) vkGetDeviceProcAddr(device, "vkCmdSetScissorWithCount");
+    if (!vkCmdSetScissorWithCount) vkCmdSetScissorWithCount = cast(PFN_vkCmdSetScissorWithCount) &sharedStub;
+    vkCmdBindVertexBuffers2 = cast(PFN_vkCmdBindVertexBuffers2) vkGetDeviceProcAddr(device, "vkCmdBindVertexBuffers2");
+    if (!vkCmdBindVertexBuffers2) vkCmdBindVertexBuffers2 = cast(PFN_vkCmdBindVertexBuffers2) &sharedStub;
+    vkCmdSetDepthTestEnable = cast(PFN_vkCmdSetDepthTestEnable) vkGetDeviceProcAddr(device, "vkCmdSetDepthTestEnable");
+    if (!vkCmdSetDepthTestEnable) vkCmdSetDepthTestEnable = cast(PFN_vkCmdSetDepthTestEnable) &sharedStub;
+    vkCmdSetDepthWriteEnable = cast(PFN_vkCmdSetDepthWriteEnable) vkGetDeviceProcAddr(device, "vkCmdSetDepthWriteEnable");
+    if (!vkCmdSetDepthWriteEnable) vkCmdSetDepthWriteEnable = cast(PFN_vkCmdSetDepthWriteEnable) &sharedStub;
+    vkCmdSetDepthCompareOp = cast(PFN_vkCmdSetDepthCompareOp) vkGetDeviceProcAddr(device, "vkCmdSetDepthCompareOp");
+    if (!vkCmdSetDepthCompareOp) vkCmdSetDepthCompareOp = cast(PFN_vkCmdSetDepthCompareOp) &sharedStub;
+    vkCmdSetDepthBoundsTestEnable = cast(PFN_vkCmdSetDepthBoundsTestEnable) vkGetDeviceProcAddr(device, "vkCmdSetDepthBoundsTestEnable");
+    if (!vkCmdSetDepthBoundsTestEnable) vkCmdSetDepthBoundsTestEnable = cast(PFN_vkCmdSetDepthBoundsTestEnable) &sharedStub;
+    vkCmdSetStencilTestEnable = cast(PFN_vkCmdSetStencilTestEnable) vkGetDeviceProcAddr(device, "vkCmdSetStencilTestEnable");
+    if (!vkCmdSetStencilTestEnable) vkCmdSetStencilTestEnable = cast(PFN_vkCmdSetStencilTestEnable) &sharedStub;
+    vkCmdSetStencilOp = cast(PFN_vkCmdSetStencilOp) vkGetDeviceProcAddr(device, "vkCmdSetStencilOp");
+    if (!vkCmdSetStencilOp) vkCmdSetStencilOp = cast(PFN_vkCmdSetStencilOp) &sharedStub;
+    vkCmdSetRasterizerDiscardEnable = cast(PFN_vkCmdSetRasterizerDiscardEnable) vkGetDeviceProcAddr(device, "vkCmdSetRasterizerDiscardEnable");
+    if (!vkCmdSetRasterizerDiscardEnable) vkCmdSetRasterizerDiscardEnable = cast(PFN_vkCmdSetRasterizerDiscardEnable) &sharedStub;
+    vkCmdSetDepthBiasEnable = cast(PFN_vkCmdSetDepthBiasEnable) vkGetDeviceProcAddr(device, "vkCmdSetDepthBiasEnable");
+    if (!vkCmdSetDepthBiasEnable) vkCmdSetDepthBiasEnable = cast(PFN_vkCmdSetDepthBiasEnable) &sharedStub;
+    vkCmdSetPrimitiveRestartEnable = cast(PFN_vkCmdSetPrimitiveRestartEnable) vkGetDeviceProcAddr(device, "vkCmdSetPrimitiveRestartEnable");
+    if (!vkCmdSetPrimitiveRestartEnable) vkCmdSetPrimitiveRestartEnable = cast(PFN_vkCmdSetPrimitiveRestartEnable) &sharedStub;
+    vkMapMemory2 = cast(PFN_vkMapMemory2) vkGetDeviceProcAddr(device, "vkMapMemory2");
+    if (!vkMapMemory2) vkMapMemory2 = cast(PFN_vkMapMemory2) &sharedStub;
+    vkUnmapMemory2 = cast(PFN_vkUnmapMemory2) vkGetDeviceProcAddr(device, "vkUnmapMemory2");
+    if (!vkUnmapMemory2) vkUnmapMemory2 = cast(PFN_vkUnmapMemory2) &sharedStub;
+    vkGetDeviceImageSubresourceLayout = cast(PFN_vkGetDeviceImageSubresourceLayout) vkGetDeviceProcAddr(device, "vkGetDeviceImageSubresourceLayout");
+    if (!vkGetDeviceImageSubresourceLayout) vkGetDeviceImageSubresourceLayout = cast(PFN_vkGetDeviceImageSubresourceLayout) &sharedStub;
+    vkGetImageSubresourceLayout2 = cast(PFN_vkGetImageSubresourceLayout2) vkGetDeviceProcAddr(device, "vkGetImageSubresourceLayout2");
+    if (!vkGetImageSubresourceLayout2) vkGetImageSubresourceLayout2 = cast(PFN_vkGetImageSubresourceLayout2) &sharedStub;
+    vkCopyMemoryToImage = cast(PFN_vkCopyMemoryToImage) vkGetDeviceProcAddr(device, "vkCopyMemoryToImage");
+    if (!vkCopyMemoryToImage) vkCopyMemoryToImage = cast(PFN_vkCopyMemoryToImage) &sharedStub;
+    vkCopyImageToMemory = cast(PFN_vkCopyImageToMemory) vkGetDeviceProcAddr(device, "vkCopyImageToMemory");
+    if (!vkCopyImageToMemory) vkCopyImageToMemory = cast(PFN_vkCopyImageToMemory) &sharedStub;
+    vkCopyImageToImage = cast(PFN_vkCopyImageToImage) vkGetDeviceProcAddr(device, "vkCopyImageToImage");
+    if (!vkCopyImageToImage) vkCopyImageToImage = cast(PFN_vkCopyImageToImage) &sharedStub;
+    vkTransitionImageLayout = cast(PFN_vkTransitionImageLayout) vkGetDeviceProcAddr(device, "vkTransitionImageLayout");
+    if (!vkTransitionImageLayout) vkTransitionImageLayout = cast(PFN_vkTransitionImageLayout) &sharedStub;
+    vkCmdPushDescriptorSet = cast(PFN_vkCmdPushDescriptorSet) vkGetDeviceProcAddr(device, "vkCmdPushDescriptorSet");
+    if (!vkCmdPushDescriptorSet) vkCmdPushDescriptorSet = cast(PFN_vkCmdPushDescriptorSet) &sharedStub;
+    vkCmdPushDescriptorSetWithTemplate = cast(PFN_vkCmdPushDescriptorSetWithTemplate) vkGetDeviceProcAddr(device, "vkCmdPushDescriptorSetWithTemplate");
+    if (!vkCmdPushDescriptorSetWithTemplate) vkCmdPushDescriptorSetWithTemplate = cast(PFN_vkCmdPushDescriptorSetWithTemplate) &sharedStub;
+    vkCmdBindDescriptorSets2 = cast(PFN_vkCmdBindDescriptorSets2) vkGetDeviceProcAddr(device, "vkCmdBindDescriptorSets2");
+    if (!vkCmdBindDescriptorSets2) vkCmdBindDescriptorSets2 = cast(PFN_vkCmdBindDescriptorSets2) &sharedStub;
+    vkCmdPushConstants2 = cast(PFN_vkCmdPushConstants2) vkGetDeviceProcAddr(device, "vkCmdPushConstants2");
+    if (!vkCmdPushConstants2) vkCmdPushConstants2 = cast(PFN_vkCmdPushConstants2) &sharedStub;
+    vkCmdPushDescriptorSet2 = cast(PFN_vkCmdPushDescriptorSet2) vkGetDeviceProcAddr(device, "vkCmdPushDescriptorSet2");
+    if (!vkCmdPushDescriptorSet2) vkCmdPushDescriptorSet2 = cast(PFN_vkCmdPushDescriptorSet2) &sharedStub;
+    vkCmdPushDescriptorSetWithTemplate2 = cast(PFN_vkCmdPushDescriptorSetWithTemplate2) vkGetDeviceProcAddr(device, "vkCmdPushDescriptorSetWithTemplate2");
+    if (!vkCmdPushDescriptorSetWithTemplate2) vkCmdPushDescriptorSetWithTemplate2 = cast(PFN_vkCmdPushDescriptorSetWithTemplate2) &sharedStub;
+    vkCmdSetLineStipple = cast(PFN_vkCmdSetLineStipple) vkGetDeviceProcAddr(device, "vkCmdSetLineStipple");
+    if (!vkCmdSetLineStipple) vkCmdSetLineStipple = cast(PFN_vkCmdSetLineStipple) &sharedStub;
+    vkCmdBindIndexBuffer2 = cast(PFN_vkCmdBindIndexBuffer2) vkGetDeviceProcAddr(device, "vkCmdBindIndexBuffer2");
+    if (!vkCmdBindIndexBuffer2) vkCmdBindIndexBuffer2 = cast(PFN_vkCmdBindIndexBuffer2) &sharedStub;
+    vkGetRenderingAreaGranularity = cast(PFN_vkGetRenderingAreaGranularity) vkGetDeviceProcAddr(device, "vkGetRenderingAreaGranularity");
+    if (!vkGetRenderingAreaGranularity) vkGetRenderingAreaGranularity = cast(PFN_vkGetRenderingAreaGranularity) &sharedStub;
+    vkCmdSetRenderingAttachmentLocations = cast(PFN_vkCmdSetRenderingAttachmentLocations) vkGetDeviceProcAddr(device, "vkCmdSetRenderingAttachmentLocations");
+    if (!vkCmdSetRenderingAttachmentLocations) vkCmdSetRenderingAttachmentLocations = cast(PFN_vkCmdSetRenderingAttachmentLocations) &sharedStub;
+    vkCmdSetRenderingInputAttachmentIndices = cast(PFN_vkCmdSetRenderingInputAttachmentIndices) vkGetDeviceProcAddr(device, "vkCmdSetRenderingInputAttachmentIndices");
+    if (!vkCmdSetRenderingInputAttachmentIndices) vkCmdSetRenderingInputAttachmentIndices = cast(PFN_vkCmdSetRenderingInputAttachmentIndices) &sharedStub;
+    vkCreateSwapchainKHR = cast(PFN_vkCreateSwapchainKHR) vkGetDeviceProcAddr(device, "vkCreateSwapchainKHR");
+    if (!vkCreateSwapchainKHR) vkCreateSwapchainKHR = cast(PFN_vkCreateSwapchainKHR) &sharedStub;
+    vkDestroySwapchainKHR = cast(PFN_vkDestroySwapchainKHR) vkGetDeviceProcAddr(device, "vkDestroySwapchainKHR");
+    if (!vkDestroySwapchainKHR) vkDestroySwapchainKHR = cast(PFN_vkDestroySwapchainKHR) &sharedStub;
+    vkGetSwapchainImagesKHR = cast(PFN_vkGetSwapchainImagesKHR) vkGetDeviceProcAddr(device, "vkGetSwapchainImagesKHR");
+    if (!vkGetSwapchainImagesKHR) vkGetSwapchainImagesKHR = cast(PFN_vkGetSwapchainImagesKHR) &sharedStub;
+    vkAcquireNextImageKHR = cast(PFN_vkAcquireNextImageKHR) vkGetDeviceProcAddr(device, "vkAcquireNextImageKHR");
+    if (!vkAcquireNextImageKHR) vkAcquireNextImageKHR = cast(PFN_vkAcquireNextImageKHR) &sharedStub;
+    vkQueuePresentKHR = cast(PFN_vkQueuePresentKHR) vkGetDeviceProcAddr(device, "vkQueuePresentKHR");
+    if (!vkQueuePresentKHR) vkQueuePresentKHR = cast(PFN_vkQueuePresentKHR) &sharedStub;
+    vkGetDeviceGroupPresentCapabilitiesKHR = cast(PFN_vkGetDeviceGroupPresentCapabilitiesKHR) vkGetDeviceProcAddr(device, "vkGetDeviceGroupPresentCapabilitiesKHR");
+    if (!vkGetDeviceGroupPresentCapabilitiesKHR) vkGetDeviceGroupPresentCapabilitiesKHR = cast(PFN_vkGetDeviceGroupPresentCapabilitiesKHR) &sharedStub;
+    vkGetDeviceGroupSurfacePresentModesKHR = cast(PFN_vkGetDeviceGroupSurfacePresentModesKHR) vkGetDeviceProcAddr(device, "vkGetDeviceGroupSurfacePresentModesKHR");
+    if (!vkGetDeviceGroupSurfacePresentModesKHR) vkGetDeviceGroupSurfacePresentModesKHR = cast(PFN_vkGetDeviceGroupSurfacePresentModesKHR) &sharedStub;
+    vkAcquireNextImage2KHR = cast(PFN_vkAcquireNextImage2KHR) vkGetDeviceProcAddr(device, "vkAcquireNextImage2KHR");
+    if (!vkAcquireNextImage2KHR) vkAcquireNextImage2KHR = cast(PFN_vkAcquireNextImage2KHR) &sharedStub;
+    vkCreateSharedSwapchainsKHR = cast(PFN_vkCreateSharedSwapchainsKHR) vkGetDeviceProcAddr(device, "vkCreateSharedSwapchainsKHR");
+    if (!vkCreateSharedSwapchainsKHR) vkCreateSharedSwapchainsKHR = cast(PFN_vkCreateSharedSwapchainsKHR) &sharedStub;
+    vkCreateVideoSessionKHR = cast(PFN_vkCreateVideoSessionKHR) vkGetDeviceProcAddr(device, "vkCreateVideoSessionKHR");
+    if (!vkCreateVideoSessionKHR) vkCreateVideoSessionKHR = cast(PFN_vkCreateVideoSessionKHR) &sharedStub;
+    vkDestroyVideoSessionKHR = cast(PFN_vkDestroyVideoSessionKHR) vkGetDeviceProcAddr(device, "vkDestroyVideoSessionKHR");
+    if (!vkDestroyVideoSessionKHR) vkDestroyVideoSessionKHR = cast(PFN_vkDestroyVideoSessionKHR) &sharedStub;
+    vkGetVideoSessionMemoryRequirementsKHR = cast(PFN_vkGetVideoSessionMemoryRequirementsKHR) vkGetDeviceProcAddr(device, "vkGetVideoSessionMemoryRequirementsKHR");
+    if (!vkGetVideoSessionMemoryRequirementsKHR) vkGetVideoSessionMemoryRequirementsKHR = cast(PFN_vkGetVideoSessionMemoryRequirementsKHR) &sharedStub;
+    vkBindVideoSessionMemoryKHR = cast(PFN_vkBindVideoSessionMemoryKHR) vkGetDeviceProcAddr(device, "vkBindVideoSessionMemoryKHR");
+    if (!vkBindVideoSessionMemoryKHR) vkBindVideoSessionMemoryKHR = cast(PFN_vkBindVideoSessionMemoryKHR) &sharedStub;
+    vkCreateVideoSessionParametersKHR = cast(PFN_vkCreateVideoSessionParametersKHR) vkGetDeviceProcAddr(device, "vkCreateVideoSessionParametersKHR");
+    if (!vkCreateVideoSessionParametersKHR) vkCreateVideoSessionParametersKHR = cast(PFN_vkCreateVideoSessionParametersKHR) &sharedStub;
+    vkUpdateVideoSessionParametersKHR = cast(PFN_vkUpdateVideoSessionParametersKHR) vkGetDeviceProcAddr(device, "vkUpdateVideoSessionParametersKHR");
+    if (!vkUpdateVideoSessionParametersKHR) vkUpdateVideoSessionParametersKHR = cast(PFN_vkUpdateVideoSessionParametersKHR) &sharedStub;
+    vkDestroyVideoSessionParametersKHR = cast(PFN_vkDestroyVideoSessionParametersKHR) vkGetDeviceProcAddr(device, "vkDestroyVideoSessionParametersKHR");
+    if (!vkDestroyVideoSessionParametersKHR) vkDestroyVideoSessionParametersKHR = cast(PFN_vkDestroyVideoSessionParametersKHR) &sharedStub;
+    vkCmdBeginVideoCodingKHR = cast(PFN_vkCmdBeginVideoCodingKHR) vkGetDeviceProcAddr(device, "vkCmdBeginVideoCodingKHR");
+    if (!vkCmdBeginVideoCodingKHR) vkCmdBeginVideoCodingKHR = cast(PFN_vkCmdBeginVideoCodingKHR) &sharedStub;
+    vkCmdEndVideoCodingKHR = cast(PFN_vkCmdEndVideoCodingKHR) vkGetDeviceProcAddr(device, "vkCmdEndVideoCodingKHR");
+    if (!vkCmdEndVideoCodingKHR) vkCmdEndVideoCodingKHR = cast(PFN_vkCmdEndVideoCodingKHR) &sharedStub;
+    vkCmdControlVideoCodingKHR = cast(PFN_vkCmdControlVideoCodingKHR) vkGetDeviceProcAddr(device, "vkCmdControlVideoCodingKHR");
+    if (!vkCmdControlVideoCodingKHR) vkCmdControlVideoCodingKHR = cast(PFN_vkCmdControlVideoCodingKHR) &sharedStub;
+    vkCmdDecodeVideoKHR = cast(PFN_vkCmdDecodeVideoKHR) vkGetDeviceProcAddr(device, "vkCmdDecodeVideoKHR");
+    if (!vkCmdDecodeVideoKHR) vkCmdDecodeVideoKHR = cast(PFN_vkCmdDecodeVideoKHR) &sharedStub;
+    vkCmdBeginRenderingKHR = cast(PFN_vkCmdBeginRenderingKHR) vkGetDeviceProcAddr(device, "vkCmdBeginRenderingKHR");
+    if (!vkCmdBeginRenderingKHR) vkCmdBeginRenderingKHR = cast(PFN_vkCmdBeginRenderingKHR) &sharedStub;
+    vkCmdEndRenderingKHR = cast(PFN_vkCmdEndRenderingKHR) vkGetDeviceProcAddr(device, "vkCmdEndRenderingKHR");
+    if (!vkCmdEndRenderingKHR) vkCmdEndRenderingKHR = cast(PFN_vkCmdEndRenderingKHR) &sharedStub;
+    vkGetDeviceGroupPeerMemoryFeaturesKHR = cast(PFN_vkGetDeviceGroupPeerMemoryFeaturesKHR) vkGetDeviceProcAddr(device, "vkGetDeviceGroupPeerMemoryFeaturesKHR");
+    if (!vkGetDeviceGroupPeerMemoryFeaturesKHR) vkGetDeviceGroupPeerMemoryFeaturesKHR = cast(PFN_vkGetDeviceGroupPeerMemoryFeaturesKHR) &sharedStub;
+    vkCmdSetDeviceMaskKHR = cast(PFN_vkCmdSetDeviceMaskKHR) vkGetDeviceProcAddr(device, "vkCmdSetDeviceMaskKHR");
+    if (!vkCmdSetDeviceMaskKHR) vkCmdSetDeviceMaskKHR = cast(PFN_vkCmdSetDeviceMaskKHR) &sharedStub;
+    vkCmdDispatchBaseKHR = cast(PFN_vkCmdDispatchBaseKHR) vkGetDeviceProcAddr(device, "vkCmdDispatchBaseKHR");
+    if (!vkCmdDispatchBaseKHR) vkCmdDispatchBaseKHR = cast(PFN_vkCmdDispatchBaseKHR) &sharedStub;
+    vkTrimCommandPoolKHR = cast(PFN_vkTrimCommandPoolKHR) vkGetDeviceProcAddr(device, "vkTrimCommandPoolKHR");
+    if (!vkTrimCommandPoolKHR) vkTrimCommandPoolKHR = cast(PFN_vkTrimCommandPoolKHR) &sharedStub;
+    vkGetMemoryFdKHR = cast(PFN_vkGetMemoryFdKHR) vkGetDeviceProcAddr(device, "vkGetMemoryFdKHR");
+    if (!vkGetMemoryFdKHR) vkGetMemoryFdKHR = cast(PFN_vkGetMemoryFdKHR) &sharedStub;
+    vkGetMemoryFdPropertiesKHR = cast(PFN_vkGetMemoryFdPropertiesKHR) vkGetDeviceProcAddr(device, "vkGetMemoryFdPropertiesKHR");
+    if (!vkGetMemoryFdPropertiesKHR) vkGetMemoryFdPropertiesKHR = cast(PFN_vkGetMemoryFdPropertiesKHR) &sharedStub;
+    vkImportSemaphoreFdKHR = cast(PFN_vkImportSemaphoreFdKHR) vkGetDeviceProcAddr(device, "vkImportSemaphoreFdKHR");
+    if (!vkImportSemaphoreFdKHR) vkImportSemaphoreFdKHR = cast(PFN_vkImportSemaphoreFdKHR) &sharedStub;
+    vkGetSemaphoreFdKHR = cast(PFN_vkGetSemaphoreFdKHR) vkGetDeviceProcAddr(device, "vkGetSemaphoreFdKHR");
+    if (!vkGetSemaphoreFdKHR) vkGetSemaphoreFdKHR = cast(PFN_vkGetSemaphoreFdKHR) &sharedStub;
+    vkCmdPushDescriptorSetKHR = cast(PFN_vkCmdPushDescriptorSetKHR) vkGetDeviceProcAddr(device, "vkCmdPushDescriptorSetKHR");
+    if (!vkCmdPushDescriptorSetKHR) vkCmdPushDescriptorSetKHR = cast(PFN_vkCmdPushDescriptorSetKHR) &sharedStub;
+    vkCmdPushDescriptorSetWithTemplateKHR = cast(PFN_vkCmdPushDescriptorSetWithTemplateKHR) vkGetDeviceProcAddr(device, "vkCmdPushDescriptorSetWithTemplateKHR");
+    if (!vkCmdPushDescriptorSetWithTemplateKHR) vkCmdPushDescriptorSetWithTemplateKHR = cast(PFN_vkCmdPushDescriptorSetWithTemplateKHR) &sharedStub;
+    vkCreateDescriptorUpdateTemplateKHR = cast(PFN_vkCreateDescriptorUpdateTemplateKHR) vkGetDeviceProcAddr(device, "vkCreateDescriptorUpdateTemplateKHR");
+    if (!vkCreateDescriptorUpdateTemplateKHR) vkCreateDescriptorUpdateTemplateKHR = cast(PFN_vkCreateDescriptorUpdateTemplateKHR) &sharedStub;
+    vkDestroyDescriptorUpdateTemplateKHR = cast(PFN_vkDestroyDescriptorUpdateTemplateKHR) vkGetDeviceProcAddr(device, "vkDestroyDescriptorUpdateTemplateKHR");
+    if (!vkDestroyDescriptorUpdateTemplateKHR) vkDestroyDescriptorUpdateTemplateKHR = cast(PFN_vkDestroyDescriptorUpdateTemplateKHR) &sharedStub;
+    vkUpdateDescriptorSetWithTemplateKHR = cast(PFN_vkUpdateDescriptorSetWithTemplateKHR) vkGetDeviceProcAddr(device, "vkUpdateDescriptorSetWithTemplateKHR");
+    if (!vkUpdateDescriptorSetWithTemplateKHR) vkUpdateDescriptorSetWithTemplateKHR = cast(PFN_vkUpdateDescriptorSetWithTemplateKHR) &sharedStub;
+    vkCreateRenderPass2KHR = cast(PFN_vkCreateRenderPass2KHR) vkGetDeviceProcAddr(device, "vkCreateRenderPass2KHR");
+    if (!vkCreateRenderPass2KHR) vkCreateRenderPass2KHR = cast(PFN_vkCreateRenderPass2KHR) &sharedStub;
+    vkCmdBeginRenderPass2KHR = cast(PFN_vkCmdBeginRenderPass2KHR) vkGetDeviceProcAddr(device, "vkCmdBeginRenderPass2KHR");
+    if (!vkCmdBeginRenderPass2KHR) vkCmdBeginRenderPass2KHR = cast(PFN_vkCmdBeginRenderPass2KHR) &sharedStub;
+    vkCmdNextSubpass2KHR = cast(PFN_vkCmdNextSubpass2KHR) vkGetDeviceProcAddr(device, "vkCmdNextSubpass2KHR");
+    if (!vkCmdNextSubpass2KHR) vkCmdNextSubpass2KHR = cast(PFN_vkCmdNextSubpass2KHR) &sharedStub;
+    vkCmdEndRenderPass2KHR = cast(PFN_vkCmdEndRenderPass2KHR) vkGetDeviceProcAddr(device, "vkCmdEndRenderPass2KHR");
+    if (!vkCmdEndRenderPass2KHR) vkCmdEndRenderPass2KHR = cast(PFN_vkCmdEndRenderPass2KHR) &sharedStub;
+    vkGetSwapchainStatusKHR = cast(PFN_vkGetSwapchainStatusKHR) vkGetDeviceProcAddr(device, "vkGetSwapchainStatusKHR");
+    if (!vkGetSwapchainStatusKHR) vkGetSwapchainStatusKHR = cast(PFN_vkGetSwapchainStatusKHR) &sharedStub;
+    vkImportFenceFdKHR = cast(PFN_vkImportFenceFdKHR) vkGetDeviceProcAddr(device, "vkImportFenceFdKHR");
+    if (!vkImportFenceFdKHR) vkImportFenceFdKHR = cast(PFN_vkImportFenceFdKHR) &sharedStub;
+    vkGetFenceFdKHR = cast(PFN_vkGetFenceFdKHR) vkGetDeviceProcAddr(device, "vkGetFenceFdKHR");
+    if (!vkGetFenceFdKHR) vkGetFenceFdKHR = cast(PFN_vkGetFenceFdKHR) &sharedStub;
+    vkAcquireProfilingLockKHR = cast(PFN_vkAcquireProfilingLockKHR) vkGetDeviceProcAddr(device, "vkAcquireProfilingLockKHR");
+    if (!vkAcquireProfilingLockKHR) vkAcquireProfilingLockKHR = cast(PFN_vkAcquireProfilingLockKHR) &sharedStub;
+    vkReleaseProfilingLockKHR = cast(PFN_vkReleaseProfilingLockKHR) vkGetDeviceProcAddr(device, "vkReleaseProfilingLockKHR");
+    if (!vkReleaseProfilingLockKHR) vkReleaseProfilingLockKHR = cast(PFN_vkReleaseProfilingLockKHR) &sharedStub;
+    vkGetImageMemoryRequirements2KHR = cast(PFN_vkGetImageMemoryRequirements2KHR) vkGetDeviceProcAddr(device, "vkGetImageMemoryRequirements2KHR");
+    if (!vkGetImageMemoryRequirements2KHR) vkGetImageMemoryRequirements2KHR = cast(PFN_vkGetImageMemoryRequirements2KHR) &sharedStub;
+    vkGetBufferMemoryRequirements2KHR = cast(PFN_vkGetBufferMemoryRequirements2KHR) vkGetDeviceProcAddr(device, "vkGetBufferMemoryRequirements2KHR");
+    if (!vkGetBufferMemoryRequirements2KHR) vkGetBufferMemoryRequirements2KHR = cast(PFN_vkGetBufferMemoryRequirements2KHR) &sharedStub;
+    vkGetImageSparseMemoryRequirements2KHR = cast(PFN_vkGetImageSparseMemoryRequirements2KHR) vkGetDeviceProcAddr(device, "vkGetImageSparseMemoryRequirements2KHR");
+    if (!vkGetImageSparseMemoryRequirements2KHR) vkGetImageSparseMemoryRequirements2KHR = cast(PFN_vkGetImageSparseMemoryRequirements2KHR) &sharedStub;
+    vkCreateSamplerYcbcrConversionKHR = cast(PFN_vkCreateSamplerYcbcrConversionKHR) vkGetDeviceProcAddr(device, "vkCreateSamplerYcbcrConversionKHR");
+    if (!vkCreateSamplerYcbcrConversionKHR) vkCreateSamplerYcbcrConversionKHR = cast(PFN_vkCreateSamplerYcbcrConversionKHR) &sharedStub;
+    vkDestroySamplerYcbcrConversionKHR = cast(PFN_vkDestroySamplerYcbcrConversionKHR) vkGetDeviceProcAddr(device, "vkDestroySamplerYcbcrConversionKHR");
+    if (!vkDestroySamplerYcbcrConversionKHR) vkDestroySamplerYcbcrConversionKHR = cast(PFN_vkDestroySamplerYcbcrConversionKHR) &sharedStub;
+    vkBindBufferMemory2KHR = cast(PFN_vkBindBufferMemory2KHR) vkGetDeviceProcAddr(device, "vkBindBufferMemory2KHR");
+    if (!vkBindBufferMemory2KHR) vkBindBufferMemory2KHR = cast(PFN_vkBindBufferMemory2KHR) &sharedStub;
+    vkBindImageMemory2KHR = cast(PFN_vkBindImageMemory2KHR) vkGetDeviceProcAddr(device, "vkBindImageMemory2KHR");
+    if (!vkBindImageMemory2KHR) vkBindImageMemory2KHR = cast(PFN_vkBindImageMemory2KHR) &sharedStub;
+    vkGetDescriptorSetLayoutSupportKHR = cast(PFN_vkGetDescriptorSetLayoutSupportKHR) vkGetDeviceProcAddr(device, "vkGetDescriptorSetLayoutSupportKHR");
+    if (!vkGetDescriptorSetLayoutSupportKHR) vkGetDescriptorSetLayoutSupportKHR = cast(PFN_vkGetDescriptorSetLayoutSupportKHR) &sharedStub;
+    vkCmdDrawIndirectCountKHR = cast(PFN_vkCmdDrawIndirectCountKHR) vkGetDeviceProcAddr(device, "vkCmdDrawIndirectCountKHR");
+    if (!vkCmdDrawIndirectCountKHR) vkCmdDrawIndirectCountKHR = cast(PFN_vkCmdDrawIndirectCountKHR) &sharedStub;
+    vkCmdDrawIndexedIndirectCountKHR = cast(PFN_vkCmdDrawIndexedIndirectCountKHR) vkGetDeviceProcAddr(device, "vkCmdDrawIndexedIndirectCountKHR");
+    if (!vkCmdDrawIndexedIndirectCountKHR) vkCmdDrawIndexedIndirectCountKHR = cast(PFN_vkCmdDrawIndexedIndirectCountKHR) &sharedStub;
+    vkGetSemaphoreCounterValueKHR = cast(PFN_vkGetSemaphoreCounterValueKHR) vkGetDeviceProcAddr(device, "vkGetSemaphoreCounterValueKHR");
+    if (!vkGetSemaphoreCounterValueKHR) vkGetSemaphoreCounterValueKHR = cast(PFN_vkGetSemaphoreCounterValueKHR) &sharedStub;
+    vkWaitSemaphoresKHR = cast(PFN_vkWaitSemaphoresKHR) vkGetDeviceProcAddr(device, "vkWaitSemaphoresKHR");
+    if (!vkWaitSemaphoresKHR) vkWaitSemaphoresKHR = cast(PFN_vkWaitSemaphoresKHR) &sharedStub;
+    vkSignalSemaphoreKHR = cast(PFN_vkSignalSemaphoreKHR) vkGetDeviceProcAddr(device, "vkSignalSemaphoreKHR");
+    if (!vkSignalSemaphoreKHR) vkSignalSemaphoreKHR = cast(PFN_vkSignalSemaphoreKHR) &sharedStub;
+    vkCmdSetFragmentShadingRateKHR = cast(PFN_vkCmdSetFragmentShadingRateKHR) vkGetDeviceProcAddr(device, "vkCmdSetFragmentShadingRateKHR");
+    if (!vkCmdSetFragmentShadingRateKHR) vkCmdSetFragmentShadingRateKHR = cast(PFN_vkCmdSetFragmentShadingRateKHR) &sharedStub;
+    vkCmdSetRenderingAttachmentLocationsKHR = cast(PFN_vkCmdSetRenderingAttachmentLocationsKHR) vkGetDeviceProcAddr(device, "vkCmdSetRenderingAttachmentLocationsKHR");
+    if (!vkCmdSetRenderingAttachmentLocationsKHR) vkCmdSetRenderingAttachmentLocationsKHR = cast(PFN_vkCmdSetRenderingAttachmentLocationsKHR) &sharedStub;
+    vkCmdSetRenderingInputAttachmentIndicesKHR = cast(PFN_vkCmdSetRenderingInputAttachmentIndicesKHR) vkGetDeviceProcAddr(device, "vkCmdSetRenderingInputAttachmentIndicesKHR");
+    if (!vkCmdSetRenderingInputAttachmentIndicesKHR) vkCmdSetRenderingInputAttachmentIndicesKHR = cast(PFN_vkCmdSetRenderingInputAttachmentIndicesKHR) &sharedStub;
+    vkWaitForPresentKHR = cast(PFN_vkWaitForPresentKHR) vkGetDeviceProcAddr(device, "vkWaitForPresentKHR");
+    if (!vkWaitForPresentKHR) vkWaitForPresentKHR = cast(PFN_vkWaitForPresentKHR) &sharedStub;
+    vkGetBufferDeviceAddressKHR = cast(PFN_vkGetBufferDeviceAddressKHR) vkGetDeviceProcAddr(device, "vkGetBufferDeviceAddressKHR");
+    if (!vkGetBufferDeviceAddressKHR) vkGetBufferDeviceAddressKHR = cast(PFN_vkGetBufferDeviceAddressKHR) &sharedStub;
+    vkGetBufferOpaqueCaptureAddressKHR = cast(PFN_vkGetBufferOpaqueCaptureAddressKHR) vkGetDeviceProcAddr(device, "vkGetBufferOpaqueCaptureAddressKHR");
+    if (!vkGetBufferOpaqueCaptureAddressKHR) vkGetBufferOpaqueCaptureAddressKHR = cast(PFN_vkGetBufferOpaqueCaptureAddressKHR) &sharedStub;
+    vkGetDeviceMemoryOpaqueCaptureAddressKHR = cast(PFN_vkGetDeviceMemoryOpaqueCaptureAddressKHR) vkGetDeviceProcAddr(device, "vkGetDeviceMemoryOpaqueCaptureAddressKHR");
+    if (!vkGetDeviceMemoryOpaqueCaptureAddressKHR) vkGetDeviceMemoryOpaqueCaptureAddressKHR = cast(PFN_vkGetDeviceMemoryOpaqueCaptureAddressKHR) &sharedStub;
+    vkCreateDeferredOperationKHR = cast(PFN_vkCreateDeferredOperationKHR) vkGetDeviceProcAddr(device, "vkCreateDeferredOperationKHR");
+    if (!vkCreateDeferredOperationKHR) vkCreateDeferredOperationKHR = cast(PFN_vkCreateDeferredOperationKHR) &sharedStub;
+    vkDestroyDeferredOperationKHR = cast(PFN_vkDestroyDeferredOperationKHR) vkGetDeviceProcAddr(device, "vkDestroyDeferredOperationKHR");
+    if (!vkDestroyDeferredOperationKHR) vkDestroyDeferredOperationKHR = cast(PFN_vkDestroyDeferredOperationKHR) &sharedStub;
+    vkGetDeferredOperationMaxConcurrencyKHR = cast(PFN_vkGetDeferredOperationMaxConcurrencyKHR) vkGetDeviceProcAddr(device, "vkGetDeferredOperationMaxConcurrencyKHR");
+    if (!vkGetDeferredOperationMaxConcurrencyKHR) vkGetDeferredOperationMaxConcurrencyKHR = cast(PFN_vkGetDeferredOperationMaxConcurrencyKHR) &sharedStub;
+    vkGetDeferredOperationResultKHR = cast(PFN_vkGetDeferredOperationResultKHR) vkGetDeviceProcAddr(device, "vkGetDeferredOperationResultKHR");
+    if (!vkGetDeferredOperationResultKHR) vkGetDeferredOperationResultKHR = cast(PFN_vkGetDeferredOperationResultKHR) &sharedStub;
+    vkDeferredOperationJoinKHR = cast(PFN_vkDeferredOperationJoinKHR) vkGetDeviceProcAddr(device, "vkDeferredOperationJoinKHR");
+    if (!vkDeferredOperationJoinKHR) vkDeferredOperationJoinKHR = cast(PFN_vkDeferredOperationJoinKHR) &sharedStub;
+    vkGetPipelineExecutablePropertiesKHR = cast(PFN_vkGetPipelineExecutablePropertiesKHR) vkGetDeviceProcAddr(device, "vkGetPipelineExecutablePropertiesKHR");
+    if (!vkGetPipelineExecutablePropertiesKHR) vkGetPipelineExecutablePropertiesKHR = cast(PFN_vkGetPipelineExecutablePropertiesKHR) &sharedStub;
+    vkGetPipelineExecutableStatisticsKHR = cast(PFN_vkGetPipelineExecutableStatisticsKHR) vkGetDeviceProcAddr(device, "vkGetPipelineExecutableStatisticsKHR");
+    if (!vkGetPipelineExecutableStatisticsKHR) vkGetPipelineExecutableStatisticsKHR = cast(PFN_vkGetPipelineExecutableStatisticsKHR) &sharedStub;
+    vkGetPipelineExecutableInternalRepresentationsKHR = cast(PFN_vkGetPipelineExecutableInternalRepresentationsKHR) vkGetDeviceProcAddr(device, "vkGetPipelineExecutableInternalRepresentationsKHR");
+    if (!vkGetPipelineExecutableInternalRepresentationsKHR) vkGetPipelineExecutableInternalRepresentationsKHR = cast(PFN_vkGetPipelineExecutableInternalRepresentationsKHR) &sharedStub;
+    vkMapMemory2KHR = cast(PFN_vkMapMemory2KHR) vkGetDeviceProcAddr(device, "vkMapMemory2KHR");
+    if (!vkMapMemory2KHR) vkMapMemory2KHR = cast(PFN_vkMapMemory2KHR) &sharedStub;
+    vkUnmapMemory2KHR = cast(PFN_vkUnmapMemory2KHR) vkGetDeviceProcAddr(device, "vkUnmapMemory2KHR");
+    if (!vkUnmapMemory2KHR) vkUnmapMemory2KHR = cast(PFN_vkUnmapMemory2KHR) &sharedStub;
+    vkGetEncodedVideoSessionParametersKHR = cast(PFN_vkGetEncodedVideoSessionParametersKHR) vkGetDeviceProcAddr(device, "vkGetEncodedVideoSessionParametersKHR");
+    if (!vkGetEncodedVideoSessionParametersKHR) vkGetEncodedVideoSessionParametersKHR = cast(PFN_vkGetEncodedVideoSessionParametersKHR) &sharedStub;
+    vkCmdEncodeVideoKHR = cast(PFN_vkCmdEncodeVideoKHR) vkGetDeviceProcAddr(device, "vkCmdEncodeVideoKHR");
+    if (!vkCmdEncodeVideoKHR) vkCmdEncodeVideoKHR = cast(PFN_vkCmdEncodeVideoKHR) &sharedStub;
+    vkCmdSetEvent2KHR = cast(PFN_vkCmdSetEvent2KHR) vkGetDeviceProcAddr(device, "vkCmdSetEvent2KHR");
+    if (!vkCmdSetEvent2KHR) vkCmdSetEvent2KHR = cast(PFN_vkCmdSetEvent2KHR) &sharedStub;
+    vkCmdResetEvent2KHR = cast(PFN_vkCmdResetEvent2KHR) vkGetDeviceProcAddr(device, "vkCmdResetEvent2KHR");
+    if (!vkCmdResetEvent2KHR) vkCmdResetEvent2KHR = cast(PFN_vkCmdResetEvent2KHR) &sharedStub;
+    vkCmdWaitEvents2KHR = cast(PFN_vkCmdWaitEvents2KHR) vkGetDeviceProcAddr(device, "vkCmdWaitEvents2KHR");
+    if (!vkCmdWaitEvents2KHR) vkCmdWaitEvents2KHR = cast(PFN_vkCmdWaitEvents2KHR) &sharedStub;
+    vkCmdPipelineBarrier2KHR = cast(PFN_vkCmdPipelineBarrier2KHR) vkGetDeviceProcAddr(device, "vkCmdPipelineBarrier2KHR");
+    if (!vkCmdPipelineBarrier2KHR) vkCmdPipelineBarrier2KHR = cast(PFN_vkCmdPipelineBarrier2KHR) &sharedStub;
+    vkCmdWriteTimestamp2KHR = cast(PFN_vkCmdWriteTimestamp2KHR) vkGetDeviceProcAddr(device, "vkCmdWriteTimestamp2KHR");
+    if (!vkCmdWriteTimestamp2KHR) vkCmdWriteTimestamp2KHR = cast(PFN_vkCmdWriteTimestamp2KHR) &sharedStub;
+    vkQueueSubmit2KHR = cast(PFN_vkQueueSubmit2KHR) vkGetDeviceProcAddr(device, "vkQueueSubmit2KHR");
+    if (!vkQueueSubmit2KHR) vkQueueSubmit2KHR = cast(PFN_vkQueueSubmit2KHR) &sharedStub;
+    vkCmdCopyBuffer2KHR = cast(PFN_vkCmdCopyBuffer2KHR) vkGetDeviceProcAddr(device, "vkCmdCopyBuffer2KHR");
+    if (!vkCmdCopyBuffer2KHR) vkCmdCopyBuffer2KHR = cast(PFN_vkCmdCopyBuffer2KHR) &sharedStub;
+    vkCmdCopyImage2KHR = cast(PFN_vkCmdCopyImage2KHR) vkGetDeviceProcAddr(device, "vkCmdCopyImage2KHR");
+    if (!vkCmdCopyImage2KHR) vkCmdCopyImage2KHR = cast(PFN_vkCmdCopyImage2KHR) &sharedStub;
+    vkCmdCopyBufferToImage2KHR = cast(PFN_vkCmdCopyBufferToImage2KHR) vkGetDeviceProcAddr(device, "vkCmdCopyBufferToImage2KHR");
+    if (!vkCmdCopyBufferToImage2KHR) vkCmdCopyBufferToImage2KHR = cast(PFN_vkCmdCopyBufferToImage2KHR) &sharedStub;
+    vkCmdCopyImageToBuffer2KHR = cast(PFN_vkCmdCopyImageToBuffer2KHR) vkGetDeviceProcAddr(device, "vkCmdCopyImageToBuffer2KHR");
+    if (!vkCmdCopyImageToBuffer2KHR) vkCmdCopyImageToBuffer2KHR = cast(PFN_vkCmdCopyImageToBuffer2KHR) &sharedStub;
+    vkCmdBlitImage2KHR = cast(PFN_vkCmdBlitImage2KHR) vkGetDeviceProcAddr(device, "vkCmdBlitImage2KHR");
+    if (!vkCmdBlitImage2KHR) vkCmdBlitImage2KHR = cast(PFN_vkCmdBlitImage2KHR) &sharedStub;
+    vkCmdResolveImage2KHR = cast(PFN_vkCmdResolveImage2KHR) vkGetDeviceProcAddr(device, "vkCmdResolveImage2KHR");
+    if (!vkCmdResolveImage2KHR) vkCmdResolveImage2KHR = cast(PFN_vkCmdResolveImage2KHR) &sharedStub;
+    vkCmdTraceRaysIndirect2KHR = cast(PFN_vkCmdTraceRaysIndirect2KHR) vkGetDeviceProcAddr(device, "vkCmdTraceRaysIndirect2KHR");
+    if (!vkCmdTraceRaysIndirect2KHR) vkCmdTraceRaysIndirect2KHR = cast(PFN_vkCmdTraceRaysIndirect2KHR) &sharedStub;
+    vkGetDeviceBufferMemoryRequirementsKHR = cast(PFN_vkGetDeviceBufferMemoryRequirementsKHR) vkGetDeviceProcAddr(device, "vkGetDeviceBufferMemoryRequirementsKHR");
+    if (!vkGetDeviceBufferMemoryRequirementsKHR) vkGetDeviceBufferMemoryRequirementsKHR = cast(PFN_vkGetDeviceBufferMemoryRequirementsKHR) &sharedStub;
+    vkGetDeviceImageMemoryRequirementsKHR = cast(PFN_vkGetDeviceImageMemoryRequirementsKHR) vkGetDeviceProcAddr(device, "vkGetDeviceImageMemoryRequirementsKHR");
+    if (!vkGetDeviceImageMemoryRequirementsKHR) vkGetDeviceImageMemoryRequirementsKHR = cast(PFN_vkGetDeviceImageMemoryRequirementsKHR) &sharedStub;
+    vkGetDeviceImageSparseMemoryRequirementsKHR = cast(PFN_vkGetDeviceImageSparseMemoryRequirementsKHR) vkGetDeviceProcAddr(device, "vkGetDeviceImageSparseMemoryRequirementsKHR");
+    if (!vkGetDeviceImageSparseMemoryRequirementsKHR) vkGetDeviceImageSparseMemoryRequirementsKHR = cast(PFN_vkGetDeviceImageSparseMemoryRequirementsKHR) &sharedStub;
+    vkCmdBindIndexBuffer2KHR = cast(PFN_vkCmdBindIndexBuffer2KHR) vkGetDeviceProcAddr(device, "vkCmdBindIndexBuffer2KHR");
+    if (!vkCmdBindIndexBuffer2KHR) vkCmdBindIndexBuffer2KHR = cast(PFN_vkCmdBindIndexBuffer2KHR) &sharedStub;
+    vkGetRenderingAreaGranularityKHR = cast(PFN_vkGetRenderingAreaGranularityKHR) vkGetDeviceProcAddr(device, "vkGetRenderingAreaGranularityKHR");
+    if (!vkGetRenderingAreaGranularityKHR) vkGetRenderingAreaGranularityKHR = cast(PFN_vkGetRenderingAreaGranularityKHR) &sharedStub;
+    vkGetDeviceImageSubresourceLayoutKHR = cast(PFN_vkGetDeviceImageSubresourceLayoutKHR) vkGetDeviceProcAddr(device, "vkGetDeviceImageSubresourceLayoutKHR");
+    if (!vkGetDeviceImageSubresourceLayoutKHR) vkGetDeviceImageSubresourceLayoutKHR = cast(PFN_vkGetDeviceImageSubresourceLayoutKHR) &sharedStub;
+    vkGetImageSubresourceLayout2KHR = cast(PFN_vkGetImageSubresourceLayout2KHR) vkGetDeviceProcAddr(device, "vkGetImageSubresourceLayout2KHR");
+    if (!vkGetImageSubresourceLayout2KHR) vkGetImageSubresourceLayout2KHR = cast(PFN_vkGetImageSubresourceLayout2KHR) &sharedStub;
+    vkWaitForPresent2KHR = cast(PFN_vkWaitForPresent2KHR) vkGetDeviceProcAddr(device, "vkWaitForPresent2KHR");
+    if (!vkWaitForPresent2KHR) vkWaitForPresent2KHR = cast(PFN_vkWaitForPresent2KHR) &sharedStub;
+    vkCreatePipelineBinariesKHR = cast(PFN_vkCreatePipelineBinariesKHR) vkGetDeviceProcAddr(device, "vkCreatePipelineBinariesKHR");
+    if (!vkCreatePipelineBinariesKHR) vkCreatePipelineBinariesKHR = cast(PFN_vkCreatePipelineBinariesKHR) &sharedStub;
+    vkDestroyPipelineBinaryKHR = cast(PFN_vkDestroyPipelineBinaryKHR) vkGetDeviceProcAddr(device, "vkDestroyPipelineBinaryKHR");
+    if (!vkDestroyPipelineBinaryKHR) vkDestroyPipelineBinaryKHR = cast(PFN_vkDestroyPipelineBinaryKHR) &sharedStub;
+    vkGetPipelineKeyKHR = cast(PFN_vkGetPipelineKeyKHR) vkGetDeviceProcAddr(device, "vkGetPipelineKeyKHR");
+    if (!vkGetPipelineKeyKHR) vkGetPipelineKeyKHR = cast(PFN_vkGetPipelineKeyKHR) &sharedStub;
+    vkGetPipelineBinaryDataKHR = cast(PFN_vkGetPipelineBinaryDataKHR) vkGetDeviceProcAddr(device, "vkGetPipelineBinaryDataKHR");
+    if (!vkGetPipelineBinaryDataKHR) vkGetPipelineBinaryDataKHR = cast(PFN_vkGetPipelineBinaryDataKHR) &sharedStub;
+    vkReleaseCapturedPipelineDataKHR = cast(PFN_vkReleaseCapturedPipelineDataKHR) vkGetDeviceProcAddr(device, "vkReleaseCapturedPipelineDataKHR");
+    if (!vkReleaseCapturedPipelineDataKHR) vkReleaseCapturedPipelineDataKHR = cast(PFN_vkReleaseCapturedPipelineDataKHR) &sharedStub;
+    vkReleaseSwapchainImagesKHR = cast(PFN_vkReleaseSwapchainImagesKHR) vkGetDeviceProcAddr(device, "vkReleaseSwapchainImagesKHR");
+    if (!vkReleaseSwapchainImagesKHR) vkReleaseSwapchainImagesKHR = cast(PFN_vkReleaseSwapchainImagesKHR) &sharedStub;
+    vkCmdSetLineStippleKHR = cast(PFN_vkCmdSetLineStippleKHR) vkGetDeviceProcAddr(device, "vkCmdSetLineStippleKHR");
+    if (!vkCmdSetLineStippleKHR) vkCmdSetLineStippleKHR = cast(PFN_vkCmdSetLineStippleKHR) &sharedStub;
+    vkGetCalibratedTimestampsKHR = cast(PFN_vkGetCalibratedTimestampsKHR) vkGetDeviceProcAddr(device, "vkGetCalibratedTimestampsKHR");
+    if (!vkGetCalibratedTimestampsKHR) vkGetCalibratedTimestampsKHR = cast(PFN_vkGetCalibratedTimestampsKHR) &sharedStub;
+    vkCmdBindDescriptorSets2KHR = cast(PFN_vkCmdBindDescriptorSets2KHR) vkGetDeviceProcAddr(device, "vkCmdBindDescriptorSets2KHR");
+    if (!vkCmdBindDescriptorSets2KHR) vkCmdBindDescriptorSets2KHR = cast(PFN_vkCmdBindDescriptorSets2KHR) &sharedStub;
+    vkCmdPushConstants2KHR = cast(PFN_vkCmdPushConstants2KHR) vkGetDeviceProcAddr(device, "vkCmdPushConstants2KHR");
+    if (!vkCmdPushConstants2KHR) vkCmdPushConstants2KHR = cast(PFN_vkCmdPushConstants2KHR) &sharedStub;
+    vkCmdPushDescriptorSet2KHR = cast(PFN_vkCmdPushDescriptorSet2KHR) vkGetDeviceProcAddr(device, "vkCmdPushDescriptorSet2KHR");
+    if (!vkCmdPushDescriptorSet2KHR) vkCmdPushDescriptorSet2KHR = cast(PFN_vkCmdPushDescriptorSet2KHR) &sharedStub;
+    vkCmdPushDescriptorSetWithTemplate2KHR = cast(PFN_vkCmdPushDescriptorSetWithTemplate2KHR) vkGetDeviceProcAddr(device, "vkCmdPushDescriptorSetWithTemplate2KHR");
+    if (!vkCmdPushDescriptorSetWithTemplate2KHR) vkCmdPushDescriptorSetWithTemplate2KHR = cast(PFN_vkCmdPushDescriptorSetWithTemplate2KHR) &sharedStub;
+    vkCmdSetDescriptorBufferOffsets2EXT = cast(PFN_vkCmdSetDescriptorBufferOffsets2EXT) vkGetDeviceProcAddr(device, "vkCmdSetDescriptorBufferOffsets2EXT");
+    if (!vkCmdSetDescriptorBufferOffsets2EXT) vkCmdSetDescriptorBufferOffsets2EXT = cast(PFN_vkCmdSetDescriptorBufferOffsets2EXT) &sharedStub;
+    vkCmdBindDescriptorBufferEmbeddedSamplers2EXT = cast(PFN_vkCmdBindDescriptorBufferEmbeddedSamplers2EXT) vkGetDeviceProcAddr(device, "vkCmdBindDescriptorBufferEmbeddedSamplers2EXT");
+    if (!vkCmdBindDescriptorBufferEmbeddedSamplers2EXT) vkCmdBindDescriptorBufferEmbeddedSamplers2EXT = cast(PFN_vkCmdBindDescriptorBufferEmbeddedSamplers2EXT) &sharedStub;
+    vkCmdCopyMemoryIndirectKHR = cast(PFN_vkCmdCopyMemoryIndirectKHR) vkGetDeviceProcAddr(device, "vkCmdCopyMemoryIndirectKHR");
+    if (!vkCmdCopyMemoryIndirectKHR) vkCmdCopyMemoryIndirectKHR = cast(PFN_vkCmdCopyMemoryIndirectKHR) &sharedStub;
+    vkCmdCopyMemoryToImageIndirectKHR = cast(PFN_vkCmdCopyMemoryToImageIndirectKHR) vkGetDeviceProcAddr(device, "vkCmdCopyMemoryToImageIndirectKHR");
+    if (!vkCmdCopyMemoryToImageIndirectKHR) vkCmdCopyMemoryToImageIndirectKHR = cast(PFN_vkCmdCopyMemoryToImageIndirectKHR) &sharedStub;
+    vkCmdEndRendering2KHR = cast(PFN_vkCmdEndRendering2KHR) vkGetDeviceProcAddr(device, "vkCmdEndRendering2KHR");
+    if (!vkCmdEndRendering2KHR) vkCmdEndRendering2KHR = cast(PFN_vkCmdEndRendering2KHR) &sharedStub;
+    vkDebugMarkerSetObjectTagEXT = cast(PFN_vkDebugMarkerSetObjectTagEXT) vkGetDeviceProcAddr(device, "vkDebugMarkerSetObjectTagEXT");
+    if (!vkDebugMarkerSetObjectTagEXT) vkDebugMarkerSetObjectTagEXT = cast(PFN_vkDebugMarkerSetObjectTagEXT) &sharedStub;
+    vkDebugMarkerSetObjectNameEXT = cast(PFN_vkDebugMarkerSetObjectNameEXT) vkGetDeviceProcAddr(device, "vkDebugMarkerSetObjectNameEXT");
+    if (!vkDebugMarkerSetObjectNameEXT) vkDebugMarkerSetObjectNameEXT = cast(PFN_vkDebugMarkerSetObjectNameEXT) &sharedStub;
+    vkCmdDebugMarkerBeginEXT = cast(PFN_vkCmdDebugMarkerBeginEXT) vkGetDeviceProcAddr(device, "vkCmdDebugMarkerBeginEXT");
+    if (!vkCmdDebugMarkerBeginEXT) vkCmdDebugMarkerBeginEXT = cast(PFN_vkCmdDebugMarkerBeginEXT) &sharedStub;
+    vkCmdDebugMarkerEndEXT = cast(PFN_vkCmdDebugMarkerEndEXT) vkGetDeviceProcAddr(device, "vkCmdDebugMarkerEndEXT");
+    if (!vkCmdDebugMarkerEndEXT) vkCmdDebugMarkerEndEXT = cast(PFN_vkCmdDebugMarkerEndEXT) &sharedStub;
+    vkCmdDebugMarkerInsertEXT = cast(PFN_vkCmdDebugMarkerInsertEXT) vkGetDeviceProcAddr(device, "vkCmdDebugMarkerInsertEXT");
+    if (!vkCmdDebugMarkerInsertEXT) vkCmdDebugMarkerInsertEXT = cast(PFN_vkCmdDebugMarkerInsertEXT) &sharedStub;
+    vkCmdBindTransformFeedbackBuffersEXT = cast(PFN_vkCmdBindTransformFeedbackBuffersEXT) vkGetDeviceProcAddr(device, "vkCmdBindTransformFeedbackBuffersEXT");
+    if (!vkCmdBindTransformFeedbackBuffersEXT) vkCmdBindTransformFeedbackBuffersEXT = cast(PFN_vkCmdBindTransformFeedbackBuffersEXT) &sharedStub;
+    vkCmdBeginTransformFeedbackEXT = cast(PFN_vkCmdBeginTransformFeedbackEXT) vkGetDeviceProcAddr(device, "vkCmdBeginTransformFeedbackEXT");
+    if (!vkCmdBeginTransformFeedbackEXT) vkCmdBeginTransformFeedbackEXT = cast(PFN_vkCmdBeginTransformFeedbackEXT) &sharedStub;
+    vkCmdEndTransformFeedbackEXT = cast(PFN_vkCmdEndTransformFeedbackEXT) vkGetDeviceProcAddr(device, "vkCmdEndTransformFeedbackEXT");
+    if (!vkCmdEndTransformFeedbackEXT) vkCmdEndTransformFeedbackEXT = cast(PFN_vkCmdEndTransformFeedbackEXT) &sharedStub;
+    vkCmdBeginQueryIndexedEXT = cast(PFN_vkCmdBeginQueryIndexedEXT) vkGetDeviceProcAddr(device, "vkCmdBeginQueryIndexedEXT");
+    if (!vkCmdBeginQueryIndexedEXT) vkCmdBeginQueryIndexedEXT = cast(PFN_vkCmdBeginQueryIndexedEXT) &sharedStub;
+    vkCmdEndQueryIndexedEXT = cast(PFN_vkCmdEndQueryIndexedEXT) vkGetDeviceProcAddr(device, "vkCmdEndQueryIndexedEXT");
+    if (!vkCmdEndQueryIndexedEXT) vkCmdEndQueryIndexedEXT = cast(PFN_vkCmdEndQueryIndexedEXT) &sharedStub;
+    vkCmdDrawIndirectByteCountEXT = cast(PFN_vkCmdDrawIndirectByteCountEXT) vkGetDeviceProcAddr(device, "vkCmdDrawIndirectByteCountEXT");
+    if (!vkCmdDrawIndirectByteCountEXT) vkCmdDrawIndirectByteCountEXT = cast(PFN_vkCmdDrawIndirectByteCountEXT) &sharedStub;
+    vkCreateCuModuleNVX = cast(PFN_vkCreateCuModuleNVX) vkGetDeviceProcAddr(device, "vkCreateCuModuleNVX");
+    if (!vkCreateCuModuleNVX) vkCreateCuModuleNVX = cast(PFN_vkCreateCuModuleNVX) &sharedStub;
+    vkCreateCuFunctionNVX = cast(PFN_vkCreateCuFunctionNVX) vkGetDeviceProcAddr(device, "vkCreateCuFunctionNVX");
+    if (!vkCreateCuFunctionNVX) vkCreateCuFunctionNVX = cast(PFN_vkCreateCuFunctionNVX) &sharedStub;
+    vkDestroyCuModuleNVX = cast(PFN_vkDestroyCuModuleNVX) vkGetDeviceProcAddr(device, "vkDestroyCuModuleNVX");
+    if (!vkDestroyCuModuleNVX) vkDestroyCuModuleNVX = cast(PFN_vkDestroyCuModuleNVX) &sharedStub;
+    vkDestroyCuFunctionNVX = cast(PFN_vkDestroyCuFunctionNVX) vkGetDeviceProcAddr(device, "vkDestroyCuFunctionNVX");
+    if (!vkDestroyCuFunctionNVX) vkDestroyCuFunctionNVX = cast(PFN_vkDestroyCuFunctionNVX) &sharedStub;
+    vkCmdCuLaunchKernelNVX = cast(PFN_vkCmdCuLaunchKernelNVX) vkGetDeviceProcAddr(device, "vkCmdCuLaunchKernelNVX");
+    if (!vkCmdCuLaunchKernelNVX) vkCmdCuLaunchKernelNVX = cast(PFN_vkCmdCuLaunchKernelNVX) &sharedStub;
+    vkGetImageViewHandleNVX = cast(PFN_vkGetImageViewHandleNVX) vkGetDeviceProcAddr(device, "vkGetImageViewHandleNVX");
+    if (!vkGetImageViewHandleNVX) vkGetImageViewHandleNVX = cast(PFN_vkGetImageViewHandleNVX) &sharedStub;
+    vkGetImageViewHandle64NVX = cast(PFN_vkGetImageViewHandle64NVX) vkGetDeviceProcAddr(device, "vkGetImageViewHandle64NVX");
+    if (!vkGetImageViewHandle64NVX) vkGetImageViewHandle64NVX = cast(PFN_vkGetImageViewHandle64NVX) &sharedStub;
+    vkGetImageViewAddressNVX = cast(PFN_vkGetImageViewAddressNVX) vkGetDeviceProcAddr(device, "vkGetImageViewAddressNVX");
+    if (!vkGetImageViewAddressNVX) vkGetImageViewAddressNVX = cast(PFN_vkGetImageViewAddressNVX) &sharedStub;
+    vkCmdDrawIndirectCountAMD = cast(PFN_vkCmdDrawIndirectCountAMD) vkGetDeviceProcAddr(device, "vkCmdDrawIndirectCountAMD");
+    if (!vkCmdDrawIndirectCountAMD) vkCmdDrawIndirectCountAMD = cast(PFN_vkCmdDrawIndirectCountAMD) &sharedStub;
+    vkCmdDrawIndexedIndirectCountAMD = cast(PFN_vkCmdDrawIndexedIndirectCountAMD) vkGetDeviceProcAddr(device, "vkCmdDrawIndexedIndirectCountAMD");
+    if (!vkCmdDrawIndexedIndirectCountAMD) vkCmdDrawIndexedIndirectCountAMD = cast(PFN_vkCmdDrawIndexedIndirectCountAMD) &sharedStub;
+    vkGetShaderInfoAMD = cast(PFN_vkGetShaderInfoAMD) vkGetDeviceProcAddr(device, "vkGetShaderInfoAMD");
+    if (!vkGetShaderInfoAMD) vkGetShaderInfoAMD = cast(PFN_vkGetShaderInfoAMD) &sharedStub;
+    vkCmdBeginConditionalRenderingEXT = cast(PFN_vkCmdBeginConditionalRenderingEXT) vkGetDeviceProcAddr(device, "vkCmdBeginConditionalRenderingEXT");
+    if (!vkCmdBeginConditionalRenderingEXT) vkCmdBeginConditionalRenderingEXT = cast(PFN_vkCmdBeginConditionalRenderingEXT) &sharedStub;
+    vkCmdEndConditionalRenderingEXT = cast(PFN_vkCmdEndConditionalRenderingEXT) vkGetDeviceProcAddr(device, "vkCmdEndConditionalRenderingEXT");
+    if (!vkCmdEndConditionalRenderingEXT) vkCmdEndConditionalRenderingEXT = cast(PFN_vkCmdEndConditionalRenderingEXT) &sharedStub;
+    vkCmdSetViewportWScalingNV = cast(PFN_vkCmdSetViewportWScalingNV) vkGetDeviceProcAddr(device, "vkCmdSetViewportWScalingNV");
+    if (!vkCmdSetViewportWScalingNV) vkCmdSetViewportWScalingNV = cast(PFN_vkCmdSetViewportWScalingNV) &sharedStub;
+    vkDisplayPowerControlEXT = cast(PFN_vkDisplayPowerControlEXT) vkGetDeviceProcAddr(device, "vkDisplayPowerControlEXT");
+    if (!vkDisplayPowerControlEXT) vkDisplayPowerControlEXT = cast(PFN_vkDisplayPowerControlEXT) &sharedStub;
+    vkRegisterDeviceEventEXT = cast(PFN_vkRegisterDeviceEventEXT) vkGetDeviceProcAddr(device, "vkRegisterDeviceEventEXT");
+    if (!vkRegisterDeviceEventEXT) vkRegisterDeviceEventEXT = cast(PFN_vkRegisterDeviceEventEXT) &sharedStub;
+    vkRegisterDisplayEventEXT = cast(PFN_vkRegisterDisplayEventEXT) vkGetDeviceProcAddr(device, "vkRegisterDisplayEventEXT");
+    if (!vkRegisterDisplayEventEXT) vkRegisterDisplayEventEXT = cast(PFN_vkRegisterDisplayEventEXT) &sharedStub;
+    vkGetSwapchainCounterEXT = cast(PFN_vkGetSwapchainCounterEXT) vkGetDeviceProcAddr(device, "vkGetSwapchainCounterEXT");
+    if (!vkGetSwapchainCounterEXT) vkGetSwapchainCounterEXT = cast(PFN_vkGetSwapchainCounterEXT) &sharedStub;
+    vkGetRefreshCycleDurationGOOGLE = cast(PFN_vkGetRefreshCycleDurationGOOGLE) vkGetDeviceProcAddr(device, "vkGetRefreshCycleDurationGOOGLE");
+    if (!vkGetRefreshCycleDurationGOOGLE) vkGetRefreshCycleDurationGOOGLE = cast(PFN_vkGetRefreshCycleDurationGOOGLE) &sharedStub;
+    vkGetPastPresentationTimingGOOGLE = cast(PFN_vkGetPastPresentationTimingGOOGLE) vkGetDeviceProcAddr(device, "vkGetPastPresentationTimingGOOGLE");
+    if (!vkGetPastPresentationTimingGOOGLE) vkGetPastPresentationTimingGOOGLE = cast(PFN_vkGetPastPresentationTimingGOOGLE) &sharedStub;
+    vkCmdSetDiscardRectangleEXT = cast(PFN_vkCmdSetDiscardRectangleEXT) vkGetDeviceProcAddr(device, "vkCmdSetDiscardRectangleEXT");
+    if (!vkCmdSetDiscardRectangleEXT) vkCmdSetDiscardRectangleEXT = cast(PFN_vkCmdSetDiscardRectangleEXT) &sharedStub;
+    vkCmdSetDiscardRectangleEnableEXT = cast(PFN_vkCmdSetDiscardRectangleEnableEXT) vkGetDeviceProcAddr(device, "vkCmdSetDiscardRectangleEnableEXT");
+    if (!vkCmdSetDiscardRectangleEnableEXT) vkCmdSetDiscardRectangleEnableEXT = cast(PFN_vkCmdSetDiscardRectangleEnableEXT) &sharedStub;
+    vkCmdSetDiscardRectangleModeEXT = cast(PFN_vkCmdSetDiscardRectangleModeEXT) vkGetDeviceProcAddr(device, "vkCmdSetDiscardRectangleModeEXT");
+    if (!vkCmdSetDiscardRectangleModeEXT) vkCmdSetDiscardRectangleModeEXT = cast(PFN_vkCmdSetDiscardRectangleModeEXT) &sharedStub;
+    vkSetHdrMetadataEXT = cast(PFN_vkSetHdrMetadataEXT) vkGetDeviceProcAddr(device, "vkSetHdrMetadataEXT");
+    if (!vkSetHdrMetadataEXT) vkSetHdrMetadataEXT = cast(PFN_vkSetHdrMetadataEXT) &sharedStub;
+    vkSetDebugUtilsObjectNameEXT = cast(PFN_vkSetDebugUtilsObjectNameEXT) vkGetDeviceProcAddr(device, "vkSetDebugUtilsObjectNameEXT");
+    if (!vkSetDebugUtilsObjectNameEXT) vkSetDebugUtilsObjectNameEXT = cast(PFN_vkSetDebugUtilsObjectNameEXT) &sharedStub;
+    vkSetDebugUtilsObjectTagEXT = cast(PFN_vkSetDebugUtilsObjectTagEXT) vkGetDeviceProcAddr(device, "vkSetDebugUtilsObjectTagEXT");
+    if (!vkSetDebugUtilsObjectTagEXT) vkSetDebugUtilsObjectTagEXT = cast(PFN_vkSetDebugUtilsObjectTagEXT) &sharedStub;
+    vkQueueBeginDebugUtilsLabelEXT = cast(PFN_vkQueueBeginDebugUtilsLabelEXT) vkGetDeviceProcAddr(device, "vkQueueBeginDebugUtilsLabelEXT");
+    if (!vkQueueBeginDebugUtilsLabelEXT) vkQueueBeginDebugUtilsLabelEXT = cast(PFN_vkQueueBeginDebugUtilsLabelEXT) &sharedStub;
+    vkQueueEndDebugUtilsLabelEXT = cast(PFN_vkQueueEndDebugUtilsLabelEXT) vkGetDeviceProcAddr(device, "vkQueueEndDebugUtilsLabelEXT");
+    if (!vkQueueEndDebugUtilsLabelEXT) vkQueueEndDebugUtilsLabelEXT = cast(PFN_vkQueueEndDebugUtilsLabelEXT) &sharedStub;
+    vkQueueInsertDebugUtilsLabelEXT = cast(PFN_vkQueueInsertDebugUtilsLabelEXT) vkGetDeviceProcAddr(device, "vkQueueInsertDebugUtilsLabelEXT");
+    if (!vkQueueInsertDebugUtilsLabelEXT) vkQueueInsertDebugUtilsLabelEXT = cast(PFN_vkQueueInsertDebugUtilsLabelEXT) &sharedStub;
+    vkCmdBeginDebugUtilsLabelEXT = cast(PFN_vkCmdBeginDebugUtilsLabelEXT) vkGetDeviceProcAddr(device, "vkCmdBeginDebugUtilsLabelEXT");
+    if (!vkCmdBeginDebugUtilsLabelEXT) vkCmdBeginDebugUtilsLabelEXT = cast(PFN_vkCmdBeginDebugUtilsLabelEXT) &sharedStub;
+    vkCmdEndDebugUtilsLabelEXT = cast(PFN_vkCmdEndDebugUtilsLabelEXT) vkGetDeviceProcAddr(device, "vkCmdEndDebugUtilsLabelEXT");
+    if (!vkCmdEndDebugUtilsLabelEXT) vkCmdEndDebugUtilsLabelEXT = cast(PFN_vkCmdEndDebugUtilsLabelEXT) &sharedStub;
+    vkCmdInsertDebugUtilsLabelEXT = cast(PFN_vkCmdInsertDebugUtilsLabelEXT) vkGetDeviceProcAddr(device, "vkCmdInsertDebugUtilsLabelEXT");
+    if (!vkCmdInsertDebugUtilsLabelEXT) vkCmdInsertDebugUtilsLabelEXT = cast(PFN_vkCmdInsertDebugUtilsLabelEXT) &sharedStub;
+    vkCmdSetSampleLocationsEXT = cast(PFN_vkCmdSetSampleLocationsEXT) vkGetDeviceProcAddr(device, "vkCmdSetSampleLocationsEXT");
+    if (!vkCmdSetSampleLocationsEXT) vkCmdSetSampleLocationsEXT = cast(PFN_vkCmdSetSampleLocationsEXT) &sharedStub;
+    vkGetImageDrmFormatModifierPropertiesEXT = cast(PFN_vkGetImageDrmFormatModifierPropertiesEXT) vkGetDeviceProcAddr(device, "vkGetImageDrmFormatModifierPropertiesEXT");
+    if (!vkGetImageDrmFormatModifierPropertiesEXT) vkGetImageDrmFormatModifierPropertiesEXT = cast(PFN_vkGetImageDrmFormatModifierPropertiesEXT) &sharedStub;
+    vkCreateValidationCacheEXT = cast(PFN_vkCreateValidationCacheEXT) vkGetDeviceProcAddr(device, "vkCreateValidationCacheEXT");
+    if (!vkCreateValidationCacheEXT) vkCreateValidationCacheEXT = cast(PFN_vkCreateValidationCacheEXT) &sharedStub;
+    vkDestroyValidationCacheEXT = cast(PFN_vkDestroyValidationCacheEXT) vkGetDeviceProcAddr(device, "vkDestroyValidationCacheEXT");
+    if (!vkDestroyValidationCacheEXT) vkDestroyValidationCacheEXT = cast(PFN_vkDestroyValidationCacheEXT) &sharedStub;
+    vkMergeValidationCachesEXT = cast(PFN_vkMergeValidationCachesEXT) vkGetDeviceProcAddr(device, "vkMergeValidationCachesEXT");
+    if (!vkMergeValidationCachesEXT) vkMergeValidationCachesEXT = cast(PFN_vkMergeValidationCachesEXT) &sharedStub;
+    vkGetValidationCacheDataEXT = cast(PFN_vkGetValidationCacheDataEXT) vkGetDeviceProcAddr(device, "vkGetValidationCacheDataEXT");
+    if (!vkGetValidationCacheDataEXT) vkGetValidationCacheDataEXT = cast(PFN_vkGetValidationCacheDataEXT) &sharedStub;
+    vkCmdBindShadingRateImageNV = cast(PFN_vkCmdBindShadingRateImageNV) vkGetDeviceProcAddr(device, "vkCmdBindShadingRateImageNV");
+    if (!vkCmdBindShadingRateImageNV) vkCmdBindShadingRateImageNV = cast(PFN_vkCmdBindShadingRateImageNV) &sharedStub;
+    vkCmdSetViewportShadingRatePaletteNV = cast(PFN_vkCmdSetViewportShadingRatePaletteNV) vkGetDeviceProcAddr(device, "vkCmdSetViewportShadingRatePaletteNV");
+    if (!vkCmdSetViewportShadingRatePaletteNV) vkCmdSetViewportShadingRatePaletteNV = cast(PFN_vkCmdSetViewportShadingRatePaletteNV) &sharedStub;
+    vkCmdSetCoarseSampleOrderNV = cast(PFN_vkCmdSetCoarseSampleOrderNV) vkGetDeviceProcAddr(device, "vkCmdSetCoarseSampleOrderNV");
+    if (!vkCmdSetCoarseSampleOrderNV) vkCmdSetCoarseSampleOrderNV = cast(PFN_vkCmdSetCoarseSampleOrderNV) &sharedStub;
+    vkCreateAccelerationStructureNV = cast(PFN_vkCreateAccelerationStructureNV) vkGetDeviceProcAddr(device, "vkCreateAccelerationStructureNV");
+    if (!vkCreateAccelerationStructureNV) vkCreateAccelerationStructureNV = cast(PFN_vkCreateAccelerationStructureNV) &sharedStub;
+    vkDestroyAccelerationStructureNV = cast(PFN_vkDestroyAccelerationStructureNV) vkGetDeviceProcAddr(device, "vkDestroyAccelerationStructureNV");
+    if (!vkDestroyAccelerationStructureNV) vkDestroyAccelerationStructureNV = cast(PFN_vkDestroyAccelerationStructureNV) &sharedStub;
+    vkGetAccelerationStructureMemoryRequirementsNV = cast(PFN_vkGetAccelerationStructureMemoryRequirementsNV) vkGetDeviceProcAddr(device, "vkGetAccelerationStructureMemoryRequirementsNV");
+    if (!vkGetAccelerationStructureMemoryRequirementsNV) vkGetAccelerationStructureMemoryRequirementsNV = cast(PFN_vkGetAccelerationStructureMemoryRequirementsNV) &sharedStub;
+    vkBindAccelerationStructureMemoryNV = cast(PFN_vkBindAccelerationStructureMemoryNV) vkGetDeviceProcAddr(device, "vkBindAccelerationStructureMemoryNV");
+    if (!vkBindAccelerationStructureMemoryNV) vkBindAccelerationStructureMemoryNV = cast(PFN_vkBindAccelerationStructureMemoryNV) &sharedStub;
+    vkCmdBuildAccelerationStructureNV = cast(PFN_vkCmdBuildAccelerationStructureNV) vkGetDeviceProcAddr(device, "vkCmdBuildAccelerationStructureNV");
+    if (!vkCmdBuildAccelerationStructureNV) vkCmdBuildAccelerationStructureNV = cast(PFN_vkCmdBuildAccelerationStructureNV) &sharedStub;
+    vkCmdCopyAccelerationStructureNV = cast(PFN_vkCmdCopyAccelerationStructureNV) vkGetDeviceProcAddr(device, "vkCmdCopyAccelerationStructureNV");
+    if (!vkCmdCopyAccelerationStructureNV) vkCmdCopyAccelerationStructureNV = cast(PFN_vkCmdCopyAccelerationStructureNV) &sharedStub;
+    vkCmdTraceRaysNV = cast(PFN_vkCmdTraceRaysNV) vkGetDeviceProcAddr(device, "vkCmdTraceRaysNV");
+    if (!vkCmdTraceRaysNV) vkCmdTraceRaysNV = cast(PFN_vkCmdTraceRaysNV) &sharedStub;
+    vkCreateRayTracingPipelinesNV = cast(PFN_vkCreateRayTracingPipelinesNV) vkGetDeviceProcAddr(device, "vkCreateRayTracingPipelinesNV");
+    if (!vkCreateRayTracingPipelinesNV) vkCreateRayTracingPipelinesNV = cast(PFN_vkCreateRayTracingPipelinesNV) &sharedStub;
+    vkGetRayTracingShaderGroupHandlesKHR = cast(PFN_vkGetRayTracingShaderGroupHandlesKHR) vkGetDeviceProcAddr(device, "vkGetRayTracingShaderGroupHandlesKHR");
+    if (!vkGetRayTracingShaderGroupHandlesKHR) vkGetRayTracingShaderGroupHandlesKHR = cast(PFN_vkGetRayTracingShaderGroupHandlesKHR) &sharedStub;
+    vkGetRayTracingShaderGroupHandlesNV = cast(PFN_vkGetRayTracingShaderGroupHandlesNV) vkGetDeviceProcAddr(device, "vkGetRayTracingShaderGroupHandlesNV");
+    if (!vkGetRayTracingShaderGroupHandlesNV) vkGetRayTracingShaderGroupHandlesNV = cast(PFN_vkGetRayTracingShaderGroupHandlesNV) &sharedStub;
+    vkGetAccelerationStructureHandleNV = cast(PFN_vkGetAccelerationStructureHandleNV) vkGetDeviceProcAddr(device, "vkGetAccelerationStructureHandleNV");
+    if (!vkGetAccelerationStructureHandleNV) vkGetAccelerationStructureHandleNV = cast(PFN_vkGetAccelerationStructureHandleNV) &sharedStub;
+    vkCmdWriteAccelerationStructuresPropertiesNV = cast(PFN_vkCmdWriteAccelerationStructuresPropertiesNV) vkGetDeviceProcAddr(device, "vkCmdWriteAccelerationStructuresPropertiesNV");
+    if (!vkCmdWriteAccelerationStructuresPropertiesNV) vkCmdWriteAccelerationStructuresPropertiesNV = cast(PFN_vkCmdWriteAccelerationStructuresPropertiesNV) &sharedStub;
+    vkCompileDeferredNV = cast(PFN_vkCompileDeferredNV) vkGetDeviceProcAddr(device, "vkCompileDeferredNV");
+    if (!vkCompileDeferredNV) vkCompileDeferredNV = cast(PFN_vkCompileDeferredNV) &sharedStub;
+    vkGetMemoryHostPointerPropertiesEXT = cast(PFN_vkGetMemoryHostPointerPropertiesEXT) vkGetDeviceProcAddr(device, "vkGetMemoryHostPointerPropertiesEXT");
+    if (!vkGetMemoryHostPointerPropertiesEXT) vkGetMemoryHostPointerPropertiesEXT = cast(PFN_vkGetMemoryHostPointerPropertiesEXT) &sharedStub;
+    vkCmdWriteBufferMarkerAMD = cast(PFN_vkCmdWriteBufferMarkerAMD) vkGetDeviceProcAddr(device, "vkCmdWriteBufferMarkerAMD");
+    if (!vkCmdWriteBufferMarkerAMD) vkCmdWriteBufferMarkerAMD = cast(PFN_vkCmdWriteBufferMarkerAMD) &sharedStub;
+    vkCmdWriteBufferMarker2AMD = cast(PFN_vkCmdWriteBufferMarker2AMD) vkGetDeviceProcAddr(device, "vkCmdWriteBufferMarker2AMD");
+    if (!vkCmdWriteBufferMarker2AMD) vkCmdWriteBufferMarker2AMD = cast(PFN_vkCmdWriteBufferMarker2AMD) &sharedStub;
+    vkGetCalibratedTimestampsEXT = cast(PFN_vkGetCalibratedTimestampsEXT) vkGetDeviceProcAddr(device, "vkGetCalibratedTimestampsEXT");
+    if (!vkGetCalibratedTimestampsEXT) vkGetCalibratedTimestampsEXT = cast(PFN_vkGetCalibratedTimestampsEXT) &sharedStub;
+    vkCmdDrawMeshTasksNV = cast(PFN_vkCmdDrawMeshTasksNV) vkGetDeviceProcAddr(device, "vkCmdDrawMeshTasksNV");
+    if (!vkCmdDrawMeshTasksNV) vkCmdDrawMeshTasksNV = cast(PFN_vkCmdDrawMeshTasksNV) &sharedStub;
+    vkCmdDrawMeshTasksIndirectNV = cast(PFN_vkCmdDrawMeshTasksIndirectNV) vkGetDeviceProcAddr(device, "vkCmdDrawMeshTasksIndirectNV");
+    if (!vkCmdDrawMeshTasksIndirectNV) vkCmdDrawMeshTasksIndirectNV = cast(PFN_vkCmdDrawMeshTasksIndirectNV) &sharedStub;
+    vkCmdDrawMeshTasksIndirectCountNV = cast(PFN_vkCmdDrawMeshTasksIndirectCountNV) vkGetDeviceProcAddr(device, "vkCmdDrawMeshTasksIndirectCountNV");
+    if (!vkCmdDrawMeshTasksIndirectCountNV) vkCmdDrawMeshTasksIndirectCountNV = cast(PFN_vkCmdDrawMeshTasksIndirectCountNV) &sharedStub;
+    vkCmdSetExclusiveScissorEnableNV = cast(PFN_vkCmdSetExclusiveScissorEnableNV) vkGetDeviceProcAddr(device, "vkCmdSetExclusiveScissorEnableNV");
+    if (!vkCmdSetExclusiveScissorEnableNV) vkCmdSetExclusiveScissorEnableNV = cast(PFN_vkCmdSetExclusiveScissorEnableNV) &sharedStub;
+    vkCmdSetExclusiveScissorNV = cast(PFN_vkCmdSetExclusiveScissorNV) vkGetDeviceProcAddr(device, "vkCmdSetExclusiveScissorNV");
+    if (!vkCmdSetExclusiveScissorNV) vkCmdSetExclusiveScissorNV = cast(PFN_vkCmdSetExclusiveScissorNV) &sharedStub;
+    vkCmdSetCheckpointNV = cast(PFN_vkCmdSetCheckpointNV) vkGetDeviceProcAddr(device, "vkCmdSetCheckpointNV");
+    if (!vkCmdSetCheckpointNV) vkCmdSetCheckpointNV = cast(PFN_vkCmdSetCheckpointNV) &sharedStub;
+    vkGetQueueCheckpointDataNV = cast(PFN_vkGetQueueCheckpointDataNV) vkGetDeviceProcAddr(device, "vkGetQueueCheckpointDataNV");
+    if (!vkGetQueueCheckpointDataNV) vkGetQueueCheckpointDataNV = cast(PFN_vkGetQueueCheckpointDataNV) &sharedStub;
+    vkGetQueueCheckpointData2NV = cast(PFN_vkGetQueueCheckpointData2NV) vkGetDeviceProcAddr(device, "vkGetQueueCheckpointData2NV");
+    if (!vkGetQueueCheckpointData2NV) vkGetQueueCheckpointData2NV = cast(PFN_vkGetQueueCheckpointData2NV) &sharedStub;
+    vkSetSwapchainPresentTimingQueueSizeEXT = cast(PFN_vkSetSwapchainPresentTimingQueueSizeEXT) vkGetDeviceProcAddr(device, "vkSetSwapchainPresentTimingQueueSizeEXT");
+    if (!vkSetSwapchainPresentTimingQueueSizeEXT) vkSetSwapchainPresentTimingQueueSizeEXT = cast(PFN_vkSetSwapchainPresentTimingQueueSizeEXT) &sharedStub;
+    vkGetSwapchainTimingPropertiesEXT = cast(PFN_vkGetSwapchainTimingPropertiesEXT) vkGetDeviceProcAddr(device, "vkGetSwapchainTimingPropertiesEXT");
+    if (!vkGetSwapchainTimingPropertiesEXT) vkGetSwapchainTimingPropertiesEXT = cast(PFN_vkGetSwapchainTimingPropertiesEXT) &sharedStub;
+    vkGetSwapchainTimeDomainPropertiesEXT = cast(PFN_vkGetSwapchainTimeDomainPropertiesEXT) vkGetDeviceProcAddr(device, "vkGetSwapchainTimeDomainPropertiesEXT");
+    if (!vkGetSwapchainTimeDomainPropertiesEXT) vkGetSwapchainTimeDomainPropertiesEXT = cast(PFN_vkGetSwapchainTimeDomainPropertiesEXT) &sharedStub;
+    vkGetPastPresentationTimingEXT = cast(PFN_vkGetPastPresentationTimingEXT) vkGetDeviceProcAddr(device, "vkGetPastPresentationTimingEXT");
+    if (!vkGetPastPresentationTimingEXT) vkGetPastPresentationTimingEXT = cast(PFN_vkGetPastPresentationTimingEXT) &sharedStub;
+    vkInitializePerformanceApiINTEL = cast(PFN_vkInitializePerformanceApiINTEL) vkGetDeviceProcAddr(device, "vkInitializePerformanceApiINTEL");
+    if (!vkInitializePerformanceApiINTEL) vkInitializePerformanceApiINTEL = cast(PFN_vkInitializePerformanceApiINTEL) &sharedStub;
+    vkUninitializePerformanceApiINTEL = cast(PFN_vkUninitializePerformanceApiINTEL) vkGetDeviceProcAddr(device, "vkUninitializePerformanceApiINTEL");
+    if (!vkUninitializePerformanceApiINTEL) vkUninitializePerformanceApiINTEL = cast(PFN_vkUninitializePerformanceApiINTEL) &sharedStub;
+    vkCmdSetPerformanceMarkerINTEL = cast(PFN_vkCmdSetPerformanceMarkerINTEL) vkGetDeviceProcAddr(device, "vkCmdSetPerformanceMarkerINTEL");
+    if (!vkCmdSetPerformanceMarkerINTEL) vkCmdSetPerformanceMarkerINTEL = cast(PFN_vkCmdSetPerformanceMarkerINTEL) &sharedStub;
+    vkCmdSetPerformanceStreamMarkerINTEL = cast(PFN_vkCmdSetPerformanceStreamMarkerINTEL) vkGetDeviceProcAddr(device, "vkCmdSetPerformanceStreamMarkerINTEL");
+    if (!vkCmdSetPerformanceStreamMarkerINTEL) vkCmdSetPerformanceStreamMarkerINTEL = cast(PFN_vkCmdSetPerformanceStreamMarkerINTEL) &sharedStub;
+    vkCmdSetPerformanceOverrideINTEL = cast(PFN_vkCmdSetPerformanceOverrideINTEL) vkGetDeviceProcAddr(device, "vkCmdSetPerformanceOverrideINTEL");
+    if (!vkCmdSetPerformanceOverrideINTEL) vkCmdSetPerformanceOverrideINTEL = cast(PFN_vkCmdSetPerformanceOverrideINTEL) &sharedStub;
+    vkAcquirePerformanceConfigurationINTEL = cast(PFN_vkAcquirePerformanceConfigurationINTEL) vkGetDeviceProcAddr(device, "vkAcquirePerformanceConfigurationINTEL");
+    if (!vkAcquirePerformanceConfigurationINTEL) vkAcquirePerformanceConfigurationINTEL = cast(PFN_vkAcquirePerformanceConfigurationINTEL) &sharedStub;
+    vkReleasePerformanceConfigurationINTEL = cast(PFN_vkReleasePerformanceConfigurationINTEL) vkGetDeviceProcAddr(device, "vkReleasePerformanceConfigurationINTEL");
+    if (!vkReleasePerformanceConfigurationINTEL) vkReleasePerformanceConfigurationINTEL = cast(PFN_vkReleasePerformanceConfigurationINTEL) &sharedStub;
+    vkQueueSetPerformanceConfigurationINTEL = cast(PFN_vkQueueSetPerformanceConfigurationINTEL) vkGetDeviceProcAddr(device, "vkQueueSetPerformanceConfigurationINTEL");
+    if (!vkQueueSetPerformanceConfigurationINTEL) vkQueueSetPerformanceConfigurationINTEL = cast(PFN_vkQueueSetPerformanceConfigurationINTEL) &sharedStub;
+    vkGetPerformanceParameterINTEL = cast(PFN_vkGetPerformanceParameterINTEL) vkGetDeviceProcAddr(device, "vkGetPerformanceParameterINTEL");
+    if (!vkGetPerformanceParameterINTEL) vkGetPerformanceParameterINTEL = cast(PFN_vkGetPerformanceParameterINTEL) &sharedStub;
+    vkSetLocalDimmingAMD = cast(PFN_vkSetLocalDimmingAMD) vkGetDeviceProcAddr(device, "vkSetLocalDimmingAMD");
+    if (!vkSetLocalDimmingAMD) vkSetLocalDimmingAMD = cast(PFN_vkSetLocalDimmingAMD) &sharedStub;
+    vkGetBufferDeviceAddressEXT = cast(PFN_vkGetBufferDeviceAddressEXT) vkGetDeviceProcAddr(device, "vkGetBufferDeviceAddressEXT");
+    if (!vkGetBufferDeviceAddressEXT) vkGetBufferDeviceAddressEXT = cast(PFN_vkGetBufferDeviceAddressEXT) &sharedStub;
+    vkCmdSetLineStippleEXT = cast(PFN_vkCmdSetLineStippleEXT) vkGetDeviceProcAddr(device, "vkCmdSetLineStippleEXT");
+    if (!vkCmdSetLineStippleEXT) vkCmdSetLineStippleEXT = cast(PFN_vkCmdSetLineStippleEXT) &sharedStub;
+    vkResetQueryPoolEXT = cast(PFN_vkResetQueryPoolEXT) vkGetDeviceProcAddr(device, "vkResetQueryPoolEXT");
+    if (!vkResetQueryPoolEXT) vkResetQueryPoolEXT = cast(PFN_vkResetQueryPoolEXT) &sharedStub;
+    vkCmdSetCullModeEXT = cast(PFN_vkCmdSetCullModeEXT) vkGetDeviceProcAddr(device, "vkCmdSetCullModeEXT");
+    if (!vkCmdSetCullModeEXT) vkCmdSetCullModeEXT = cast(PFN_vkCmdSetCullModeEXT) &sharedStub;
+    vkCmdSetFrontFaceEXT = cast(PFN_vkCmdSetFrontFaceEXT) vkGetDeviceProcAddr(device, "vkCmdSetFrontFaceEXT");
+    if (!vkCmdSetFrontFaceEXT) vkCmdSetFrontFaceEXT = cast(PFN_vkCmdSetFrontFaceEXT) &sharedStub;
+    vkCmdSetPrimitiveTopologyEXT = cast(PFN_vkCmdSetPrimitiveTopologyEXT) vkGetDeviceProcAddr(device, "vkCmdSetPrimitiveTopologyEXT");
+    if (!vkCmdSetPrimitiveTopologyEXT) vkCmdSetPrimitiveTopologyEXT = cast(PFN_vkCmdSetPrimitiveTopologyEXT) &sharedStub;
+    vkCmdSetViewportWithCountEXT = cast(PFN_vkCmdSetViewportWithCountEXT) vkGetDeviceProcAddr(device, "vkCmdSetViewportWithCountEXT");
+    if (!vkCmdSetViewportWithCountEXT) vkCmdSetViewportWithCountEXT = cast(PFN_vkCmdSetViewportWithCountEXT) &sharedStub;
+    vkCmdSetScissorWithCountEXT = cast(PFN_vkCmdSetScissorWithCountEXT) vkGetDeviceProcAddr(device, "vkCmdSetScissorWithCountEXT");
+    if (!vkCmdSetScissorWithCountEXT) vkCmdSetScissorWithCountEXT = cast(PFN_vkCmdSetScissorWithCountEXT) &sharedStub;
+    vkCmdBindVertexBuffers2EXT = cast(PFN_vkCmdBindVertexBuffers2EXT) vkGetDeviceProcAddr(device, "vkCmdBindVertexBuffers2EXT");
+    if (!vkCmdBindVertexBuffers2EXT) vkCmdBindVertexBuffers2EXT = cast(PFN_vkCmdBindVertexBuffers2EXT) &sharedStub;
+    vkCmdSetDepthTestEnableEXT = cast(PFN_vkCmdSetDepthTestEnableEXT) vkGetDeviceProcAddr(device, "vkCmdSetDepthTestEnableEXT");
+    if (!vkCmdSetDepthTestEnableEXT) vkCmdSetDepthTestEnableEXT = cast(PFN_vkCmdSetDepthTestEnableEXT) &sharedStub;
+    vkCmdSetDepthWriteEnableEXT = cast(PFN_vkCmdSetDepthWriteEnableEXT) vkGetDeviceProcAddr(device, "vkCmdSetDepthWriteEnableEXT");
+    if (!vkCmdSetDepthWriteEnableEXT) vkCmdSetDepthWriteEnableEXT = cast(PFN_vkCmdSetDepthWriteEnableEXT) &sharedStub;
+    vkCmdSetDepthCompareOpEXT = cast(PFN_vkCmdSetDepthCompareOpEXT) vkGetDeviceProcAddr(device, "vkCmdSetDepthCompareOpEXT");
+    if (!vkCmdSetDepthCompareOpEXT) vkCmdSetDepthCompareOpEXT = cast(PFN_vkCmdSetDepthCompareOpEXT) &sharedStub;
+    vkCmdSetDepthBoundsTestEnableEXT = cast(PFN_vkCmdSetDepthBoundsTestEnableEXT) vkGetDeviceProcAddr(device, "vkCmdSetDepthBoundsTestEnableEXT");
+    if (!vkCmdSetDepthBoundsTestEnableEXT) vkCmdSetDepthBoundsTestEnableEXT = cast(PFN_vkCmdSetDepthBoundsTestEnableEXT) &sharedStub;
+    vkCmdSetStencilTestEnableEXT = cast(PFN_vkCmdSetStencilTestEnableEXT) vkGetDeviceProcAddr(device, "vkCmdSetStencilTestEnableEXT");
+    if (!vkCmdSetStencilTestEnableEXT) vkCmdSetStencilTestEnableEXT = cast(PFN_vkCmdSetStencilTestEnableEXT) &sharedStub;
+    vkCmdSetStencilOpEXT = cast(PFN_vkCmdSetStencilOpEXT) vkGetDeviceProcAddr(device, "vkCmdSetStencilOpEXT");
+    if (!vkCmdSetStencilOpEXT) vkCmdSetStencilOpEXT = cast(PFN_vkCmdSetStencilOpEXT) &sharedStub;
+    vkCopyMemoryToImageEXT = cast(PFN_vkCopyMemoryToImageEXT) vkGetDeviceProcAddr(device, "vkCopyMemoryToImageEXT");
+    if (!vkCopyMemoryToImageEXT) vkCopyMemoryToImageEXT = cast(PFN_vkCopyMemoryToImageEXT) &sharedStub;
+    vkCopyImageToMemoryEXT = cast(PFN_vkCopyImageToMemoryEXT) vkGetDeviceProcAddr(device, "vkCopyImageToMemoryEXT");
+    if (!vkCopyImageToMemoryEXT) vkCopyImageToMemoryEXT = cast(PFN_vkCopyImageToMemoryEXT) &sharedStub;
+    vkCopyImageToImageEXT = cast(PFN_vkCopyImageToImageEXT) vkGetDeviceProcAddr(device, "vkCopyImageToImageEXT");
+    if (!vkCopyImageToImageEXT) vkCopyImageToImageEXT = cast(PFN_vkCopyImageToImageEXT) &sharedStub;
+    vkTransitionImageLayoutEXT = cast(PFN_vkTransitionImageLayoutEXT) vkGetDeviceProcAddr(device, "vkTransitionImageLayoutEXT");
+    if (!vkTransitionImageLayoutEXT) vkTransitionImageLayoutEXT = cast(PFN_vkTransitionImageLayoutEXT) &sharedStub;
+    vkGetImageSubresourceLayout2EXT = cast(PFN_vkGetImageSubresourceLayout2EXT) vkGetDeviceProcAddr(device, "vkGetImageSubresourceLayout2EXT");
+    if (!vkGetImageSubresourceLayout2EXT) vkGetImageSubresourceLayout2EXT = cast(PFN_vkGetImageSubresourceLayout2EXT) &sharedStub;
+    vkReleaseSwapchainImagesEXT = cast(PFN_vkReleaseSwapchainImagesEXT) vkGetDeviceProcAddr(device, "vkReleaseSwapchainImagesEXT");
+    if (!vkReleaseSwapchainImagesEXT) vkReleaseSwapchainImagesEXT = cast(PFN_vkReleaseSwapchainImagesEXT) &sharedStub;
+    vkGetGeneratedCommandsMemoryRequirementsNV = cast(PFN_vkGetGeneratedCommandsMemoryRequirementsNV) vkGetDeviceProcAddr(device, "vkGetGeneratedCommandsMemoryRequirementsNV");
+    if (!vkGetGeneratedCommandsMemoryRequirementsNV) vkGetGeneratedCommandsMemoryRequirementsNV = cast(PFN_vkGetGeneratedCommandsMemoryRequirementsNV) &sharedStub;
+    vkCmdPreprocessGeneratedCommandsNV = cast(PFN_vkCmdPreprocessGeneratedCommandsNV) vkGetDeviceProcAddr(device, "vkCmdPreprocessGeneratedCommandsNV");
+    if (!vkCmdPreprocessGeneratedCommandsNV) vkCmdPreprocessGeneratedCommandsNV = cast(PFN_vkCmdPreprocessGeneratedCommandsNV) &sharedStub;
+    vkCmdExecuteGeneratedCommandsNV = cast(PFN_vkCmdExecuteGeneratedCommandsNV) vkGetDeviceProcAddr(device, "vkCmdExecuteGeneratedCommandsNV");
+    if (!vkCmdExecuteGeneratedCommandsNV) vkCmdExecuteGeneratedCommandsNV = cast(PFN_vkCmdExecuteGeneratedCommandsNV) &sharedStub;
+    vkCmdBindPipelineShaderGroupNV = cast(PFN_vkCmdBindPipelineShaderGroupNV) vkGetDeviceProcAddr(device, "vkCmdBindPipelineShaderGroupNV");
+    if (!vkCmdBindPipelineShaderGroupNV) vkCmdBindPipelineShaderGroupNV = cast(PFN_vkCmdBindPipelineShaderGroupNV) &sharedStub;
+    vkCreateIndirectCommandsLayoutNV = cast(PFN_vkCreateIndirectCommandsLayoutNV) vkGetDeviceProcAddr(device, "vkCreateIndirectCommandsLayoutNV");
+    if (!vkCreateIndirectCommandsLayoutNV) vkCreateIndirectCommandsLayoutNV = cast(PFN_vkCreateIndirectCommandsLayoutNV) &sharedStub;
+    vkDestroyIndirectCommandsLayoutNV = cast(PFN_vkDestroyIndirectCommandsLayoutNV) vkGetDeviceProcAddr(device, "vkDestroyIndirectCommandsLayoutNV");
+    if (!vkDestroyIndirectCommandsLayoutNV) vkDestroyIndirectCommandsLayoutNV = cast(PFN_vkDestroyIndirectCommandsLayoutNV) &sharedStub;
+    vkCmdSetDepthBias2EXT = cast(PFN_vkCmdSetDepthBias2EXT) vkGetDeviceProcAddr(device, "vkCmdSetDepthBias2EXT");
+    if (!vkCmdSetDepthBias2EXT) vkCmdSetDepthBias2EXT = cast(PFN_vkCmdSetDepthBias2EXT) &sharedStub;
+    vkCreatePrivateDataSlotEXT = cast(PFN_vkCreatePrivateDataSlotEXT) vkGetDeviceProcAddr(device, "vkCreatePrivateDataSlotEXT");
+    if (!vkCreatePrivateDataSlotEXT) vkCreatePrivateDataSlotEXT = cast(PFN_vkCreatePrivateDataSlotEXT) &sharedStub;
+    vkDestroyPrivateDataSlotEXT = cast(PFN_vkDestroyPrivateDataSlotEXT) vkGetDeviceProcAddr(device, "vkDestroyPrivateDataSlotEXT");
+    if (!vkDestroyPrivateDataSlotEXT) vkDestroyPrivateDataSlotEXT = cast(PFN_vkDestroyPrivateDataSlotEXT) &sharedStub;
+    vkSetPrivateDataEXT = cast(PFN_vkSetPrivateDataEXT) vkGetDeviceProcAddr(device, "vkSetPrivateDataEXT");
+    if (!vkSetPrivateDataEXT) vkSetPrivateDataEXT = cast(PFN_vkSetPrivateDataEXT) &sharedStub;
+    vkGetPrivateDataEXT = cast(PFN_vkGetPrivateDataEXT) vkGetDeviceProcAddr(device, "vkGetPrivateDataEXT");
+    if (!vkGetPrivateDataEXT) vkGetPrivateDataEXT = cast(PFN_vkGetPrivateDataEXT) &sharedStub;
+    vkCmdDispatchTileQCOM = cast(PFN_vkCmdDispatchTileQCOM) vkGetDeviceProcAddr(device, "vkCmdDispatchTileQCOM");
+    if (!vkCmdDispatchTileQCOM) vkCmdDispatchTileQCOM = cast(PFN_vkCmdDispatchTileQCOM) &sharedStub;
+    vkCmdBeginPerTileExecutionQCOM = cast(PFN_vkCmdBeginPerTileExecutionQCOM) vkGetDeviceProcAddr(device, "vkCmdBeginPerTileExecutionQCOM");
+    if (!vkCmdBeginPerTileExecutionQCOM) vkCmdBeginPerTileExecutionQCOM = cast(PFN_vkCmdBeginPerTileExecutionQCOM) &sharedStub;
+    vkCmdEndPerTileExecutionQCOM = cast(PFN_vkCmdEndPerTileExecutionQCOM) vkGetDeviceProcAddr(device, "vkCmdEndPerTileExecutionQCOM");
+    if (!vkCmdEndPerTileExecutionQCOM) vkCmdEndPerTileExecutionQCOM = cast(PFN_vkCmdEndPerTileExecutionQCOM) &sharedStub;
+    vkGetDescriptorSetLayoutSizeEXT = cast(PFN_vkGetDescriptorSetLayoutSizeEXT) vkGetDeviceProcAddr(device, "vkGetDescriptorSetLayoutSizeEXT");
+    if (!vkGetDescriptorSetLayoutSizeEXT) vkGetDescriptorSetLayoutSizeEXT = cast(PFN_vkGetDescriptorSetLayoutSizeEXT) &sharedStub;
+    vkGetDescriptorSetLayoutBindingOffsetEXT = cast(PFN_vkGetDescriptorSetLayoutBindingOffsetEXT) vkGetDeviceProcAddr(device, "vkGetDescriptorSetLayoutBindingOffsetEXT");
+    if (!vkGetDescriptorSetLayoutBindingOffsetEXT) vkGetDescriptorSetLayoutBindingOffsetEXT = cast(PFN_vkGetDescriptorSetLayoutBindingOffsetEXT) &sharedStub;
+    vkGetDescriptorEXT = cast(PFN_vkGetDescriptorEXT) vkGetDeviceProcAddr(device, "vkGetDescriptorEXT");
+    if (!vkGetDescriptorEXT) vkGetDescriptorEXT = cast(PFN_vkGetDescriptorEXT) &sharedStub;
+    vkCmdBindDescriptorBuffersEXT = cast(PFN_vkCmdBindDescriptorBuffersEXT) vkGetDeviceProcAddr(device, "vkCmdBindDescriptorBuffersEXT");
+    if (!vkCmdBindDescriptorBuffersEXT) vkCmdBindDescriptorBuffersEXT = cast(PFN_vkCmdBindDescriptorBuffersEXT) &sharedStub;
+    vkCmdSetDescriptorBufferOffsetsEXT = cast(PFN_vkCmdSetDescriptorBufferOffsetsEXT) vkGetDeviceProcAddr(device, "vkCmdSetDescriptorBufferOffsetsEXT");
+    if (!vkCmdSetDescriptorBufferOffsetsEXT) vkCmdSetDescriptorBufferOffsetsEXT = cast(PFN_vkCmdSetDescriptorBufferOffsetsEXT) &sharedStub;
+    vkCmdBindDescriptorBufferEmbeddedSamplersEXT = cast(PFN_vkCmdBindDescriptorBufferEmbeddedSamplersEXT) vkGetDeviceProcAddr(device, "vkCmdBindDescriptorBufferEmbeddedSamplersEXT");
+    if (!vkCmdBindDescriptorBufferEmbeddedSamplersEXT) vkCmdBindDescriptorBufferEmbeddedSamplersEXT = cast(PFN_vkCmdBindDescriptorBufferEmbeddedSamplersEXT) &sharedStub;
+    vkGetBufferOpaqueCaptureDescriptorDataEXT = cast(PFN_vkGetBufferOpaqueCaptureDescriptorDataEXT) vkGetDeviceProcAddr(device, "vkGetBufferOpaqueCaptureDescriptorDataEXT");
+    if (!vkGetBufferOpaqueCaptureDescriptorDataEXT) vkGetBufferOpaqueCaptureDescriptorDataEXT = cast(PFN_vkGetBufferOpaqueCaptureDescriptorDataEXT) &sharedStub;
+    vkGetImageOpaqueCaptureDescriptorDataEXT = cast(PFN_vkGetImageOpaqueCaptureDescriptorDataEXT) vkGetDeviceProcAddr(device, "vkGetImageOpaqueCaptureDescriptorDataEXT");
+    if (!vkGetImageOpaqueCaptureDescriptorDataEXT) vkGetImageOpaqueCaptureDescriptorDataEXT = cast(PFN_vkGetImageOpaqueCaptureDescriptorDataEXT) &sharedStub;
+    vkGetImageViewOpaqueCaptureDescriptorDataEXT = cast(PFN_vkGetImageViewOpaqueCaptureDescriptorDataEXT) vkGetDeviceProcAddr(device, "vkGetImageViewOpaqueCaptureDescriptorDataEXT");
+    if (!vkGetImageViewOpaqueCaptureDescriptorDataEXT) vkGetImageViewOpaqueCaptureDescriptorDataEXT = cast(PFN_vkGetImageViewOpaqueCaptureDescriptorDataEXT) &sharedStub;
+    vkGetSamplerOpaqueCaptureDescriptorDataEXT = cast(PFN_vkGetSamplerOpaqueCaptureDescriptorDataEXT) vkGetDeviceProcAddr(device, "vkGetSamplerOpaqueCaptureDescriptorDataEXT");
+    if (!vkGetSamplerOpaqueCaptureDescriptorDataEXT) vkGetSamplerOpaqueCaptureDescriptorDataEXT = cast(PFN_vkGetSamplerOpaqueCaptureDescriptorDataEXT) &sharedStub;
+    vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT = cast(PFN_vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT) vkGetDeviceProcAddr(device, "vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT");
+    if (!vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT) vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT = cast(PFN_vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT) &sharedStub;
+    vkCmdSetFragmentShadingRateEnumNV = cast(PFN_vkCmdSetFragmentShadingRateEnumNV) vkGetDeviceProcAddr(device, "vkCmdSetFragmentShadingRateEnumNV");
+    if (!vkCmdSetFragmentShadingRateEnumNV) vkCmdSetFragmentShadingRateEnumNV = cast(PFN_vkCmdSetFragmentShadingRateEnumNV) &sharedStub;
+    vkGetDeviceFaultInfoEXT = cast(PFN_vkGetDeviceFaultInfoEXT) vkGetDeviceProcAddr(device, "vkGetDeviceFaultInfoEXT");
+    if (!vkGetDeviceFaultInfoEXT) vkGetDeviceFaultInfoEXT = cast(PFN_vkGetDeviceFaultInfoEXT) &sharedStub;
+    vkCmdSetVertexInputEXT = cast(PFN_vkCmdSetVertexInputEXT) vkGetDeviceProcAddr(device, "vkCmdSetVertexInputEXT");
+    if (!vkCmdSetVertexInputEXT) vkCmdSetVertexInputEXT = cast(PFN_vkCmdSetVertexInputEXT) &sharedStub;
+    vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI = cast(PFN_vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI) vkGetDeviceProcAddr(device, "vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI");
+    if (!vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI) vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI = cast(PFN_vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI) &sharedStub;
+    vkCmdSubpassShadingHUAWEI = cast(PFN_vkCmdSubpassShadingHUAWEI) vkGetDeviceProcAddr(device, "vkCmdSubpassShadingHUAWEI");
+    if (!vkCmdSubpassShadingHUAWEI) vkCmdSubpassShadingHUAWEI = cast(PFN_vkCmdSubpassShadingHUAWEI) &sharedStub;
+    vkCmdBindInvocationMaskHUAWEI = cast(PFN_vkCmdBindInvocationMaskHUAWEI) vkGetDeviceProcAddr(device, "vkCmdBindInvocationMaskHUAWEI");
+    if (!vkCmdBindInvocationMaskHUAWEI) vkCmdBindInvocationMaskHUAWEI = cast(PFN_vkCmdBindInvocationMaskHUAWEI) &sharedStub;
+    vkGetMemoryRemoteAddressNV = cast(PFN_vkGetMemoryRemoteAddressNV) vkGetDeviceProcAddr(device, "vkGetMemoryRemoteAddressNV");
+    if (!vkGetMemoryRemoteAddressNV) vkGetMemoryRemoteAddressNV = cast(PFN_vkGetMemoryRemoteAddressNV) &sharedStub;
+    vkGetPipelinePropertiesEXT = cast(PFN_vkGetPipelinePropertiesEXT) vkGetDeviceProcAddr(device, "vkGetPipelinePropertiesEXT");
+    if (!vkGetPipelinePropertiesEXT) vkGetPipelinePropertiesEXT = cast(PFN_vkGetPipelinePropertiesEXT) &sharedStub;
+    vkCmdSetPatchControlPointsEXT = cast(PFN_vkCmdSetPatchControlPointsEXT) vkGetDeviceProcAddr(device, "vkCmdSetPatchControlPointsEXT");
+    if (!vkCmdSetPatchControlPointsEXT) vkCmdSetPatchControlPointsEXT = cast(PFN_vkCmdSetPatchControlPointsEXT) &sharedStub;
+    vkCmdSetRasterizerDiscardEnableEXT = cast(PFN_vkCmdSetRasterizerDiscardEnableEXT) vkGetDeviceProcAddr(device, "vkCmdSetRasterizerDiscardEnableEXT");
+    if (!vkCmdSetRasterizerDiscardEnableEXT) vkCmdSetRasterizerDiscardEnableEXT = cast(PFN_vkCmdSetRasterizerDiscardEnableEXT) &sharedStub;
+    vkCmdSetDepthBiasEnableEXT = cast(PFN_vkCmdSetDepthBiasEnableEXT) vkGetDeviceProcAddr(device, "vkCmdSetDepthBiasEnableEXT");
+    if (!vkCmdSetDepthBiasEnableEXT) vkCmdSetDepthBiasEnableEXT = cast(PFN_vkCmdSetDepthBiasEnableEXT) &sharedStub;
+    vkCmdSetLogicOpEXT = cast(PFN_vkCmdSetLogicOpEXT) vkGetDeviceProcAddr(device, "vkCmdSetLogicOpEXT");
+    if (!vkCmdSetLogicOpEXT) vkCmdSetLogicOpEXT = cast(PFN_vkCmdSetLogicOpEXT) &sharedStub;
+    vkCmdSetPrimitiveRestartEnableEXT = cast(PFN_vkCmdSetPrimitiveRestartEnableEXT) vkGetDeviceProcAddr(device, "vkCmdSetPrimitiveRestartEnableEXT");
+    if (!vkCmdSetPrimitiveRestartEnableEXT) vkCmdSetPrimitiveRestartEnableEXT = cast(PFN_vkCmdSetPrimitiveRestartEnableEXT) &sharedStub;
+    vkCmdSetColorWriteEnableEXT = cast(PFN_vkCmdSetColorWriteEnableEXT) vkGetDeviceProcAddr(device, "vkCmdSetColorWriteEnableEXT");
+    if (!vkCmdSetColorWriteEnableEXT) vkCmdSetColorWriteEnableEXT = cast(PFN_vkCmdSetColorWriteEnableEXT) &sharedStub;
+    vkCmdDrawMultiEXT = cast(PFN_vkCmdDrawMultiEXT) vkGetDeviceProcAddr(device, "vkCmdDrawMultiEXT");
+    if (!vkCmdDrawMultiEXT) vkCmdDrawMultiEXT = cast(PFN_vkCmdDrawMultiEXT) &sharedStub;
+    vkCmdDrawMultiIndexedEXT = cast(PFN_vkCmdDrawMultiIndexedEXT) vkGetDeviceProcAddr(device, "vkCmdDrawMultiIndexedEXT");
+    if (!vkCmdDrawMultiIndexedEXT) vkCmdDrawMultiIndexedEXT = cast(PFN_vkCmdDrawMultiIndexedEXT) &sharedStub;
+    vkCreateMicromapEXT = cast(PFN_vkCreateMicromapEXT) vkGetDeviceProcAddr(device, "vkCreateMicromapEXT");
+    if (!vkCreateMicromapEXT) vkCreateMicromapEXT = cast(PFN_vkCreateMicromapEXT) &sharedStub;
+    vkDestroyMicromapEXT = cast(PFN_vkDestroyMicromapEXT) vkGetDeviceProcAddr(device, "vkDestroyMicromapEXT");
+    if (!vkDestroyMicromapEXT) vkDestroyMicromapEXT = cast(PFN_vkDestroyMicromapEXT) &sharedStub;
+    vkCmdBuildMicromapsEXT = cast(PFN_vkCmdBuildMicromapsEXT) vkGetDeviceProcAddr(device, "vkCmdBuildMicromapsEXT");
+    if (!vkCmdBuildMicromapsEXT) vkCmdBuildMicromapsEXT = cast(PFN_vkCmdBuildMicromapsEXT) &sharedStub;
+    vkBuildMicromapsEXT = cast(PFN_vkBuildMicromapsEXT) vkGetDeviceProcAddr(device, "vkBuildMicromapsEXT");
+    if (!vkBuildMicromapsEXT) vkBuildMicromapsEXT = cast(PFN_vkBuildMicromapsEXT) &sharedStub;
+    vkCopyMicromapEXT = cast(PFN_vkCopyMicromapEXT) vkGetDeviceProcAddr(device, "vkCopyMicromapEXT");
+    if (!vkCopyMicromapEXT) vkCopyMicromapEXT = cast(PFN_vkCopyMicromapEXT) &sharedStub;
+    vkCopyMicromapToMemoryEXT = cast(PFN_vkCopyMicromapToMemoryEXT) vkGetDeviceProcAddr(device, "vkCopyMicromapToMemoryEXT");
+    if (!vkCopyMicromapToMemoryEXT) vkCopyMicromapToMemoryEXT = cast(PFN_vkCopyMicromapToMemoryEXT) &sharedStub;
+    vkCopyMemoryToMicromapEXT = cast(PFN_vkCopyMemoryToMicromapEXT) vkGetDeviceProcAddr(device, "vkCopyMemoryToMicromapEXT");
+    if (!vkCopyMemoryToMicromapEXT) vkCopyMemoryToMicromapEXT = cast(PFN_vkCopyMemoryToMicromapEXT) &sharedStub;
+    vkWriteMicromapsPropertiesEXT = cast(PFN_vkWriteMicromapsPropertiesEXT) vkGetDeviceProcAddr(device, "vkWriteMicromapsPropertiesEXT");
+    if (!vkWriteMicromapsPropertiesEXT) vkWriteMicromapsPropertiesEXT = cast(PFN_vkWriteMicromapsPropertiesEXT) &sharedStub;
+    vkCmdCopyMicromapEXT = cast(PFN_vkCmdCopyMicromapEXT) vkGetDeviceProcAddr(device, "vkCmdCopyMicromapEXT");
+    if (!vkCmdCopyMicromapEXT) vkCmdCopyMicromapEXT = cast(PFN_vkCmdCopyMicromapEXT) &sharedStub;
+    vkCmdCopyMicromapToMemoryEXT = cast(PFN_vkCmdCopyMicromapToMemoryEXT) vkGetDeviceProcAddr(device, "vkCmdCopyMicromapToMemoryEXT");
+    if (!vkCmdCopyMicromapToMemoryEXT) vkCmdCopyMicromapToMemoryEXT = cast(PFN_vkCmdCopyMicromapToMemoryEXT) &sharedStub;
+    vkCmdCopyMemoryToMicromapEXT = cast(PFN_vkCmdCopyMemoryToMicromapEXT) vkGetDeviceProcAddr(device, "vkCmdCopyMemoryToMicromapEXT");
+    if (!vkCmdCopyMemoryToMicromapEXT) vkCmdCopyMemoryToMicromapEXT = cast(PFN_vkCmdCopyMemoryToMicromapEXT) &sharedStub;
+    vkCmdWriteMicromapsPropertiesEXT = cast(PFN_vkCmdWriteMicromapsPropertiesEXT) vkGetDeviceProcAddr(device, "vkCmdWriteMicromapsPropertiesEXT");
+    if (!vkCmdWriteMicromapsPropertiesEXT) vkCmdWriteMicromapsPropertiesEXT = cast(PFN_vkCmdWriteMicromapsPropertiesEXT) &sharedStub;
+    vkGetDeviceMicromapCompatibilityEXT = cast(PFN_vkGetDeviceMicromapCompatibilityEXT) vkGetDeviceProcAddr(device, "vkGetDeviceMicromapCompatibilityEXT");
+    if (!vkGetDeviceMicromapCompatibilityEXT) vkGetDeviceMicromapCompatibilityEXT = cast(PFN_vkGetDeviceMicromapCompatibilityEXT) &sharedStub;
+    vkGetMicromapBuildSizesEXT = cast(PFN_vkGetMicromapBuildSizesEXT) vkGetDeviceProcAddr(device, "vkGetMicromapBuildSizesEXT");
+    if (!vkGetMicromapBuildSizesEXT) vkGetMicromapBuildSizesEXT = cast(PFN_vkGetMicromapBuildSizesEXT) &sharedStub;
+    vkCmdDrawClusterHUAWEI = cast(PFN_vkCmdDrawClusterHUAWEI) vkGetDeviceProcAddr(device, "vkCmdDrawClusterHUAWEI");
+    if (!vkCmdDrawClusterHUAWEI) vkCmdDrawClusterHUAWEI = cast(PFN_vkCmdDrawClusterHUAWEI) &sharedStub;
+    vkCmdDrawClusterIndirectHUAWEI = cast(PFN_vkCmdDrawClusterIndirectHUAWEI) vkGetDeviceProcAddr(device, "vkCmdDrawClusterIndirectHUAWEI");
+    if (!vkCmdDrawClusterIndirectHUAWEI) vkCmdDrawClusterIndirectHUAWEI = cast(PFN_vkCmdDrawClusterIndirectHUAWEI) &sharedStub;
+    vkSetDeviceMemoryPriorityEXT = cast(PFN_vkSetDeviceMemoryPriorityEXT) vkGetDeviceProcAddr(device, "vkSetDeviceMemoryPriorityEXT");
+    if (!vkSetDeviceMemoryPriorityEXT) vkSetDeviceMemoryPriorityEXT = cast(PFN_vkSetDeviceMemoryPriorityEXT) &sharedStub;
+    vkGetDescriptorSetLayoutHostMappingInfoVALVE = cast(PFN_vkGetDescriptorSetLayoutHostMappingInfoVALVE) vkGetDeviceProcAddr(device, "vkGetDescriptorSetLayoutHostMappingInfoVALVE");
+    if (!vkGetDescriptorSetLayoutHostMappingInfoVALVE) vkGetDescriptorSetLayoutHostMappingInfoVALVE = cast(PFN_vkGetDescriptorSetLayoutHostMappingInfoVALVE) &sharedStub;
+    vkGetDescriptorSetHostMappingVALVE = cast(PFN_vkGetDescriptorSetHostMappingVALVE) vkGetDeviceProcAddr(device, "vkGetDescriptorSetHostMappingVALVE");
+    if (!vkGetDescriptorSetHostMappingVALVE) vkGetDescriptorSetHostMappingVALVE = cast(PFN_vkGetDescriptorSetHostMappingVALVE) &sharedStub;
+    vkCmdCopyMemoryIndirectNV = cast(PFN_vkCmdCopyMemoryIndirectNV) vkGetDeviceProcAddr(device, "vkCmdCopyMemoryIndirectNV");
+    if (!vkCmdCopyMemoryIndirectNV) vkCmdCopyMemoryIndirectNV = cast(PFN_vkCmdCopyMemoryIndirectNV) &sharedStub;
+    vkCmdCopyMemoryToImageIndirectNV = cast(PFN_vkCmdCopyMemoryToImageIndirectNV) vkGetDeviceProcAddr(device, "vkCmdCopyMemoryToImageIndirectNV");
+    if (!vkCmdCopyMemoryToImageIndirectNV) vkCmdCopyMemoryToImageIndirectNV = cast(PFN_vkCmdCopyMemoryToImageIndirectNV) &sharedStub;
+    vkCmdDecompressMemoryNV = cast(PFN_vkCmdDecompressMemoryNV) vkGetDeviceProcAddr(device, "vkCmdDecompressMemoryNV");
+    if (!vkCmdDecompressMemoryNV) vkCmdDecompressMemoryNV = cast(PFN_vkCmdDecompressMemoryNV) &sharedStub;
+    vkCmdDecompressMemoryIndirectCountNV = cast(PFN_vkCmdDecompressMemoryIndirectCountNV) vkGetDeviceProcAddr(device, "vkCmdDecompressMemoryIndirectCountNV");
+    if (!vkCmdDecompressMemoryIndirectCountNV) vkCmdDecompressMemoryIndirectCountNV = cast(PFN_vkCmdDecompressMemoryIndirectCountNV) &sharedStub;
+    vkGetPipelineIndirectMemoryRequirementsNV = cast(PFN_vkGetPipelineIndirectMemoryRequirementsNV) vkGetDeviceProcAddr(device, "vkGetPipelineIndirectMemoryRequirementsNV");
+    if (!vkGetPipelineIndirectMemoryRequirementsNV) vkGetPipelineIndirectMemoryRequirementsNV = cast(PFN_vkGetPipelineIndirectMemoryRequirementsNV) &sharedStub;
+    vkCmdUpdatePipelineIndirectBufferNV = cast(PFN_vkCmdUpdatePipelineIndirectBufferNV) vkGetDeviceProcAddr(device, "vkCmdUpdatePipelineIndirectBufferNV");
+    if (!vkCmdUpdatePipelineIndirectBufferNV) vkCmdUpdatePipelineIndirectBufferNV = cast(PFN_vkCmdUpdatePipelineIndirectBufferNV) &sharedStub;
+    vkGetPipelineIndirectDeviceAddressNV = cast(PFN_vkGetPipelineIndirectDeviceAddressNV) vkGetDeviceProcAddr(device, "vkGetPipelineIndirectDeviceAddressNV");
+    if (!vkGetPipelineIndirectDeviceAddressNV) vkGetPipelineIndirectDeviceAddressNV = cast(PFN_vkGetPipelineIndirectDeviceAddressNV) &sharedStub;
+    vkCmdSetDepthClampEnableEXT = cast(PFN_vkCmdSetDepthClampEnableEXT) vkGetDeviceProcAddr(device, "vkCmdSetDepthClampEnableEXT");
+    if (!vkCmdSetDepthClampEnableEXT) vkCmdSetDepthClampEnableEXT = cast(PFN_vkCmdSetDepthClampEnableEXT) &sharedStub;
+    vkCmdSetPolygonModeEXT = cast(PFN_vkCmdSetPolygonModeEXT) vkGetDeviceProcAddr(device, "vkCmdSetPolygonModeEXT");
+    if (!vkCmdSetPolygonModeEXT) vkCmdSetPolygonModeEXT = cast(PFN_vkCmdSetPolygonModeEXT) &sharedStub;
+    vkCmdSetRasterizationSamplesEXT = cast(PFN_vkCmdSetRasterizationSamplesEXT) vkGetDeviceProcAddr(device, "vkCmdSetRasterizationSamplesEXT");
+    if (!vkCmdSetRasterizationSamplesEXT) vkCmdSetRasterizationSamplesEXT = cast(PFN_vkCmdSetRasterizationSamplesEXT) &sharedStub;
+    vkCmdSetSampleMaskEXT = cast(PFN_vkCmdSetSampleMaskEXT) vkGetDeviceProcAddr(device, "vkCmdSetSampleMaskEXT");
+    if (!vkCmdSetSampleMaskEXT) vkCmdSetSampleMaskEXT = cast(PFN_vkCmdSetSampleMaskEXT) &sharedStub;
+    vkCmdSetAlphaToCoverageEnableEXT = cast(PFN_vkCmdSetAlphaToCoverageEnableEXT) vkGetDeviceProcAddr(device, "vkCmdSetAlphaToCoverageEnableEXT");
+    if (!vkCmdSetAlphaToCoverageEnableEXT) vkCmdSetAlphaToCoverageEnableEXT = cast(PFN_vkCmdSetAlphaToCoverageEnableEXT) &sharedStub;
+    vkCmdSetAlphaToOneEnableEXT = cast(PFN_vkCmdSetAlphaToOneEnableEXT) vkGetDeviceProcAddr(device, "vkCmdSetAlphaToOneEnableEXT");
+    if (!vkCmdSetAlphaToOneEnableEXT) vkCmdSetAlphaToOneEnableEXT = cast(PFN_vkCmdSetAlphaToOneEnableEXT) &sharedStub;
+    vkCmdSetLogicOpEnableEXT = cast(PFN_vkCmdSetLogicOpEnableEXT) vkGetDeviceProcAddr(device, "vkCmdSetLogicOpEnableEXT");
+    if (!vkCmdSetLogicOpEnableEXT) vkCmdSetLogicOpEnableEXT = cast(PFN_vkCmdSetLogicOpEnableEXT) &sharedStub;
+    vkCmdSetColorBlendEnableEXT = cast(PFN_vkCmdSetColorBlendEnableEXT) vkGetDeviceProcAddr(device, "vkCmdSetColorBlendEnableEXT");
+    if (!vkCmdSetColorBlendEnableEXT) vkCmdSetColorBlendEnableEXT = cast(PFN_vkCmdSetColorBlendEnableEXT) &sharedStub;
+    vkCmdSetColorBlendEquationEXT = cast(PFN_vkCmdSetColorBlendEquationEXT) vkGetDeviceProcAddr(device, "vkCmdSetColorBlendEquationEXT");
+    if (!vkCmdSetColorBlendEquationEXT) vkCmdSetColorBlendEquationEXT = cast(PFN_vkCmdSetColorBlendEquationEXT) &sharedStub;
+    vkCmdSetColorWriteMaskEXT = cast(PFN_vkCmdSetColorWriteMaskEXT) vkGetDeviceProcAddr(device, "vkCmdSetColorWriteMaskEXT");
+    if (!vkCmdSetColorWriteMaskEXT) vkCmdSetColorWriteMaskEXT = cast(PFN_vkCmdSetColorWriteMaskEXT) &sharedStub;
+    vkCmdSetTessellationDomainOriginEXT = cast(PFN_vkCmdSetTessellationDomainOriginEXT) vkGetDeviceProcAddr(device, "vkCmdSetTessellationDomainOriginEXT");
+    if (!vkCmdSetTessellationDomainOriginEXT) vkCmdSetTessellationDomainOriginEXT = cast(PFN_vkCmdSetTessellationDomainOriginEXT) &sharedStub;
+    vkCmdSetRasterizationStreamEXT = cast(PFN_vkCmdSetRasterizationStreamEXT) vkGetDeviceProcAddr(device, "vkCmdSetRasterizationStreamEXT");
+    if (!vkCmdSetRasterizationStreamEXT) vkCmdSetRasterizationStreamEXT = cast(PFN_vkCmdSetRasterizationStreamEXT) &sharedStub;
+    vkCmdSetConservativeRasterizationModeEXT = cast(PFN_vkCmdSetConservativeRasterizationModeEXT) vkGetDeviceProcAddr(device, "vkCmdSetConservativeRasterizationModeEXT");
+    if (!vkCmdSetConservativeRasterizationModeEXT) vkCmdSetConservativeRasterizationModeEXT = cast(PFN_vkCmdSetConservativeRasterizationModeEXT) &sharedStub;
+    vkCmdSetExtraPrimitiveOverestimationSizeEXT = cast(PFN_vkCmdSetExtraPrimitiveOverestimationSizeEXT) vkGetDeviceProcAddr(device, "vkCmdSetExtraPrimitiveOverestimationSizeEXT");
+    if (!vkCmdSetExtraPrimitiveOverestimationSizeEXT) vkCmdSetExtraPrimitiveOverestimationSizeEXT = cast(PFN_vkCmdSetExtraPrimitiveOverestimationSizeEXT) &sharedStub;
+    vkCmdSetDepthClipEnableEXT = cast(PFN_vkCmdSetDepthClipEnableEXT) vkGetDeviceProcAddr(device, "vkCmdSetDepthClipEnableEXT");
+    if (!vkCmdSetDepthClipEnableEXT) vkCmdSetDepthClipEnableEXT = cast(PFN_vkCmdSetDepthClipEnableEXT) &sharedStub;
+    vkCmdSetSampleLocationsEnableEXT = cast(PFN_vkCmdSetSampleLocationsEnableEXT) vkGetDeviceProcAddr(device, "vkCmdSetSampleLocationsEnableEXT");
+    if (!vkCmdSetSampleLocationsEnableEXT) vkCmdSetSampleLocationsEnableEXT = cast(PFN_vkCmdSetSampleLocationsEnableEXT) &sharedStub;
+    vkCmdSetColorBlendAdvancedEXT = cast(PFN_vkCmdSetColorBlendAdvancedEXT) vkGetDeviceProcAddr(device, "vkCmdSetColorBlendAdvancedEXT");
+    if (!vkCmdSetColorBlendAdvancedEXT) vkCmdSetColorBlendAdvancedEXT = cast(PFN_vkCmdSetColorBlendAdvancedEXT) &sharedStub;
+    vkCmdSetProvokingVertexModeEXT = cast(PFN_vkCmdSetProvokingVertexModeEXT) vkGetDeviceProcAddr(device, "vkCmdSetProvokingVertexModeEXT");
+    if (!vkCmdSetProvokingVertexModeEXT) vkCmdSetProvokingVertexModeEXT = cast(PFN_vkCmdSetProvokingVertexModeEXT) &sharedStub;
+    vkCmdSetLineRasterizationModeEXT = cast(PFN_vkCmdSetLineRasterizationModeEXT) vkGetDeviceProcAddr(device, "vkCmdSetLineRasterizationModeEXT");
+    if (!vkCmdSetLineRasterizationModeEXT) vkCmdSetLineRasterizationModeEXT = cast(PFN_vkCmdSetLineRasterizationModeEXT) &sharedStub;
+    vkCmdSetLineStippleEnableEXT = cast(PFN_vkCmdSetLineStippleEnableEXT) vkGetDeviceProcAddr(device, "vkCmdSetLineStippleEnableEXT");
+    if (!vkCmdSetLineStippleEnableEXT) vkCmdSetLineStippleEnableEXT = cast(PFN_vkCmdSetLineStippleEnableEXT) &sharedStub;
+    vkCmdSetDepthClipNegativeOneToOneEXT = cast(PFN_vkCmdSetDepthClipNegativeOneToOneEXT) vkGetDeviceProcAddr(device, "vkCmdSetDepthClipNegativeOneToOneEXT");
+    if (!vkCmdSetDepthClipNegativeOneToOneEXT) vkCmdSetDepthClipNegativeOneToOneEXT = cast(PFN_vkCmdSetDepthClipNegativeOneToOneEXT) &sharedStub;
+    vkCmdSetViewportWScalingEnableNV = cast(PFN_vkCmdSetViewportWScalingEnableNV) vkGetDeviceProcAddr(device, "vkCmdSetViewportWScalingEnableNV");
+    if (!vkCmdSetViewportWScalingEnableNV) vkCmdSetViewportWScalingEnableNV = cast(PFN_vkCmdSetViewportWScalingEnableNV) &sharedStub;
+    vkCmdSetViewportSwizzleNV = cast(PFN_vkCmdSetViewportSwizzleNV) vkGetDeviceProcAddr(device, "vkCmdSetViewportSwizzleNV");
+    if (!vkCmdSetViewportSwizzleNV) vkCmdSetViewportSwizzleNV = cast(PFN_vkCmdSetViewportSwizzleNV) &sharedStub;
+    vkCmdSetCoverageToColorEnableNV = cast(PFN_vkCmdSetCoverageToColorEnableNV) vkGetDeviceProcAddr(device, "vkCmdSetCoverageToColorEnableNV");
+    if (!vkCmdSetCoverageToColorEnableNV) vkCmdSetCoverageToColorEnableNV = cast(PFN_vkCmdSetCoverageToColorEnableNV) &sharedStub;
+    vkCmdSetCoverageToColorLocationNV = cast(PFN_vkCmdSetCoverageToColorLocationNV) vkGetDeviceProcAddr(device, "vkCmdSetCoverageToColorLocationNV");
+    if (!vkCmdSetCoverageToColorLocationNV) vkCmdSetCoverageToColorLocationNV = cast(PFN_vkCmdSetCoverageToColorLocationNV) &sharedStub;
+    vkCmdSetCoverageModulationModeNV = cast(PFN_vkCmdSetCoverageModulationModeNV) vkGetDeviceProcAddr(device, "vkCmdSetCoverageModulationModeNV");
+    if (!vkCmdSetCoverageModulationModeNV) vkCmdSetCoverageModulationModeNV = cast(PFN_vkCmdSetCoverageModulationModeNV) &sharedStub;
+    vkCmdSetCoverageModulationTableEnableNV = cast(PFN_vkCmdSetCoverageModulationTableEnableNV) vkGetDeviceProcAddr(device, "vkCmdSetCoverageModulationTableEnableNV");
+    if (!vkCmdSetCoverageModulationTableEnableNV) vkCmdSetCoverageModulationTableEnableNV = cast(PFN_vkCmdSetCoverageModulationTableEnableNV) &sharedStub;
+    vkCmdSetCoverageModulationTableNV = cast(PFN_vkCmdSetCoverageModulationTableNV) vkGetDeviceProcAddr(device, "vkCmdSetCoverageModulationTableNV");
+    if (!vkCmdSetCoverageModulationTableNV) vkCmdSetCoverageModulationTableNV = cast(PFN_vkCmdSetCoverageModulationTableNV) &sharedStub;
+    vkCmdSetShadingRateImageEnableNV = cast(PFN_vkCmdSetShadingRateImageEnableNV) vkGetDeviceProcAddr(device, "vkCmdSetShadingRateImageEnableNV");
+    if (!vkCmdSetShadingRateImageEnableNV) vkCmdSetShadingRateImageEnableNV = cast(PFN_vkCmdSetShadingRateImageEnableNV) &sharedStub;
+    vkCmdSetRepresentativeFragmentTestEnableNV = cast(PFN_vkCmdSetRepresentativeFragmentTestEnableNV) vkGetDeviceProcAddr(device, "vkCmdSetRepresentativeFragmentTestEnableNV");
+    if (!vkCmdSetRepresentativeFragmentTestEnableNV) vkCmdSetRepresentativeFragmentTestEnableNV = cast(PFN_vkCmdSetRepresentativeFragmentTestEnableNV) &sharedStub;
+    vkCmdSetCoverageReductionModeNV = cast(PFN_vkCmdSetCoverageReductionModeNV) vkGetDeviceProcAddr(device, "vkCmdSetCoverageReductionModeNV");
+    if (!vkCmdSetCoverageReductionModeNV) vkCmdSetCoverageReductionModeNV = cast(PFN_vkCmdSetCoverageReductionModeNV) &sharedStub;
+    vkCreateTensorARM = cast(PFN_vkCreateTensorARM) vkGetDeviceProcAddr(device, "vkCreateTensorARM");
+    if (!vkCreateTensorARM) vkCreateTensorARM = cast(PFN_vkCreateTensorARM) &sharedStub;
+    vkDestroyTensorARM = cast(PFN_vkDestroyTensorARM) vkGetDeviceProcAddr(device, "vkDestroyTensorARM");
+    if (!vkDestroyTensorARM) vkDestroyTensorARM = cast(PFN_vkDestroyTensorARM) &sharedStub;
+    vkCreateTensorViewARM = cast(PFN_vkCreateTensorViewARM) vkGetDeviceProcAddr(device, "vkCreateTensorViewARM");
+    if (!vkCreateTensorViewARM) vkCreateTensorViewARM = cast(PFN_vkCreateTensorViewARM) &sharedStub;
+    vkDestroyTensorViewARM = cast(PFN_vkDestroyTensorViewARM) vkGetDeviceProcAddr(device, "vkDestroyTensorViewARM");
+    if (!vkDestroyTensorViewARM) vkDestroyTensorViewARM = cast(PFN_vkDestroyTensorViewARM) &sharedStub;
+    vkGetTensorMemoryRequirementsARM = cast(PFN_vkGetTensorMemoryRequirementsARM) vkGetDeviceProcAddr(device, "vkGetTensorMemoryRequirementsARM");
+    if (!vkGetTensorMemoryRequirementsARM) vkGetTensorMemoryRequirementsARM = cast(PFN_vkGetTensorMemoryRequirementsARM) &sharedStub;
+    vkBindTensorMemoryARM = cast(PFN_vkBindTensorMemoryARM) vkGetDeviceProcAddr(device, "vkBindTensorMemoryARM");
+    if (!vkBindTensorMemoryARM) vkBindTensorMemoryARM = cast(PFN_vkBindTensorMemoryARM) &sharedStub;
+    vkGetDeviceTensorMemoryRequirementsARM = cast(PFN_vkGetDeviceTensorMemoryRequirementsARM) vkGetDeviceProcAddr(device, "vkGetDeviceTensorMemoryRequirementsARM");
+    if (!vkGetDeviceTensorMemoryRequirementsARM) vkGetDeviceTensorMemoryRequirementsARM = cast(PFN_vkGetDeviceTensorMemoryRequirementsARM) &sharedStub;
+    vkCmdCopyTensorARM = cast(PFN_vkCmdCopyTensorARM) vkGetDeviceProcAddr(device, "vkCmdCopyTensorARM");
+    if (!vkCmdCopyTensorARM) vkCmdCopyTensorARM = cast(PFN_vkCmdCopyTensorARM) &sharedStub;
+    vkGetTensorOpaqueCaptureDescriptorDataARM = cast(PFN_vkGetTensorOpaqueCaptureDescriptorDataARM) vkGetDeviceProcAddr(device, "vkGetTensorOpaqueCaptureDescriptorDataARM");
+    if (!vkGetTensorOpaqueCaptureDescriptorDataARM) vkGetTensorOpaqueCaptureDescriptorDataARM = cast(PFN_vkGetTensorOpaqueCaptureDescriptorDataARM) &sharedStub;
+    vkGetTensorViewOpaqueCaptureDescriptorDataARM = cast(PFN_vkGetTensorViewOpaqueCaptureDescriptorDataARM) vkGetDeviceProcAddr(device, "vkGetTensorViewOpaqueCaptureDescriptorDataARM");
+    if (!vkGetTensorViewOpaqueCaptureDescriptorDataARM) vkGetTensorViewOpaqueCaptureDescriptorDataARM = cast(PFN_vkGetTensorViewOpaqueCaptureDescriptorDataARM) &sharedStub;
+    vkGetShaderModuleIdentifierEXT = cast(PFN_vkGetShaderModuleIdentifierEXT) vkGetDeviceProcAddr(device, "vkGetShaderModuleIdentifierEXT");
+    if (!vkGetShaderModuleIdentifierEXT) vkGetShaderModuleIdentifierEXT = cast(PFN_vkGetShaderModuleIdentifierEXT) &sharedStub;
+    vkGetShaderModuleCreateInfoIdentifierEXT = cast(PFN_vkGetShaderModuleCreateInfoIdentifierEXT) vkGetDeviceProcAddr(device, "vkGetShaderModuleCreateInfoIdentifierEXT");
+    if (!vkGetShaderModuleCreateInfoIdentifierEXT) vkGetShaderModuleCreateInfoIdentifierEXT = cast(PFN_vkGetShaderModuleCreateInfoIdentifierEXT) &sharedStub;
+    vkCreateOpticalFlowSessionNV = cast(PFN_vkCreateOpticalFlowSessionNV) vkGetDeviceProcAddr(device, "vkCreateOpticalFlowSessionNV");
+    if (!vkCreateOpticalFlowSessionNV) vkCreateOpticalFlowSessionNV = cast(PFN_vkCreateOpticalFlowSessionNV) &sharedStub;
+    vkDestroyOpticalFlowSessionNV = cast(PFN_vkDestroyOpticalFlowSessionNV) vkGetDeviceProcAddr(device, "vkDestroyOpticalFlowSessionNV");
+    if (!vkDestroyOpticalFlowSessionNV) vkDestroyOpticalFlowSessionNV = cast(PFN_vkDestroyOpticalFlowSessionNV) &sharedStub;
+    vkBindOpticalFlowSessionImageNV = cast(PFN_vkBindOpticalFlowSessionImageNV) vkGetDeviceProcAddr(device, "vkBindOpticalFlowSessionImageNV");
+    if (!vkBindOpticalFlowSessionImageNV) vkBindOpticalFlowSessionImageNV = cast(PFN_vkBindOpticalFlowSessionImageNV) &sharedStub;
+    vkCmdOpticalFlowExecuteNV = cast(PFN_vkCmdOpticalFlowExecuteNV) vkGetDeviceProcAddr(device, "vkCmdOpticalFlowExecuteNV");
+    if (!vkCmdOpticalFlowExecuteNV) vkCmdOpticalFlowExecuteNV = cast(PFN_vkCmdOpticalFlowExecuteNV) &sharedStub;
+    vkAntiLagUpdateAMD = cast(PFN_vkAntiLagUpdateAMD) vkGetDeviceProcAddr(device, "vkAntiLagUpdateAMD");
+    if (!vkAntiLagUpdateAMD) vkAntiLagUpdateAMD = cast(PFN_vkAntiLagUpdateAMD) &sharedStub;
+    vkCreateShadersEXT = cast(PFN_vkCreateShadersEXT) vkGetDeviceProcAddr(device, "vkCreateShadersEXT");
+    if (!vkCreateShadersEXT) vkCreateShadersEXT = cast(PFN_vkCreateShadersEXT) &sharedStub;
+    vkDestroyShaderEXT = cast(PFN_vkDestroyShaderEXT) vkGetDeviceProcAddr(device, "vkDestroyShaderEXT");
+    if (!vkDestroyShaderEXT) vkDestroyShaderEXT = cast(PFN_vkDestroyShaderEXT) &sharedStub;
+    vkGetShaderBinaryDataEXT = cast(PFN_vkGetShaderBinaryDataEXT) vkGetDeviceProcAddr(device, "vkGetShaderBinaryDataEXT");
+    if (!vkGetShaderBinaryDataEXT) vkGetShaderBinaryDataEXT = cast(PFN_vkGetShaderBinaryDataEXT) &sharedStub;
+    vkCmdBindShadersEXT = cast(PFN_vkCmdBindShadersEXT) vkGetDeviceProcAddr(device, "vkCmdBindShadersEXT");
+    if (!vkCmdBindShadersEXT) vkCmdBindShadersEXT = cast(PFN_vkCmdBindShadersEXT) &sharedStub;
+    vkCmdSetDepthClampRangeEXT = cast(PFN_vkCmdSetDepthClampRangeEXT) vkGetDeviceProcAddr(device, "vkCmdSetDepthClampRangeEXT");
+    if (!vkCmdSetDepthClampRangeEXT) vkCmdSetDepthClampRangeEXT = cast(PFN_vkCmdSetDepthClampRangeEXT) &sharedStub;
+    vkGetFramebufferTilePropertiesQCOM = cast(PFN_vkGetFramebufferTilePropertiesQCOM) vkGetDeviceProcAddr(device, "vkGetFramebufferTilePropertiesQCOM");
+    if (!vkGetFramebufferTilePropertiesQCOM) vkGetFramebufferTilePropertiesQCOM = cast(PFN_vkGetFramebufferTilePropertiesQCOM) &sharedStub;
+    vkGetDynamicRenderingTilePropertiesQCOM = cast(PFN_vkGetDynamicRenderingTilePropertiesQCOM) vkGetDeviceProcAddr(device, "vkGetDynamicRenderingTilePropertiesQCOM");
+    if (!vkGetDynamicRenderingTilePropertiesQCOM) vkGetDynamicRenderingTilePropertiesQCOM = cast(PFN_vkGetDynamicRenderingTilePropertiesQCOM) &sharedStub;
+    vkConvertCooperativeVectorMatrixNV = cast(PFN_vkConvertCooperativeVectorMatrixNV) vkGetDeviceProcAddr(device, "vkConvertCooperativeVectorMatrixNV");
+    if (!vkConvertCooperativeVectorMatrixNV) vkConvertCooperativeVectorMatrixNV = cast(PFN_vkConvertCooperativeVectorMatrixNV) &sharedStub;
+    vkCmdConvertCooperativeVectorMatrixNV = cast(PFN_vkCmdConvertCooperativeVectorMatrixNV) vkGetDeviceProcAddr(device, "vkCmdConvertCooperativeVectorMatrixNV");
+    if (!vkCmdConvertCooperativeVectorMatrixNV) vkCmdConvertCooperativeVectorMatrixNV = cast(PFN_vkCmdConvertCooperativeVectorMatrixNV) &sharedStub;
+    vkSetLatencySleepModeNV = cast(PFN_vkSetLatencySleepModeNV) vkGetDeviceProcAddr(device, "vkSetLatencySleepModeNV");
+    if (!vkSetLatencySleepModeNV) vkSetLatencySleepModeNV = cast(PFN_vkSetLatencySleepModeNV) &sharedStub;
+    vkLatencySleepNV = cast(PFN_vkLatencySleepNV) vkGetDeviceProcAddr(device, "vkLatencySleepNV");
+    if (!vkLatencySleepNV) vkLatencySleepNV = cast(PFN_vkLatencySleepNV) &sharedStub;
+    vkSetLatencyMarkerNV = cast(PFN_vkSetLatencyMarkerNV) vkGetDeviceProcAddr(device, "vkSetLatencyMarkerNV");
+    if (!vkSetLatencyMarkerNV) vkSetLatencyMarkerNV = cast(PFN_vkSetLatencyMarkerNV) &sharedStub;
+    vkGetLatencyTimingsNV = cast(PFN_vkGetLatencyTimingsNV) vkGetDeviceProcAddr(device, "vkGetLatencyTimingsNV");
+    if (!vkGetLatencyTimingsNV) vkGetLatencyTimingsNV = cast(PFN_vkGetLatencyTimingsNV) &sharedStub;
+    vkQueueNotifyOutOfBandNV = cast(PFN_vkQueueNotifyOutOfBandNV) vkGetDeviceProcAddr(device, "vkQueueNotifyOutOfBandNV");
+    if (!vkQueueNotifyOutOfBandNV) vkQueueNotifyOutOfBandNV = cast(PFN_vkQueueNotifyOutOfBandNV) &sharedStub;
+    vkCreateDataGraphPipelinesARM = cast(PFN_vkCreateDataGraphPipelinesARM) vkGetDeviceProcAddr(device, "vkCreateDataGraphPipelinesARM");
+    if (!vkCreateDataGraphPipelinesARM) vkCreateDataGraphPipelinesARM = cast(PFN_vkCreateDataGraphPipelinesARM) &sharedStub;
+    vkCreateDataGraphPipelineSessionARM = cast(PFN_vkCreateDataGraphPipelineSessionARM) vkGetDeviceProcAddr(device, "vkCreateDataGraphPipelineSessionARM");
+    if (!vkCreateDataGraphPipelineSessionARM) vkCreateDataGraphPipelineSessionARM = cast(PFN_vkCreateDataGraphPipelineSessionARM) &sharedStub;
+    vkGetDataGraphPipelineSessionBindPointRequirementsARM = cast(PFN_vkGetDataGraphPipelineSessionBindPointRequirementsARM) vkGetDeviceProcAddr(device, "vkGetDataGraphPipelineSessionBindPointRequirementsARM");
+    if (!vkGetDataGraphPipelineSessionBindPointRequirementsARM) vkGetDataGraphPipelineSessionBindPointRequirementsARM = cast(PFN_vkGetDataGraphPipelineSessionBindPointRequirementsARM) &sharedStub;
+    vkGetDataGraphPipelineSessionMemoryRequirementsARM = cast(PFN_vkGetDataGraphPipelineSessionMemoryRequirementsARM) vkGetDeviceProcAddr(device, "vkGetDataGraphPipelineSessionMemoryRequirementsARM");
+    if (!vkGetDataGraphPipelineSessionMemoryRequirementsARM) vkGetDataGraphPipelineSessionMemoryRequirementsARM = cast(PFN_vkGetDataGraphPipelineSessionMemoryRequirementsARM) &sharedStub;
+    vkBindDataGraphPipelineSessionMemoryARM = cast(PFN_vkBindDataGraphPipelineSessionMemoryARM) vkGetDeviceProcAddr(device, "vkBindDataGraphPipelineSessionMemoryARM");
+    if (!vkBindDataGraphPipelineSessionMemoryARM) vkBindDataGraphPipelineSessionMemoryARM = cast(PFN_vkBindDataGraphPipelineSessionMemoryARM) &sharedStub;
+    vkDestroyDataGraphPipelineSessionARM = cast(PFN_vkDestroyDataGraphPipelineSessionARM) vkGetDeviceProcAddr(device, "vkDestroyDataGraphPipelineSessionARM");
+    if (!vkDestroyDataGraphPipelineSessionARM) vkDestroyDataGraphPipelineSessionARM = cast(PFN_vkDestroyDataGraphPipelineSessionARM) &sharedStub;
+    vkCmdDispatchDataGraphARM = cast(PFN_vkCmdDispatchDataGraphARM) vkGetDeviceProcAddr(device, "vkCmdDispatchDataGraphARM");
+    if (!vkCmdDispatchDataGraphARM) vkCmdDispatchDataGraphARM = cast(PFN_vkCmdDispatchDataGraphARM) &sharedStub;
+    vkGetDataGraphPipelineAvailablePropertiesARM = cast(PFN_vkGetDataGraphPipelineAvailablePropertiesARM) vkGetDeviceProcAddr(device, "vkGetDataGraphPipelineAvailablePropertiesARM");
+    if (!vkGetDataGraphPipelineAvailablePropertiesARM) vkGetDataGraphPipelineAvailablePropertiesARM = cast(PFN_vkGetDataGraphPipelineAvailablePropertiesARM) &sharedStub;
+    vkGetDataGraphPipelinePropertiesARM = cast(PFN_vkGetDataGraphPipelinePropertiesARM) vkGetDeviceProcAddr(device, "vkGetDataGraphPipelinePropertiesARM");
+    if (!vkGetDataGraphPipelinePropertiesARM) vkGetDataGraphPipelinePropertiesARM = cast(PFN_vkGetDataGraphPipelinePropertiesARM) &sharedStub;
+    vkCmdSetAttachmentFeedbackLoopEnableEXT = cast(PFN_vkCmdSetAttachmentFeedbackLoopEnableEXT) vkGetDeviceProcAddr(device, "vkCmdSetAttachmentFeedbackLoopEnableEXT");
+    if (!vkCmdSetAttachmentFeedbackLoopEnableEXT) vkCmdSetAttachmentFeedbackLoopEnableEXT = cast(PFN_vkCmdSetAttachmentFeedbackLoopEnableEXT) &sharedStub;
+    vkCmdBindTileMemoryQCOM = cast(PFN_vkCmdBindTileMemoryQCOM) vkGetDeviceProcAddr(device, "vkCmdBindTileMemoryQCOM");
+    if (!vkCmdBindTileMemoryQCOM) vkCmdBindTileMemoryQCOM = cast(PFN_vkCmdBindTileMemoryQCOM) &sharedStub;
+    vkCmdDecompressMemoryEXT = cast(PFN_vkCmdDecompressMemoryEXT) vkGetDeviceProcAddr(device, "vkCmdDecompressMemoryEXT");
+    if (!vkCmdDecompressMemoryEXT) vkCmdDecompressMemoryEXT = cast(PFN_vkCmdDecompressMemoryEXT) &sharedStub;
+    vkCmdDecompressMemoryIndirectCountEXT = cast(PFN_vkCmdDecompressMemoryIndirectCountEXT) vkGetDeviceProcAddr(device, "vkCmdDecompressMemoryIndirectCountEXT");
+    if (!vkCmdDecompressMemoryIndirectCountEXT) vkCmdDecompressMemoryIndirectCountEXT = cast(PFN_vkCmdDecompressMemoryIndirectCountEXT) &sharedStub;
+    vkCreateExternalComputeQueueNV = cast(PFN_vkCreateExternalComputeQueueNV) vkGetDeviceProcAddr(device, "vkCreateExternalComputeQueueNV");
+    if (!vkCreateExternalComputeQueueNV) vkCreateExternalComputeQueueNV = cast(PFN_vkCreateExternalComputeQueueNV) &sharedStub;
+    vkDestroyExternalComputeQueueNV = cast(PFN_vkDestroyExternalComputeQueueNV) vkGetDeviceProcAddr(device, "vkDestroyExternalComputeQueueNV");
+    if (!vkDestroyExternalComputeQueueNV) vkDestroyExternalComputeQueueNV = cast(PFN_vkDestroyExternalComputeQueueNV) &sharedStub;
+    vkGetClusterAccelerationStructureBuildSizesNV = cast(PFN_vkGetClusterAccelerationStructureBuildSizesNV) vkGetDeviceProcAddr(device, "vkGetClusterAccelerationStructureBuildSizesNV");
+    if (!vkGetClusterAccelerationStructureBuildSizesNV) vkGetClusterAccelerationStructureBuildSizesNV = cast(PFN_vkGetClusterAccelerationStructureBuildSizesNV) &sharedStub;
+    vkCmdBuildClusterAccelerationStructureIndirectNV = cast(PFN_vkCmdBuildClusterAccelerationStructureIndirectNV) vkGetDeviceProcAddr(device, "vkCmdBuildClusterAccelerationStructureIndirectNV");
+    if (!vkCmdBuildClusterAccelerationStructureIndirectNV) vkCmdBuildClusterAccelerationStructureIndirectNV = cast(PFN_vkCmdBuildClusterAccelerationStructureIndirectNV) &sharedStub;
+    vkGetPartitionedAccelerationStructuresBuildSizesNV = cast(PFN_vkGetPartitionedAccelerationStructuresBuildSizesNV) vkGetDeviceProcAddr(device, "vkGetPartitionedAccelerationStructuresBuildSizesNV");
+    if (!vkGetPartitionedAccelerationStructuresBuildSizesNV) vkGetPartitionedAccelerationStructuresBuildSizesNV = cast(PFN_vkGetPartitionedAccelerationStructuresBuildSizesNV) &sharedStub;
+    vkCmdBuildPartitionedAccelerationStructuresNV = cast(PFN_vkCmdBuildPartitionedAccelerationStructuresNV) vkGetDeviceProcAddr(device, "vkCmdBuildPartitionedAccelerationStructuresNV");
+    if (!vkCmdBuildPartitionedAccelerationStructuresNV) vkCmdBuildPartitionedAccelerationStructuresNV = cast(PFN_vkCmdBuildPartitionedAccelerationStructuresNV) &sharedStub;
+    vkGetGeneratedCommandsMemoryRequirementsEXT = cast(PFN_vkGetGeneratedCommandsMemoryRequirementsEXT) vkGetDeviceProcAddr(device, "vkGetGeneratedCommandsMemoryRequirementsEXT");
+    if (!vkGetGeneratedCommandsMemoryRequirementsEXT) vkGetGeneratedCommandsMemoryRequirementsEXT = cast(PFN_vkGetGeneratedCommandsMemoryRequirementsEXT) &sharedStub;
+    vkCmdPreprocessGeneratedCommandsEXT = cast(PFN_vkCmdPreprocessGeneratedCommandsEXT) vkGetDeviceProcAddr(device, "vkCmdPreprocessGeneratedCommandsEXT");
+    if (!vkCmdPreprocessGeneratedCommandsEXT) vkCmdPreprocessGeneratedCommandsEXT = cast(PFN_vkCmdPreprocessGeneratedCommandsEXT) &sharedStub;
+    vkCmdExecuteGeneratedCommandsEXT = cast(PFN_vkCmdExecuteGeneratedCommandsEXT) vkGetDeviceProcAddr(device, "vkCmdExecuteGeneratedCommandsEXT");
+    if (!vkCmdExecuteGeneratedCommandsEXT) vkCmdExecuteGeneratedCommandsEXT = cast(PFN_vkCmdExecuteGeneratedCommandsEXT) &sharedStub;
+    vkCreateIndirectCommandsLayoutEXT = cast(PFN_vkCreateIndirectCommandsLayoutEXT) vkGetDeviceProcAddr(device, "vkCreateIndirectCommandsLayoutEXT");
+    if (!vkCreateIndirectCommandsLayoutEXT) vkCreateIndirectCommandsLayoutEXT = cast(PFN_vkCreateIndirectCommandsLayoutEXT) &sharedStub;
+    vkDestroyIndirectCommandsLayoutEXT = cast(PFN_vkDestroyIndirectCommandsLayoutEXT) vkGetDeviceProcAddr(device, "vkDestroyIndirectCommandsLayoutEXT");
+    if (!vkDestroyIndirectCommandsLayoutEXT) vkDestroyIndirectCommandsLayoutEXT = cast(PFN_vkDestroyIndirectCommandsLayoutEXT) &sharedStub;
+    vkCreateIndirectExecutionSetEXT = cast(PFN_vkCreateIndirectExecutionSetEXT) vkGetDeviceProcAddr(device, "vkCreateIndirectExecutionSetEXT");
+    if (!vkCreateIndirectExecutionSetEXT) vkCreateIndirectExecutionSetEXT = cast(PFN_vkCreateIndirectExecutionSetEXT) &sharedStub;
+    vkDestroyIndirectExecutionSetEXT = cast(PFN_vkDestroyIndirectExecutionSetEXT) vkGetDeviceProcAddr(device, "vkDestroyIndirectExecutionSetEXT");
+    if (!vkDestroyIndirectExecutionSetEXT) vkDestroyIndirectExecutionSetEXT = cast(PFN_vkDestroyIndirectExecutionSetEXT) &sharedStub;
+    vkUpdateIndirectExecutionSetPipelineEXT = cast(PFN_vkUpdateIndirectExecutionSetPipelineEXT) vkGetDeviceProcAddr(device, "vkUpdateIndirectExecutionSetPipelineEXT");
+    if (!vkUpdateIndirectExecutionSetPipelineEXT) vkUpdateIndirectExecutionSetPipelineEXT = cast(PFN_vkUpdateIndirectExecutionSetPipelineEXT) &sharedStub;
+    vkUpdateIndirectExecutionSetShaderEXT = cast(PFN_vkUpdateIndirectExecutionSetShaderEXT) vkGetDeviceProcAddr(device, "vkUpdateIndirectExecutionSetShaderEXT");
+    if (!vkUpdateIndirectExecutionSetShaderEXT) vkUpdateIndirectExecutionSetShaderEXT = cast(PFN_vkUpdateIndirectExecutionSetShaderEXT) &sharedStub;
+    vkCmdEndRendering2EXT = cast(PFN_vkCmdEndRendering2EXT) vkGetDeviceProcAddr(device, "vkCmdEndRendering2EXT");
+    if (!vkCmdEndRendering2EXT) vkCmdEndRendering2EXT = cast(PFN_vkCmdEndRendering2EXT) &sharedStub;
+    vkCmdBeginCustomResolveEXT = cast(PFN_vkCmdBeginCustomResolveEXT) vkGetDeviceProcAddr(device, "vkCmdBeginCustomResolveEXT");
+    if (!vkCmdBeginCustomResolveEXT) vkCmdBeginCustomResolveEXT = cast(PFN_vkCmdBeginCustomResolveEXT) &sharedStub;
+    vkCmdSetComputeOccupancyPriorityNV = cast(PFN_vkCmdSetComputeOccupancyPriorityNV) vkGetDeviceProcAddr(device, "vkCmdSetComputeOccupancyPriorityNV");
+    if (!vkCmdSetComputeOccupancyPriorityNV) vkCmdSetComputeOccupancyPriorityNV = cast(PFN_vkCmdSetComputeOccupancyPriorityNV) &sharedStub;
+    vkCreateAccelerationStructureKHR = cast(PFN_vkCreateAccelerationStructureKHR) vkGetDeviceProcAddr(device, "vkCreateAccelerationStructureKHR");
+    if (!vkCreateAccelerationStructureKHR) vkCreateAccelerationStructureKHR = cast(PFN_vkCreateAccelerationStructureKHR) &sharedStub;
+    vkDestroyAccelerationStructureKHR = cast(PFN_vkDestroyAccelerationStructureKHR) vkGetDeviceProcAddr(device, "vkDestroyAccelerationStructureKHR");
+    if (!vkDestroyAccelerationStructureKHR) vkDestroyAccelerationStructureKHR = cast(PFN_vkDestroyAccelerationStructureKHR) &sharedStub;
+    vkCmdBuildAccelerationStructuresKHR = cast(PFN_vkCmdBuildAccelerationStructuresKHR) vkGetDeviceProcAddr(device, "vkCmdBuildAccelerationStructuresKHR");
+    if (!vkCmdBuildAccelerationStructuresKHR) vkCmdBuildAccelerationStructuresKHR = cast(PFN_vkCmdBuildAccelerationStructuresKHR) &sharedStub;
+    vkCmdBuildAccelerationStructuresIndirectKHR = cast(PFN_vkCmdBuildAccelerationStructuresIndirectKHR) vkGetDeviceProcAddr(device, "vkCmdBuildAccelerationStructuresIndirectKHR");
+    if (!vkCmdBuildAccelerationStructuresIndirectKHR) vkCmdBuildAccelerationStructuresIndirectKHR = cast(PFN_vkCmdBuildAccelerationStructuresIndirectKHR) &sharedStub;
+    vkBuildAccelerationStructuresKHR = cast(PFN_vkBuildAccelerationStructuresKHR) vkGetDeviceProcAddr(device, "vkBuildAccelerationStructuresKHR");
+    if (!vkBuildAccelerationStructuresKHR) vkBuildAccelerationStructuresKHR = cast(PFN_vkBuildAccelerationStructuresKHR) &sharedStub;
+    vkCopyAccelerationStructureKHR = cast(PFN_vkCopyAccelerationStructureKHR) vkGetDeviceProcAddr(device, "vkCopyAccelerationStructureKHR");
+    if (!vkCopyAccelerationStructureKHR) vkCopyAccelerationStructureKHR = cast(PFN_vkCopyAccelerationStructureKHR) &sharedStub;
+    vkCopyAccelerationStructureToMemoryKHR = cast(PFN_vkCopyAccelerationStructureToMemoryKHR) vkGetDeviceProcAddr(device, "vkCopyAccelerationStructureToMemoryKHR");
+    if (!vkCopyAccelerationStructureToMemoryKHR) vkCopyAccelerationStructureToMemoryKHR = cast(PFN_vkCopyAccelerationStructureToMemoryKHR) &sharedStub;
+    vkCopyMemoryToAccelerationStructureKHR = cast(PFN_vkCopyMemoryToAccelerationStructureKHR) vkGetDeviceProcAddr(device, "vkCopyMemoryToAccelerationStructureKHR");
+    if (!vkCopyMemoryToAccelerationStructureKHR) vkCopyMemoryToAccelerationStructureKHR = cast(PFN_vkCopyMemoryToAccelerationStructureKHR) &sharedStub;
+    vkWriteAccelerationStructuresPropertiesKHR = cast(PFN_vkWriteAccelerationStructuresPropertiesKHR) vkGetDeviceProcAddr(device, "vkWriteAccelerationStructuresPropertiesKHR");
+    if (!vkWriteAccelerationStructuresPropertiesKHR) vkWriteAccelerationStructuresPropertiesKHR = cast(PFN_vkWriteAccelerationStructuresPropertiesKHR) &sharedStub;
+    vkCmdCopyAccelerationStructureKHR = cast(PFN_vkCmdCopyAccelerationStructureKHR) vkGetDeviceProcAddr(device, "vkCmdCopyAccelerationStructureKHR");
+    if (!vkCmdCopyAccelerationStructureKHR) vkCmdCopyAccelerationStructureKHR = cast(PFN_vkCmdCopyAccelerationStructureKHR) &sharedStub;
+    vkCmdCopyAccelerationStructureToMemoryKHR = cast(PFN_vkCmdCopyAccelerationStructureToMemoryKHR) vkGetDeviceProcAddr(device, "vkCmdCopyAccelerationStructureToMemoryKHR");
+    if (!vkCmdCopyAccelerationStructureToMemoryKHR) vkCmdCopyAccelerationStructureToMemoryKHR = cast(PFN_vkCmdCopyAccelerationStructureToMemoryKHR) &sharedStub;
+    vkCmdCopyMemoryToAccelerationStructureKHR = cast(PFN_vkCmdCopyMemoryToAccelerationStructureKHR) vkGetDeviceProcAddr(device, "vkCmdCopyMemoryToAccelerationStructureKHR");
+    if (!vkCmdCopyMemoryToAccelerationStructureKHR) vkCmdCopyMemoryToAccelerationStructureKHR = cast(PFN_vkCmdCopyMemoryToAccelerationStructureKHR) &sharedStub;
+    vkGetAccelerationStructureDeviceAddressKHR = cast(PFN_vkGetAccelerationStructureDeviceAddressKHR) vkGetDeviceProcAddr(device, "vkGetAccelerationStructureDeviceAddressKHR");
+    if (!vkGetAccelerationStructureDeviceAddressKHR) vkGetAccelerationStructureDeviceAddressKHR = cast(PFN_vkGetAccelerationStructureDeviceAddressKHR) &sharedStub;
+    vkCmdWriteAccelerationStructuresPropertiesKHR = cast(PFN_vkCmdWriteAccelerationStructuresPropertiesKHR) vkGetDeviceProcAddr(device, "vkCmdWriteAccelerationStructuresPropertiesKHR");
+    if (!vkCmdWriteAccelerationStructuresPropertiesKHR) vkCmdWriteAccelerationStructuresPropertiesKHR = cast(PFN_vkCmdWriteAccelerationStructuresPropertiesKHR) &sharedStub;
+    vkGetDeviceAccelerationStructureCompatibilityKHR = cast(PFN_vkGetDeviceAccelerationStructureCompatibilityKHR) vkGetDeviceProcAddr(device, "vkGetDeviceAccelerationStructureCompatibilityKHR");
+    if (!vkGetDeviceAccelerationStructureCompatibilityKHR) vkGetDeviceAccelerationStructureCompatibilityKHR = cast(PFN_vkGetDeviceAccelerationStructureCompatibilityKHR) &sharedStub;
+    vkGetAccelerationStructureBuildSizesKHR = cast(PFN_vkGetAccelerationStructureBuildSizesKHR) vkGetDeviceProcAddr(device, "vkGetAccelerationStructureBuildSizesKHR");
+    if (!vkGetAccelerationStructureBuildSizesKHR) vkGetAccelerationStructureBuildSizesKHR = cast(PFN_vkGetAccelerationStructureBuildSizesKHR) &sharedStub;
+    vkCmdTraceRaysKHR = cast(PFN_vkCmdTraceRaysKHR) vkGetDeviceProcAddr(device, "vkCmdTraceRaysKHR");
+    if (!vkCmdTraceRaysKHR) vkCmdTraceRaysKHR = cast(PFN_vkCmdTraceRaysKHR) &sharedStub;
+    vkCreateRayTracingPipelinesKHR = cast(PFN_vkCreateRayTracingPipelinesKHR) vkGetDeviceProcAddr(device, "vkCreateRayTracingPipelinesKHR");
+    if (!vkCreateRayTracingPipelinesKHR) vkCreateRayTracingPipelinesKHR = cast(PFN_vkCreateRayTracingPipelinesKHR) &sharedStub;
+    vkGetRayTracingCaptureReplayShaderGroupHandlesKHR = cast(PFN_vkGetRayTracingCaptureReplayShaderGroupHandlesKHR) vkGetDeviceProcAddr(device, "vkGetRayTracingCaptureReplayShaderGroupHandlesKHR");
+    if (!vkGetRayTracingCaptureReplayShaderGroupHandlesKHR) vkGetRayTracingCaptureReplayShaderGroupHandlesKHR = cast(PFN_vkGetRayTracingCaptureReplayShaderGroupHandlesKHR) &sharedStub;
+    vkCmdTraceRaysIndirectKHR = cast(PFN_vkCmdTraceRaysIndirectKHR) vkGetDeviceProcAddr(device, "vkCmdTraceRaysIndirectKHR");
+    if (!vkCmdTraceRaysIndirectKHR) vkCmdTraceRaysIndirectKHR = cast(PFN_vkCmdTraceRaysIndirectKHR) &sharedStub;
+    vkGetRayTracingShaderGroupStackSizeKHR = cast(PFN_vkGetRayTracingShaderGroupStackSizeKHR) vkGetDeviceProcAddr(device, "vkGetRayTracingShaderGroupStackSizeKHR");
+    if (!vkGetRayTracingShaderGroupStackSizeKHR) vkGetRayTracingShaderGroupStackSizeKHR = cast(PFN_vkGetRayTracingShaderGroupStackSizeKHR) &sharedStub;
+    vkCmdSetRayTracingPipelineStackSizeKHR = cast(PFN_vkCmdSetRayTracingPipelineStackSizeKHR) vkGetDeviceProcAddr(device, "vkCmdSetRayTracingPipelineStackSizeKHR");
+    if (!vkCmdSetRayTracingPipelineStackSizeKHR) vkCmdSetRayTracingPipelineStackSizeKHR = cast(PFN_vkCmdSetRayTracingPipelineStackSizeKHR) &sharedStub;
+    vkCmdDrawMeshTasksEXT = cast(PFN_vkCmdDrawMeshTasksEXT) vkGetDeviceProcAddr(device, "vkCmdDrawMeshTasksEXT");
+    if (!vkCmdDrawMeshTasksEXT) vkCmdDrawMeshTasksEXT = cast(PFN_vkCmdDrawMeshTasksEXT) &sharedStub;
+    vkCmdDrawMeshTasksIndirectEXT = cast(PFN_vkCmdDrawMeshTasksIndirectEXT) vkGetDeviceProcAddr(device, "vkCmdDrawMeshTasksIndirectEXT");
+    if (!vkCmdDrawMeshTasksIndirectEXT) vkCmdDrawMeshTasksIndirectEXT = cast(PFN_vkCmdDrawMeshTasksIndirectEXT) &sharedStub;
+    vkCmdDrawMeshTasksIndirectCountEXT = cast(PFN_vkCmdDrawMeshTasksIndirectCountEXT) vkGetDeviceProcAddr(device, "vkCmdDrawMeshTasksIndirectCountEXT");
+    if (!vkCmdDrawMeshTasksIndirectCountEXT) vkCmdDrawMeshTasksIndirectCountEXT = cast(PFN_vkCmdDrawMeshTasksIndirectCountEXT) &sharedStub;
+}
+
+void reportVulkanSupport() {
+    import std.stdio;
+    writefln("Vulkan Loader Results:");
+    
+    int total = 0, missing = 0;
+    writefln("  Global:");
+    total++; if (cast(void*)vkCreateInstance == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateInstance"); }
+    total++; if (cast(void*)vkGetInstanceProcAddr == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetInstanceProcAddr"); }
+    total++; if (cast(void*)vkEnumerateInstanceExtensionProperties == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkEnumerateInstanceExtensionProperties"); }
+    total++; if (cast(void*)vkEnumerateInstanceLayerProperties == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkEnumerateInstanceLayerProperties"); }
+    total++; if (cast(void*)vkEnumerateInstanceVersion == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkEnumerateInstanceVersion"); }
+    total++; if (cast(void*)vkGetExternalComputeQueueDataNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetExternalComputeQueueDataNV"); }
+    writefln("  Instance:");
+    total++; if (cast(void*)vkDestroyInstance == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyInstance"); }
+    total++; if (cast(void*)vkEnumeratePhysicalDevices == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkEnumeratePhysicalDevices"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceFeatures == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceFeatures"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceFormatProperties == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceFormatProperties"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceImageFormatProperties == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceImageFormatProperties"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceProperties == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceProperties"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceQueueFamilyProperties == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceQueueFamilyProperties"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceMemoryProperties == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceMemoryProperties"); }
+    total++; if (cast(void*)vkCreateDevice == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateDevice"); }
+    total++; if (cast(void*)vkEnumerateDeviceExtensionProperties == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkEnumerateDeviceExtensionProperties"); }
+    total++; if (cast(void*)vkEnumerateDeviceLayerProperties == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkEnumerateDeviceLayerProperties"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceSparseImageFormatProperties == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceSparseImageFormatProperties"); }
+    total++; if (cast(void*)vkEnumeratePhysicalDeviceGroups == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkEnumeratePhysicalDeviceGroups"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceFeatures2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceFeatures2"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceProperties2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceProperties2"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceFormatProperties2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceFormatProperties2"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceImageFormatProperties2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceImageFormatProperties2"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceQueueFamilyProperties2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceQueueFamilyProperties2"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceMemoryProperties2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceMemoryProperties2"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceSparseImageFormatProperties2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceSparseImageFormatProperties2"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceExternalBufferProperties == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceExternalBufferProperties"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceExternalFenceProperties == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceExternalFenceProperties"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceExternalSemaphoreProperties == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceExternalSemaphoreProperties"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceToolProperties == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceToolProperties"); }
+    total++; if (cast(void*)vkDestroySurfaceKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroySurfaceKHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceSurfaceSupportKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceSurfaceSupportKHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceSurfaceCapabilitiesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceSurfaceCapabilitiesKHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceSurfaceFormatsKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceSurfaceFormatsKHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceSurfacePresentModesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceSurfacePresentModesKHR"); }
+    total++; if (cast(void*)vkGetPhysicalDevicePresentRectanglesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDevicePresentRectanglesKHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceDisplayPropertiesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceDisplayPropertiesKHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceDisplayPlanePropertiesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceDisplayPlanePropertiesKHR"); }
+    total++; if (cast(void*)vkGetDisplayPlaneSupportedDisplaysKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDisplayPlaneSupportedDisplaysKHR"); }
+    total++; if (cast(void*)vkGetDisplayModePropertiesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDisplayModePropertiesKHR"); }
+    total++; if (cast(void*)vkCreateDisplayModeKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateDisplayModeKHR"); }
+    total++; if (cast(void*)vkGetDisplayPlaneCapabilitiesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDisplayPlaneCapabilitiesKHR"); }
+    total++; if (cast(void*)vkCreateDisplayPlaneSurfaceKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateDisplayPlaneSurfaceKHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceVideoCapabilitiesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceVideoCapabilitiesKHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceVideoFormatPropertiesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceVideoFormatPropertiesKHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceFeatures2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceFeatures2KHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceProperties2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceProperties2KHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceFormatProperties2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceFormatProperties2KHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceImageFormatProperties2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceImageFormatProperties2KHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceQueueFamilyProperties2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceQueueFamilyProperties2KHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceMemoryProperties2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceMemoryProperties2KHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceSparseImageFormatProperties2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceSparseImageFormatProperties2KHR"); }
+    total++; if (cast(void*)vkEnumeratePhysicalDeviceGroupsKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkEnumeratePhysicalDeviceGroupsKHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceExternalBufferPropertiesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceExternalBufferPropertiesKHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceExternalSemaphorePropertiesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceExternalSemaphorePropertiesKHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceExternalFencePropertiesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceExternalFencePropertiesKHR"); }
+    total++; if (cast(void*)vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceSurfaceCapabilities2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceSurfaceCapabilities2KHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceSurfaceFormats2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceSurfaceFormats2KHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceDisplayProperties2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceDisplayProperties2KHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceDisplayPlaneProperties2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceDisplayPlaneProperties2KHR"); }
+    total++; if (cast(void*)vkGetDisplayModeProperties2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDisplayModeProperties2KHR"); }
+    total++; if (cast(void*)vkGetDisplayPlaneCapabilities2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDisplayPlaneCapabilities2KHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceFragmentShadingRatesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceFragmentShadingRatesKHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceCalibrateableTimeDomainsKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceCalibrateableTimeDomainsKHR"); }
+    total++; if (cast(void*)vkCreateDebugReportCallbackEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateDebugReportCallbackEXT"); }
+    total++; if (cast(void*)vkDestroyDebugReportCallbackEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyDebugReportCallbackEXT"); }
+    total++; if (cast(void*)vkDebugReportMessageEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDebugReportMessageEXT"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceExternalImageFormatPropertiesNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceExternalImageFormatPropertiesNV"); }
+    total++; if (cast(void*)vkReleaseDisplayEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkReleaseDisplayEXT"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceSurfaceCapabilities2EXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceSurfaceCapabilities2EXT"); }
+    total++; if (cast(void*)vkCreateDebugUtilsMessengerEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateDebugUtilsMessengerEXT"); }
+    total++; if (cast(void*)vkDestroyDebugUtilsMessengerEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyDebugUtilsMessengerEXT"); }
+    total++; if (cast(void*)vkSubmitDebugUtilsMessageEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkSubmitDebugUtilsMessageEXT"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceMultisamplePropertiesEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceMultisamplePropertiesEXT"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceCalibrateableTimeDomainsEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceCalibrateableTimeDomainsEXT"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceToolPropertiesEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceToolPropertiesEXT"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceCooperativeMatrixPropertiesNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceCooperativeMatrixPropertiesNV"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV"); }
+    total++; if (cast(void*)vkCreateHeadlessSurfaceEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateHeadlessSurfaceEXT"); }
+    total++; if (cast(void*)vkAcquireDrmDisplayEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkAcquireDrmDisplayEXT"); }
+    total++; if (cast(void*)vkGetDrmDisplayEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDrmDisplayEXT"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceExternalTensorPropertiesARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceExternalTensorPropertiesARM"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceOpticalFlowImageFormatsNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceOpticalFlowImageFormatsNV"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceCooperativeVectorPropertiesNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceCooperativeVectorPropertiesNV"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM"); }
+    total++; if (cast(void*)vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV"); }
+    total++; if (cast(void*)vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM"); }
+    writefln("  Device:");
+    total++; if (cast(void*)vkGetDeviceProcAddr == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceProcAddr"); }
+    total++; if (cast(void*)vkDestroyDevice == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyDevice"); }
+    total++; if (cast(void*)vkGetDeviceQueue == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceQueue"); }
+    total++; if (cast(void*)vkQueueSubmit == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkQueueSubmit"); }
+    total++; if (cast(void*)vkQueueWaitIdle == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkQueueWaitIdle"); }
+    total++; if (cast(void*)vkDeviceWaitIdle == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDeviceWaitIdle"); }
+    total++; if (cast(void*)vkAllocateMemory == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkAllocateMemory"); }
+    total++; if (cast(void*)vkFreeMemory == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkFreeMemory"); }
+    total++; if (cast(void*)vkMapMemory == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkMapMemory"); }
+    total++; if (cast(void*)vkUnmapMemory == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkUnmapMemory"); }
+    total++; if (cast(void*)vkFlushMappedMemoryRanges == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkFlushMappedMemoryRanges"); }
+    total++; if (cast(void*)vkInvalidateMappedMemoryRanges == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkInvalidateMappedMemoryRanges"); }
+    total++; if (cast(void*)vkGetDeviceMemoryCommitment == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceMemoryCommitment"); }
+    total++; if (cast(void*)vkBindBufferMemory == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkBindBufferMemory"); }
+    total++; if (cast(void*)vkBindImageMemory == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkBindImageMemory"); }
+    total++; if (cast(void*)vkGetBufferMemoryRequirements == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetBufferMemoryRequirements"); }
+    total++; if (cast(void*)vkGetImageMemoryRequirements == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetImageMemoryRequirements"); }
+    total++; if (cast(void*)vkGetImageSparseMemoryRequirements == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetImageSparseMemoryRequirements"); }
+    total++; if (cast(void*)vkQueueBindSparse == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkQueueBindSparse"); }
+    total++; if (cast(void*)vkCreateFence == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateFence"); }
+    total++; if (cast(void*)vkDestroyFence == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyFence"); }
+    total++; if (cast(void*)vkResetFences == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkResetFences"); }
+    total++; if (cast(void*)vkGetFenceStatus == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetFenceStatus"); }
+    total++; if (cast(void*)vkWaitForFences == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkWaitForFences"); }
+    total++; if (cast(void*)vkCreateSemaphore == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateSemaphore"); }
+    total++; if (cast(void*)vkDestroySemaphore == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroySemaphore"); }
+    total++; if (cast(void*)vkCreateQueryPool == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateQueryPool"); }
+    total++; if (cast(void*)vkDestroyQueryPool == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyQueryPool"); }
+    total++; if (cast(void*)vkGetQueryPoolResults == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetQueryPoolResults"); }
+    total++; if (cast(void*)vkCreateBuffer == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateBuffer"); }
+    total++; if (cast(void*)vkDestroyBuffer == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyBuffer"); }
+    total++; if (cast(void*)vkCreateImage == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateImage"); }
+    total++; if (cast(void*)vkDestroyImage == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyImage"); }
+    total++; if (cast(void*)vkGetImageSubresourceLayout == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetImageSubresourceLayout"); }
+    total++; if (cast(void*)vkCreateImageView == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateImageView"); }
+    total++; if (cast(void*)vkDestroyImageView == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyImageView"); }
+    total++; if (cast(void*)vkCreateCommandPool == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateCommandPool"); }
+    total++; if (cast(void*)vkDestroyCommandPool == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyCommandPool"); }
+    total++; if (cast(void*)vkResetCommandPool == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkResetCommandPool"); }
+    total++; if (cast(void*)vkAllocateCommandBuffers == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkAllocateCommandBuffers"); }
+    total++; if (cast(void*)vkFreeCommandBuffers == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkFreeCommandBuffers"); }
+    total++; if (cast(void*)vkBeginCommandBuffer == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkBeginCommandBuffer"); }
+    total++; if (cast(void*)vkEndCommandBuffer == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkEndCommandBuffer"); }
+    total++; if (cast(void*)vkResetCommandBuffer == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkResetCommandBuffer"); }
+    total++; if (cast(void*)vkCmdCopyBuffer == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyBuffer"); }
+    total++; if (cast(void*)vkCmdCopyImage == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyImage"); }
+    total++; if (cast(void*)vkCmdCopyBufferToImage == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyBufferToImage"); }
+    total++; if (cast(void*)vkCmdCopyImageToBuffer == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyImageToBuffer"); }
+    total++; if (cast(void*)vkCmdUpdateBuffer == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdUpdateBuffer"); }
+    total++; if (cast(void*)vkCmdFillBuffer == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdFillBuffer"); }
+    total++; if (cast(void*)vkCmdPipelineBarrier == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdPipelineBarrier"); }
+    total++; if (cast(void*)vkCmdBeginQuery == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBeginQuery"); }
+    total++; if (cast(void*)vkCmdEndQuery == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdEndQuery"); }
+    total++; if (cast(void*)vkCmdResetQueryPool == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdResetQueryPool"); }
+    total++; if (cast(void*)vkCmdWriteTimestamp == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdWriteTimestamp"); }
+    total++; if (cast(void*)vkCmdCopyQueryPoolResults == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyQueryPoolResults"); }
+    total++; if (cast(void*)vkCmdExecuteCommands == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdExecuteCommands"); }
+    total++; if (cast(void*)vkCreateEvent == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateEvent"); }
+    total++; if (cast(void*)vkDestroyEvent == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyEvent"); }
+    total++; if (cast(void*)vkGetEventStatus == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetEventStatus"); }
+    total++; if (cast(void*)vkSetEvent == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkSetEvent"); }
+    total++; if (cast(void*)vkResetEvent == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkResetEvent"); }
+    total++; if (cast(void*)vkCreateBufferView == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateBufferView"); }
+    total++; if (cast(void*)vkDestroyBufferView == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyBufferView"); }
+    total++; if (cast(void*)vkCreateShaderModule == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateShaderModule"); }
+    total++; if (cast(void*)vkDestroyShaderModule == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyShaderModule"); }
+    total++; if (cast(void*)vkCreatePipelineCache == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreatePipelineCache"); }
+    total++; if (cast(void*)vkDestroyPipelineCache == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyPipelineCache"); }
+    total++; if (cast(void*)vkGetPipelineCacheData == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPipelineCacheData"); }
+    total++; if (cast(void*)vkMergePipelineCaches == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkMergePipelineCaches"); }
+    total++; if (cast(void*)vkCreateComputePipelines == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateComputePipelines"); }
+    total++; if (cast(void*)vkDestroyPipeline == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyPipeline"); }
+    total++; if (cast(void*)vkCreatePipelineLayout == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreatePipelineLayout"); }
+    total++; if (cast(void*)vkDestroyPipelineLayout == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyPipelineLayout"); }
+    total++; if (cast(void*)vkCreateSampler == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateSampler"); }
+    total++; if (cast(void*)vkDestroySampler == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroySampler"); }
+    total++; if (cast(void*)vkCreateDescriptorSetLayout == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateDescriptorSetLayout"); }
+    total++; if (cast(void*)vkDestroyDescriptorSetLayout == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyDescriptorSetLayout"); }
+    total++; if (cast(void*)vkCreateDescriptorPool == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateDescriptorPool"); }
+    total++; if (cast(void*)vkDestroyDescriptorPool == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyDescriptorPool"); }
+    total++; if (cast(void*)vkResetDescriptorPool == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkResetDescriptorPool"); }
+    total++; if (cast(void*)vkAllocateDescriptorSets == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkAllocateDescriptorSets"); }
+    total++; if (cast(void*)vkFreeDescriptorSets == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkFreeDescriptorSets"); }
+    total++; if (cast(void*)vkUpdateDescriptorSets == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkUpdateDescriptorSets"); }
+    total++; if (cast(void*)vkCmdBindPipeline == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindPipeline"); }
+    total++; if (cast(void*)vkCmdBindDescriptorSets == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindDescriptorSets"); }
+    total++; if (cast(void*)vkCmdClearColorImage == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdClearColorImage"); }
+    total++; if (cast(void*)vkCmdDispatch == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDispatch"); }
+    total++; if (cast(void*)vkCmdDispatchIndirect == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDispatchIndirect"); }
+    total++; if (cast(void*)vkCmdSetEvent == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetEvent"); }
+    total++; if (cast(void*)vkCmdResetEvent == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdResetEvent"); }
+    total++; if (cast(void*)vkCmdWaitEvents == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdWaitEvents"); }
+    total++; if (cast(void*)vkCmdPushConstants == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdPushConstants"); }
+    total++; if (cast(void*)vkCreateGraphicsPipelines == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateGraphicsPipelines"); }
+    total++; if (cast(void*)vkCreateFramebuffer == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateFramebuffer"); }
+    total++; if (cast(void*)vkDestroyFramebuffer == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyFramebuffer"); }
+    total++; if (cast(void*)vkCreateRenderPass == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateRenderPass"); }
+    total++; if (cast(void*)vkDestroyRenderPass == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyRenderPass"); }
+    total++; if (cast(void*)vkGetRenderAreaGranularity == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetRenderAreaGranularity"); }
+    total++; if (cast(void*)vkCmdSetViewport == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetViewport"); }
+    total++; if (cast(void*)vkCmdSetScissor == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetScissor"); }
+    total++; if (cast(void*)vkCmdSetLineWidth == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetLineWidth"); }
+    total++; if (cast(void*)vkCmdSetDepthBias == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDepthBias"); }
+    total++; if (cast(void*)vkCmdSetBlendConstants == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetBlendConstants"); }
+    total++; if (cast(void*)vkCmdSetDepthBounds == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDepthBounds"); }
+    total++; if (cast(void*)vkCmdSetStencilCompareMask == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetStencilCompareMask"); }
+    total++; if (cast(void*)vkCmdSetStencilWriteMask == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetStencilWriteMask"); }
+    total++; if (cast(void*)vkCmdSetStencilReference == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetStencilReference"); }
+    total++; if (cast(void*)vkCmdBindIndexBuffer == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindIndexBuffer"); }
+    total++; if (cast(void*)vkCmdBindVertexBuffers == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindVertexBuffers"); }
+    total++; if (cast(void*)vkCmdDraw == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDraw"); }
+    total++; if (cast(void*)vkCmdDrawIndexed == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawIndexed"); }
+    total++; if (cast(void*)vkCmdDrawIndirect == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawIndirect"); }
+    total++; if (cast(void*)vkCmdDrawIndexedIndirect == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawIndexedIndirect"); }
+    total++; if (cast(void*)vkCmdBlitImage == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBlitImage"); }
+    total++; if (cast(void*)vkCmdClearDepthStencilImage == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdClearDepthStencilImage"); }
+    total++; if (cast(void*)vkCmdClearAttachments == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdClearAttachments"); }
+    total++; if (cast(void*)vkCmdResolveImage == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdResolveImage"); }
+    total++; if (cast(void*)vkCmdBeginRenderPass == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBeginRenderPass"); }
+    total++; if (cast(void*)vkCmdNextSubpass == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdNextSubpass"); }
+    total++; if (cast(void*)vkCmdEndRenderPass == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdEndRenderPass"); }
+    total++; if (cast(void*)vkBindBufferMemory2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkBindBufferMemory2"); }
+    total++; if (cast(void*)vkBindImageMemory2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkBindImageMemory2"); }
+    total++; if (cast(void*)vkGetDeviceGroupPeerMemoryFeatures == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceGroupPeerMemoryFeatures"); }
+    total++; if (cast(void*)vkCmdSetDeviceMask == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDeviceMask"); }
+    total++; if (cast(void*)vkGetImageMemoryRequirements2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetImageMemoryRequirements2"); }
+    total++; if (cast(void*)vkGetBufferMemoryRequirements2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetBufferMemoryRequirements2"); }
+    total++; if (cast(void*)vkGetImageSparseMemoryRequirements2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetImageSparseMemoryRequirements2"); }
+    total++; if (cast(void*)vkTrimCommandPool == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkTrimCommandPool"); }
+    total++; if (cast(void*)vkGetDeviceQueue2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceQueue2"); }
+    total++; if (cast(void*)vkCmdDispatchBase == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDispatchBase"); }
+    total++; if (cast(void*)vkCreateDescriptorUpdateTemplate == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateDescriptorUpdateTemplate"); }
+    total++; if (cast(void*)vkDestroyDescriptorUpdateTemplate == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyDescriptorUpdateTemplate"); }
+    total++; if (cast(void*)vkUpdateDescriptorSetWithTemplate == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkUpdateDescriptorSetWithTemplate"); }
+    total++; if (cast(void*)vkGetDescriptorSetLayoutSupport == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDescriptorSetLayoutSupport"); }
+    total++; if (cast(void*)vkCreateSamplerYcbcrConversion == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateSamplerYcbcrConversion"); }
+    total++; if (cast(void*)vkDestroySamplerYcbcrConversion == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroySamplerYcbcrConversion"); }
+    total++; if (cast(void*)vkResetQueryPool == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkResetQueryPool"); }
+    total++; if (cast(void*)vkGetSemaphoreCounterValue == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetSemaphoreCounterValue"); }
+    total++; if (cast(void*)vkWaitSemaphores == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkWaitSemaphores"); }
+    total++; if (cast(void*)vkSignalSemaphore == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkSignalSemaphore"); }
+    total++; if (cast(void*)vkGetBufferDeviceAddress == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetBufferDeviceAddress"); }
+    total++; if (cast(void*)vkGetBufferOpaqueCaptureAddress == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetBufferOpaqueCaptureAddress"); }
+    total++; if (cast(void*)vkGetDeviceMemoryOpaqueCaptureAddress == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceMemoryOpaqueCaptureAddress"); }
+    total++; if (cast(void*)vkCmdDrawIndirectCount == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawIndirectCount"); }
+    total++; if (cast(void*)vkCmdDrawIndexedIndirectCount == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawIndexedIndirectCount"); }
+    total++; if (cast(void*)vkCreateRenderPass2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateRenderPass2"); }
+    total++; if (cast(void*)vkCmdBeginRenderPass2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBeginRenderPass2"); }
+    total++; if (cast(void*)vkCmdNextSubpass2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdNextSubpass2"); }
+    total++; if (cast(void*)vkCmdEndRenderPass2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdEndRenderPass2"); }
+    total++; if (cast(void*)vkCreatePrivateDataSlot == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreatePrivateDataSlot"); }
+    total++; if (cast(void*)vkDestroyPrivateDataSlot == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyPrivateDataSlot"); }
+    total++; if (cast(void*)vkSetPrivateData == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkSetPrivateData"); }
+    total++; if (cast(void*)vkGetPrivateData == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPrivateData"); }
+    total++; if (cast(void*)vkCmdPipelineBarrier2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdPipelineBarrier2"); }
+    total++; if (cast(void*)vkCmdWriteTimestamp2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdWriteTimestamp2"); }
+    total++; if (cast(void*)vkQueueSubmit2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkQueueSubmit2"); }
+    total++; if (cast(void*)vkCmdCopyBuffer2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyBuffer2"); }
+    total++; if (cast(void*)vkCmdCopyImage2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyImage2"); }
+    total++; if (cast(void*)vkCmdCopyBufferToImage2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyBufferToImage2"); }
+    total++; if (cast(void*)vkCmdCopyImageToBuffer2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyImageToBuffer2"); }
+    total++; if (cast(void*)vkGetDeviceBufferMemoryRequirements == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceBufferMemoryRequirements"); }
+    total++; if (cast(void*)vkGetDeviceImageMemoryRequirements == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceImageMemoryRequirements"); }
+    total++; if (cast(void*)vkGetDeviceImageSparseMemoryRequirements == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceImageSparseMemoryRequirements"); }
+    total++; if (cast(void*)vkCmdSetEvent2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetEvent2"); }
+    total++; if (cast(void*)vkCmdResetEvent2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdResetEvent2"); }
+    total++; if (cast(void*)vkCmdWaitEvents2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdWaitEvents2"); }
+    total++; if (cast(void*)vkCmdBlitImage2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBlitImage2"); }
+    total++; if (cast(void*)vkCmdResolveImage2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdResolveImage2"); }
+    total++; if (cast(void*)vkCmdBeginRendering == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBeginRendering"); }
+    total++; if (cast(void*)vkCmdEndRendering == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdEndRendering"); }
+    total++; if (cast(void*)vkCmdSetCullMode == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetCullMode"); }
+    total++; if (cast(void*)vkCmdSetFrontFace == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetFrontFace"); }
+    total++; if (cast(void*)vkCmdSetPrimitiveTopology == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetPrimitiveTopology"); }
+    total++; if (cast(void*)vkCmdSetViewportWithCount == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetViewportWithCount"); }
+    total++; if (cast(void*)vkCmdSetScissorWithCount == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetScissorWithCount"); }
+    total++; if (cast(void*)vkCmdBindVertexBuffers2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindVertexBuffers2"); }
+    total++; if (cast(void*)vkCmdSetDepthTestEnable == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDepthTestEnable"); }
+    total++; if (cast(void*)vkCmdSetDepthWriteEnable == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDepthWriteEnable"); }
+    total++; if (cast(void*)vkCmdSetDepthCompareOp == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDepthCompareOp"); }
+    total++; if (cast(void*)vkCmdSetDepthBoundsTestEnable == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDepthBoundsTestEnable"); }
+    total++; if (cast(void*)vkCmdSetStencilTestEnable == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetStencilTestEnable"); }
+    total++; if (cast(void*)vkCmdSetStencilOp == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetStencilOp"); }
+    total++; if (cast(void*)vkCmdSetRasterizerDiscardEnable == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetRasterizerDiscardEnable"); }
+    total++; if (cast(void*)vkCmdSetDepthBiasEnable == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDepthBiasEnable"); }
+    total++; if (cast(void*)vkCmdSetPrimitiveRestartEnable == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetPrimitiveRestartEnable"); }
+    total++; if (cast(void*)vkMapMemory2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkMapMemory2"); }
+    total++; if (cast(void*)vkUnmapMemory2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkUnmapMemory2"); }
+    total++; if (cast(void*)vkGetDeviceImageSubresourceLayout == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceImageSubresourceLayout"); }
+    total++; if (cast(void*)vkGetImageSubresourceLayout2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetImageSubresourceLayout2"); }
+    total++; if (cast(void*)vkCopyMemoryToImage == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCopyMemoryToImage"); }
+    total++; if (cast(void*)vkCopyImageToMemory == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCopyImageToMemory"); }
+    total++; if (cast(void*)vkCopyImageToImage == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCopyImageToImage"); }
+    total++; if (cast(void*)vkTransitionImageLayout == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkTransitionImageLayout"); }
+    total++; if (cast(void*)vkCmdPushDescriptorSet == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdPushDescriptorSet"); }
+    total++; if (cast(void*)vkCmdPushDescriptorSetWithTemplate == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdPushDescriptorSetWithTemplate"); }
+    total++; if (cast(void*)vkCmdBindDescriptorSets2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindDescriptorSets2"); }
+    total++; if (cast(void*)vkCmdPushConstants2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdPushConstants2"); }
+    total++; if (cast(void*)vkCmdPushDescriptorSet2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdPushDescriptorSet2"); }
+    total++; if (cast(void*)vkCmdPushDescriptorSetWithTemplate2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdPushDescriptorSetWithTemplate2"); }
+    total++; if (cast(void*)vkCmdSetLineStipple == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetLineStipple"); }
+    total++; if (cast(void*)vkCmdBindIndexBuffer2 == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindIndexBuffer2"); }
+    total++; if (cast(void*)vkGetRenderingAreaGranularity == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetRenderingAreaGranularity"); }
+    total++; if (cast(void*)vkCmdSetRenderingAttachmentLocations == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetRenderingAttachmentLocations"); }
+    total++; if (cast(void*)vkCmdSetRenderingInputAttachmentIndices == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetRenderingInputAttachmentIndices"); }
+    total++; if (cast(void*)vkCreateSwapchainKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateSwapchainKHR"); }
+    total++; if (cast(void*)vkDestroySwapchainKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroySwapchainKHR"); }
+    total++; if (cast(void*)vkGetSwapchainImagesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetSwapchainImagesKHR"); }
+    total++; if (cast(void*)vkAcquireNextImageKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkAcquireNextImageKHR"); }
+    total++; if (cast(void*)vkQueuePresentKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkQueuePresentKHR"); }
+    total++; if (cast(void*)vkGetDeviceGroupPresentCapabilitiesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceGroupPresentCapabilitiesKHR"); }
+    total++; if (cast(void*)vkGetDeviceGroupSurfacePresentModesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceGroupSurfacePresentModesKHR"); }
+    total++; if (cast(void*)vkAcquireNextImage2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkAcquireNextImage2KHR"); }
+    total++; if (cast(void*)vkCreateSharedSwapchainsKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateSharedSwapchainsKHR"); }
+    total++; if (cast(void*)vkCreateVideoSessionKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateVideoSessionKHR"); }
+    total++; if (cast(void*)vkDestroyVideoSessionKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyVideoSessionKHR"); }
+    total++; if (cast(void*)vkGetVideoSessionMemoryRequirementsKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetVideoSessionMemoryRequirementsKHR"); }
+    total++; if (cast(void*)vkBindVideoSessionMemoryKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkBindVideoSessionMemoryKHR"); }
+    total++; if (cast(void*)vkCreateVideoSessionParametersKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateVideoSessionParametersKHR"); }
+    total++; if (cast(void*)vkUpdateVideoSessionParametersKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkUpdateVideoSessionParametersKHR"); }
+    total++; if (cast(void*)vkDestroyVideoSessionParametersKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyVideoSessionParametersKHR"); }
+    total++; if (cast(void*)vkCmdBeginVideoCodingKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBeginVideoCodingKHR"); }
+    total++; if (cast(void*)vkCmdEndVideoCodingKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdEndVideoCodingKHR"); }
+    total++; if (cast(void*)vkCmdControlVideoCodingKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdControlVideoCodingKHR"); }
+    total++; if (cast(void*)vkCmdDecodeVideoKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDecodeVideoKHR"); }
+    total++; if (cast(void*)vkCmdBeginRenderingKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBeginRenderingKHR"); }
+    total++; if (cast(void*)vkCmdEndRenderingKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdEndRenderingKHR"); }
+    total++; if (cast(void*)vkGetDeviceGroupPeerMemoryFeaturesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceGroupPeerMemoryFeaturesKHR"); }
+    total++; if (cast(void*)vkCmdSetDeviceMaskKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDeviceMaskKHR"); }
+    total++; if (cast(void*)vkCmdDispatchBaseKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDispatchBaseKHR"); }
+    total++; if (cast(void*)vkTrimCommandPoolKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkTrimCommandPoolKHR"); }
+    total++; if (cast(void*)vkGetMemoryFdKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetMemoryFdKHR"); }
+    total++; if (cast(void*)vkGetMemoryFdPropertiesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetMemoryFdPropertiesKHR"); }
+    total++; if (cast(void*)vkImportSemaphoreFdKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkImportSemaphoreFdKHR"); }
+    total++; if (cast(void*)vkGetSemaphoreFdKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetSemaphoreFdKHR"); }
+    total++; if (cast(void*)vkCmdPushDescriptorSetKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdPushDescriptorSetKHR"); }
+    total++; if (cast(void*)vkCmdPushDescriptorSetWithTemplateKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdPushDescriptorSetWithTemplateKHR"); }
+    total++; if (cast(void*)vkCreateDescriptorUpdateTemplateKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateDescriptorUpdateTemplateKHR"); }
+    total++; if (cast(void*)vkDestroyDescriptorUpdateTemplateKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyDescriptorUpdateTemplateKHR"); }
+    total++; if (cast(void*)vkUpdateDescriptorSetWithTemplateKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkUpdateDescriptorSetWithTemplateKHR"); }
+    total++; if (cast(void*)vkCreateRenderPass2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateRenderPass2KHR"); }
+    total++; if (cast(void*)vkCmdBeginRenderPass2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBeginRenderPass2KHR"); }
+    total++; if (cast(void*)vkCmdNextSubpass2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdNextSubpass2KHR"); }
+    total++; if (cast(void*)vkCmdEndRenderPass2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdEndRenderPass2KHR"); }
+    total++; if (cast(void*)vkGetSwapchainStatusKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetSwapchainStatusKHR"); }
+    total++; if (cast(void*)vkImportFenceFdKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkImportFenceFdKHR"); }
+    total++; if (cast(void*)vkGetFenceFdKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetFenceFdKHR"); }
+    total++; if (cast(void*)vkAcquireProfilingLockKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkAcquireProfilingLockKHR"); }
+    total++; if (cast(void*)vkReleaseProfilingLockKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkReleaseProfilingLockKHR"); }
+    total++; if (cast(void*)vkGetImageMemoryRequirements2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetImageMemoryRequirements2KHR"); }
+    total++; if (cast(void*)vkGetBufferMemoryRequirements2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetBufferMemoryRequirements2KHR"); }
+    total++; if (cast(void*)vkGetImageSparseMemoryRequirements2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetImageSparseMemoryRequirements2KHR"); }
+    total++; if (cast(void*)vkCreateSamplerYcbcrConversionKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateSamplerYcbcrConversionKHR"); }
+    total++; if (cast(void*)vkDestroySamplerYcbcrConversionKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroySamplerYcbcrConversionKHR"); }
+    total++; if (cast(void*)vkBindBufferMemory2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkBindBufferMemory2KHR"); }
+    total++; if (cast(void*)vkBindImageMemory2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkBindImageMemory2KHR"); }
+    total++; if (cast(void*)vkGetDescriptorSetLayoutSupportKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDescriptorSetLayoutSupportKHR"); }
+    total++; if (cast(void*)vkCmdDrawIndirectCountKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawIndirectCountKHR"); }
+    total++; if (cast(void*)vkCmdDrawIndexedIndirectCountKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawIndexedIndirectCountKHR"); }
+    total++; if (cast(void*)vkGetSemaphoreCounterValueKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetSemaphoreCounterValueKHR"); }
+    total++; if (cast(void*)vkWaitSemaphoresKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkWaitSemaphoresKHR"); }
+    total++; if (cast(void*)vkSignalSemaphoreKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkSignalSemaphoreKHR"); }
+    total++; if (cast(void*)vkCmdSetFragmentShadingRateKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetFragmentShadingRateKHR"); }
+    total++; if (cast(void*)vkCmdSetRenderingAttachmentLocationsKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetRenderingAttachmentLocationsKHR"); }
+    total++; if (cast(void*)vkCmdSetRenderingInputAttachmentIndicesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetRenderingInputAttachmentIndicesKHR"); }
+    total++; if (cast(void*)vkWaitForPresentKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkWaitForPresentKHR"); }
+    total++; if (cast(void*)vkGetBufferDeviceAddressKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetBufferDeviceAddressKHR"); }
+    total++; if (cast(void*)vkGetBufferOpaqueCaptureAddressKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetBufferOpaqueCaptureAddressKHR"); }
+    total++; if (cast(void*)vkGetDeviceMemoryOpaqueCaptureAddressKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceMemoryOpaqueCaptureAddressKHR"); }
+    total++; if (cast(void*)vkCreateDeferredOperationKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateDeferredOperationKHR"); }
+    total++; if (cast(void*)vkDestroyDeferredOperationKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyDeferredOperationKHR"); }
+    total++; if (cast(void*)vkGetDeferredOperationMaxConcurrencyKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeferredOperationMaxConcurrencyKHR"); }
+    total++; if (cast(void*)vkGetDeferredOperationResultKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeferredOperationResultKHR"); }
+    total++; if (cast(void*)vkDeferredOperationJoinKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDeferredOperationJoinKHR"); }
+    total++; if (cast(void*)vkGetPipelineExecutablePropertiesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPipelineExecutablePropertiesKHR"); }
+    total++; if (cast(void*)vkGetPipelineExecutableStatisticsKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPipelineExecutableStatisticsKHR"); }
+    total++; if (cast(void*)vkGetPipelineExecutableInternalRepresentationsKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPipelineExecutableInternalRepresentationsKHR"); }
+    total++; if (cast(void*)vkMapMemory2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkMapMemory2KHR"); }
+    total++; if (cast(void*)vkUnmapMemory2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkUnmapMemory2KHR"); }
+    total++; if (cast(void*)vkGetEncodedVideoSessionParametersKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetEncodedVideoSessionParametersKHR"); }
+    total++; if (cast(void*)vkCmdEncodeVideoKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdEncodeVideoKHR"); }
+    total++; if (cast(void*)vkCmdSetEvent2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetEvent2KHR"); }
+    total++; if (cast(void*)vkCmdResetEvent2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdResetEvent2KHR"); }
+    total++; if (cast(void*)vkCmdWaitEvents2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdWaitEvents2KHR"); }
+    total++; if (cast(void*)vkCmdPipelineBarrier2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdPipelineBarrier2KHR"); }
+    total++; if (cast(void*)vkCmdWriteTimestamp2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdWriteTimestamp2KHR"); }
+    total++; if (cast(void*)vkQueueSubmit2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkQueueSubmit2KHR"); }
+    total++; if (cast(void*)vkCmdCopyBuffer2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyBuffer2KHR"); }
+    total++; if (cast(void*)vkCmdCopyImage2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyImage2KHR"); }
+    total++; if (cast(void*)vkCmdCopyBufferToImage2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyBufferToImage2KHR"); }
+    total++; if (cast(void*)vkCmdCopyImageToBuffer2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyImageToBuffer2KHR"); }
+    total++; if (cast(void*)vkCmdBlitImage2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBlitImage2KHR"); }
+    total++; if (cast(void*)vkCmdResolveImage2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdResolveImage2KHR"); }
+    total++; if (cast(void*)vkCmdTraceRaysIndirect2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdTraceRaysIndirect2KHR"); }
+    total++; if (cast(void*)vkGetDeviceBufferMemoryRequirementsKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceBufferMemoryRequirementsKHR"); }
+    total++; if (cast(void*)vkGetDeviceImageMemoryRequirementsKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceImageMemoryRequirementsKHR"); }
+    total++; if (cast(void*)vkGetDeviceImageSparseMemoryRequirementsKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceImageSparseMemoryRequirementsKHR"); }
+    total++; if (cast(void*)vkCmdBindIndexBuffer2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindIndexBuffer2KHR"); }
+    total++; if (cast(void*)vkGetRenderingAreaGranularityKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetRenderingAreaGranularityKHR"); }
+    total++; if (cast(void*)vkGetDeviceImageSubresourceLayoutKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceImageSubresourceLayoutKHR"); }
+    total++; if (cast(void*)vkGetImageSubresourceLayout2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetImageSubresourceLayout2KHR"); }
+    total++; if (cast(void*)vkWaitForPresent2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkWaitForPresent2KHR"); }
+    total++; if (cast(void*)vkCreatePipelineBinariesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreatePipelineBinariesKHR"); }
+    total++; if (cast(void*)vkDestroyPipelineBinaryKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyPipelineBinaryKHR"); }
+    total++; if (cast(void*)vkGetPipelineKeyKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPipelineKeyKHR"); }
+    total++; if (cast(void*)vkGetPipelineBinaryDataKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPipelineBinaryDataKHR"); }
+    total++; if (cast(void*)vkReleaseCapturedPipelineDataKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkReleaseCapturedPipelineDataKHR"); }
+    total++; if (cast(void*)vkReleaseSwapchainImagesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkReleaseSwapchainImagesKHR"); }
+    total++; if (cast(void*)vkCmdSetLineStippleKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetLineStippleKHR"); }
+    total++; if (cast(void*)vkGetCalibratedTimestampsKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetCalibratedTimestampsKHR"); }
+    total++; if (cast(void*)vkCmdBindDescriptorSets2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindDescriptorSets2KHR"); }
+    total++; if (cast(void*)vkCmdPushConstants2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdPushConstants2KHR"); }
+    total++; if (cast(void*)vkCmdPushDescriptorSet2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdPushDescriptorSet2KHR"); }
+    total++; if (cast(void*)vkCmdPushDescriptorSetWithTemplate2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdPushDescriptorSetWithTemplate2KHR"); }
+    total++; if (cast(void*)vkCmdSetDescriptorBufferOffsets2EXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDescriptorBufferOffsets2EXT"); }
+    total++; if (cast(void*)vkCmdBindDescriptorBufferEmbeddedSamplers2EXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindDescriptorBufferEmbeddedSamplers2EXT"); }
+    total++; if (cast(void*)vkCmdCopyMemoryIndirectKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyMemoryIndirectKHR"); }
+    total++; if (cast(void*)vkCmdCopyMemoryToImageIndirectKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyMemoryToImageIndirectKHR"); }
+    total++; if (cast(void*)vkCmdEndRendering2KHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdEndRendering2KHR"); }
+    total++; if (cast(void*)vkDebugMarkerSetObjectTagEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDebugMarkerSetObjectTagEXT"); }
+    total++; if (cast(void*)vkDebugMarkerSetObjectNameEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDebugMarkerSetObjectNameEXT"); }
+    total++; if (cast(void*)vkCmdDebugMarkerBeginEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDebugMarkerBeginEXT"); }
+    total++; if (cast(void*)vkCmdDebugMarkerEndEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDebugMarkerEndEXT"); }
+    total++; if (cast(void*)vkCmdDebugMarkerInsertEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDebugMarkerInsertEXT"); }
+    total++; if (cast(void*)vkCmdBindTransformFeedbackBuffersEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindTransformFeedbackBuffersEXT"); }
+    total++; if (cast(void*)vkCmdBeginTransformFeedbackEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBeginTransformFeedbackEXT"); }
+    total++; if (cast(void*)vkCmdEndTransformFeedbackEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdEndTransformFeedbackEXT"); }
+    total++; if (cast(void*)vkCmdBeginQueryIndexedEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBeginQueryIndexedEXT"); }
+    total++; if (cast(void*)vkCmdEndQueryIndexedEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdEndQueryIndexedEXT"); }
+    total++; if (cast(void*)vkCmdDrawIndirectByteCountEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawIndirectByteCountEXT"); }
+    total++; if (cast(void*)vkCreateCuModuleNVX == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateCuModuleNVX"); }
+    total++; if (cast(void*)vkCreateCuFunctionNVX == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateCuFunctionNVX"); }
+    total++; if (cast(void*)vkDestroyCuModuleNVX == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyCuModuleNVX"); }
+    total++; if (cast(void*)vkDestroyCuFunctionNVX == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyCuFunctionNVX"); }
+    total++; if (cast(void*)vkCmdCuLaunchKernelNVX == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCuLaunchKernelNVX"); }
+    total++; if (cast(void*)vkGetImageViewHandleNVX == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetImageViewHandleNVX"); }
+    total++; if (cast(void*)vkGetImageViewHandle64NVX == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetImageViewHandle64NVX"); }
+    total++; if (cast(void*)vkGetImageViewAddressNVX == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetImageViewAddressNVX"); }
+    total++; if (cast(void*)vkCmdDrawIndirectCountAMD == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawIndirectCountAMD"); }
+    total++; if (cast(void*)vkCmdDrawIndexedIndirectCountAMD == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawIndexedIndirectCountAMD"); }
+    total++; if (cast(void*)vkGetShaderInfoAMD == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetShaderInfoAMD"); }
+    total++; if (cast(void*)vkCmdBeginConditionalRenderingEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBeginConditionalRenderingEXT"); }
+    total++; if (cast(void*)vkCmdEndConditionalRenderingEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdEndConditionalRenderingEXT"); }
+    total++; if (cast(void*)vkCmdSetViewportWScalingNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetViewportWScalingNV"); }
+    total++; if (cast(void*)vkDisplayPowerControlEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDisplayPowerControlEXT"); }
+    total++; if (cast(void*)vkRegisterDeviceEventEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkRegisterDeviceEventEXT"); }
+    total++; if (cast(void*)vkRegisterDisplayEventEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkRegisterDisplayEventEXT"); }
+    total++; if (cast(void*)vkGetSwapchainCounterEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetSwapchainCounterEXT"); }
+    total++; if (cast(void*)vkGetRefreshCycleDurationGOOGLE == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetRefreshCycleDurationGOOGLE"); }
+    total++; if (cast(void*)vkGetPastPresentationTimingGOOGLE == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPastPresentationTimingGOOGLE"); }
+    total++; if (cast(void*)vkCmdSetDiscardRectangleEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDiscardRectangleEXT"); }
+    total++; if (cast(void*)vkCmdSetDiscardRectangleEnableEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDiscardRectangleEnableEXT"); }
+    total++; if (cast(void*)vkCmdSetDiscardRectangleModeEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDiscardRectangleModeEXT"); }
+    total++; if (cast(void*)vkSetHdrMetadataEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkSetHdrMetadataEXT"); }
+    total++; if (cast(void*)vkSetDebugUtilsObjectNameEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkSetDebugUtilsObjectNameEXT"); }
+    total++; if (cast(void*)vkSetDebugUtilsObjectTagEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkSetDebugUtilsObjectTagEXT"); }
+    total++; if (cast(void*)vkQueueBeginDebugUtilsLabelEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkQueueBeginDebugUtilsLabelEXT"); }
+    total++; if (cast(void*)vkQueueEndDebugUtilsLabelEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkQueueEndDebugUtilsLabelEXT"); }
+    total++; if (cast(void*)vkQueueInsertDebugUtilsLabelEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkQueueInsertDebugUtilsLabelEXT"); }
+    total++; if (cast(void*)vkCmdBeginDebugUtilsLabelEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBeginDebugUtilsLabelEXT"); }
+    total++; if (cast(void*)vkCmdEndDebugUtilsLabelEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdEndDebugUtilsLabelEXT"); }
+    total++; if (cast(void*)vkCmdInsertDebugUtilsLabelEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdInsertDebugUtilsLabelEXT"); }
+    total++; if (cast(void*)vkCmdSetSampleLocationsEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetSampleLocationsEXT"); }
+    total++; if (cast(void*)vkGetImageDrmFormatModifierPropertiesEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetImageDrmFormatModifierPropertiesEXT"); }
+    total++; if (cast(void*)vkCreateValidationCacheEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateValidationCacheEXT"); }
+    total++; if (cast(void*)vkDestroyValidationCacheEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyValidationCacheEXT"); }
+    total++; if (cast(void*)vkMergeValidationCachesEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkMergeValidationCachesEXT"); }
+    total++; if (cast(void*)vkGetValidationCacheDataEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetValidationCacheDataEXT"); }
+    total++; if (cast(void*)vkCmdBindShadingRateImageNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindShadingRateImageNV"); }
+    total++; if (cast(void*)vkCmdSetViewportShadingRatePaletteNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetViewportShadingRatePaletteNV"); }
+    total++; if (cast(void*)vkCmdSetCoarseSampleOrderNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetCoarseSampleOrderNV"); }
+    total++; if (cast(void*)vkCreateAccelerationStructureNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateAccelerationStructureNV"); }
+    total++; if (cast(void*)vkDestroyAccelerationStructureNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyAccelerationStructureNV"); }
+    total++; if (cast(void*)vkGetAccelerationStructureMemoryRequirementsNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetAccelerationStructureMemoryRequirementsNV"); }
+    total++; if (cast(void*)vkBindAccelerationStructureMemoryNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkBindAccelerationStructureMemoryNV"); }
+    total++; if (cast(void*)vkCmdBuildAccelerationStructureNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBuildAccelerationStructureNV"); }
+    total++; if (cast(void*)vkCmdCopyAccelerationStructureNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyAccelerationStructureNV"); }
+    total++; if (cast(void*)vkCmdTraceRaysNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdTraceRaysNV"); }
+    total++; if (cast(void*)vkCreateRayTracingPipelinesNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateRayTracingPipelinesNV"); }
+    total++; if (cast(void*)vkGetRayTracingShaderGroupHandlesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetRayTracingShaderGroupHandlesKHR"); }
+    total++; if (cast(void*)vkGetRayTracingShaderGroupHandlesNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetRayTracingShaderGroupHandlesNV"); }
+    total++; if (cast(void*)vkGetAccelerationStructureHandleNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetAccelerationStructureHandleNV"); }
+    total++; if (cast(void*)vkCmdWriteAccelerationStructuresPropertiesNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdWriteAccelerationStructuresPropertiesNV"); }
+    total++; if (cast(void*)vkCompileDeferredNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCompileDeferredNV"); }
+    total++; if (cast(void*)vkGetMemoryHostPointerPropertiesEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetMemoryHostPointerPropertiesEXT"); }
+    total++; if (cast(void*)vkCmdWriteBufferMarkerAMD == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdWriteBufferMarkerAMD"); }
+    total++; if (cast(void*)vkCmdWriteBufferMarker2AMD == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdWriteBufferMarker2AMD"); }
+    total++; if (cast(void*)vkGetCalibratedTimestampsEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetCalibratedTimestampsEXT"); }
+    total++; if (cast(void*)vkCmdDrawMeshTasksNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawMeshTasksNV"); }
+    total++; if (cast(void*)vkCmdDrawMeshTasksIndirectNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawMeshTasksIndirectNV"); }
+    total++; if (cast(void*)vkCmdDrawMeshTasksIndirectCountNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawMeshTasksIndirectCountNV"); }
+    total++; if (cast(void*)vkCmdSetExclusiveScissorEnableNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetExclusiveScissorEnableNV"); }
+    total++; if (cast(void*)vkCmdSetExclusiveScissorNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetExclusiveScissorNV"); }
+    total++; if (cast(void*)vkCmdSetCheckpointNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetCheckpointNV"); }
+    total++; if (cast(void*)vkGetQueueCheckpointDataNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetQueueCheckpointDataNV"); }
+    total++; if (cast(void*)vkGetQueueCheckpointData2NV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetQueueCheckpointData2NV"); }
+    total++; if (cast(void*)vkSetSwapchainPresentTimingQueueSizeEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkSetSwapchainPresentTimingQueueSizeEXT"); }
+    total++; if (cast(void*)vkGetSwapchainTimingPropertiesEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetSwapchainTimingPropertiesEXT"); }
+    total++; if (cast(void*)vkGetSwapchainTimeDomainPropertiesEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetSwapchainTimeDomainPropertiesEXT"); }
+    total++; if (cast(void*)vkGetPastPresentationTimingEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPastPresentationTimingEXT"); }
+    total++; if (cast(void*)vkInitializePerformanceApiINTEL == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkInitializePerformanceApiINTEL"); }
+    total++; if (cast(void*)vkUninitializePerformanceApiINTEL == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkUninitializePerformanceApiINTEL"); }
+    total++; if (cast(void*)vkCmdSetPerformanceMarkerINTEL == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetPerformanceMarkerINTEL"); }
+    total++; if (cast(void*)vkCmdSetPerformanceStreamMarkerINTEL == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetPerformanceStreamMarkerINTEL"); }
+    total++; if (cast(void*)vkCmdSetPerformanceOverrideINTEL == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetPerformanceOverrideINTEL"); }
+    total++; if (cast(void*)vkAcquirePerformanceConfigurationINTEL == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkAcquirePerformanceConfigurationINTEL"); }
+    total++; if (cast(void*)vkReleasePerformanceConfigurationINTEL == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkReleasePerformanceConfigurationINTEL"); }
+    total++; if (cast(void*)vkQueueSetPerformanceConfigurationINTEL == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkQueueSetPerformanceConfigurationINTEL"); }
+    total++; if (cast(void*)vkGetPerformanceParameterINTEL == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPerformanceParameterINTEL"); }
+    total++; if (cast(void*)vkSetLocalDimmingAMD == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkSetLocalDimmingAMD"); }
+    total++; if (cast(void*)vkGetBufferDeviceAddressEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetBufferDeviceAddressEXT"); }
+    total++; if (cast(void*)vkCmdSetLineStippleEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetLineStippleEXT"); }
+    total++; if (cast(void*)vkResetQueryPoolEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkResetQueryPoolEXT"); }
+    total++; if (cast(void*)vkCmdSetCullModeEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetCullModeEXT"); }
+    total++; if (cast(void*)vkCmdSetFrontFaceEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetFrontFaceEXT"); }
+    total++; if (cast(void*)vkCmdSetPrimitiveTopologyEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetPrimitiveTopologyEXT"); }
+    total++; if (cast(void*)vkCmdSetViewportWithCountEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetViewportWithCountEXT"); }
+    total++; if (cast(void*)vkCmdSetScissorWithCountEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetScissorWithCountEXT"); }
+    total++; if (cast(void*)vkCmdBindVertexBuffers2EXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindVertexBuffers2EXT"); }
+    total++; if (cast(void*)vkCmdSetDepthTestEnableEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDepthTestEnableEXT"); }
+    total++; if (cast(void*)vkCmdSetDepthWriteEnableEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDepthWriteEnableEXT"); }
+    total++; if (cast(void*)vkCmdSetDepthCompareOpEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDepthCompareOpEXT"); }
+    total++; if (cast(void*)vkCmdSetDepthBoundsTestEnableEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDepthBoundsTestEnableEXT"); }
+    total++; if (cast(void*)vkCmdSetStencilTestEnableEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetStencilTestEnableEXT"); }
+    total++; if (cast(void*)vkCmdSetStencilOpEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetStencilOpEXT"); }
+    total++; if (cast(void*)vkCopyMemoryToImageEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCopyMemoryToImageEXT"); }
+    total++; if (cast(void*)vkCopyImageToMemoryEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCopyImageToMemoryEXT"); }
+    total++; if (cast(void*)vkCopyImageToImageEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCopyImageToImageEXT"); }
+    total++; if (cast(void*)vkTransitionImageLayoutEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkTransitionImageLayoutEXT"); }
+    total++; if (cast(void*)vkGetImageSubresourceLayout2EXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetImageSubresourceLayout2EXT"); }
+    total++; if (cast(void*)vkReleaseSwapchainImagesEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkReleaseSwapchainImagesEXT"); }
+    total++; if (cast(void*)vkGetGeneratedCommandsMemoryRequirementsNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetGeneratedCommandsMemoryRequirementsNV"); }
+    total++; if (cast(void*)vkCmdPreprocessGeneratedCommandsNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdPreprocessGeneratedCommandsNV"); }
+    total++; if (cast(void*)vkCmdExecuteGeneratedCommandsNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdExecuteGeneratedCommandsNV"); }
+    total++; if (cast(void*)vkCmdBindPipelineShaderGroupNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindPipelineShaderGroupNV"); }
+    total++; if (cast(void*)vkCreateIndirectCommandsLayoutNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateIndirectCommandsLayoutNV"); }
+    total++; if (cast(void*)vkDestroyIndirectCommandsLayoutNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyIndirectCommandsLayoutNV"); }
+    total++; if (cast(void*)vkCmdSetDepthBias2EXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDepthBias2EXT"); }
+    total++; if (cast(void*)vkCreatePrivateDataSlotEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreatePrivateDataSlotEXT"); }
+    total++; if (cast(void*)vkDestroyPrivateDataSlotEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyPrivateDataSlotEXT"); }
+    total++; if (cast(void*)vkSetPrivateDataEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkSetPrivateDataEXT"); }
+    total++; if (cast(void*)vkGetPrivateDataEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPrivateDataEXT"); }
+    total++; if (cast(void*)vkCmdDispatchTileQCOM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDispatchTileQCOM"); }
+    total++; if (cast(void*)vkCmdBeginPerTileExecutionQCOM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBeginPerTileExecutionQCOM"); }
+    total++; if (cast(void*)vkCmdEndPerTileExecutionQCOM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdEndPerTileExecutionQCOM"); }
+    total++; if (cast(void*)vkGetDescriptorSetLayoutSizeEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDescriptorSetLayoutSizeEXT"); }
+    total++; if (cast(void*)vkGetDescriptorSetLayoutBindingOffsetEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDescriptorSetLayoutBindingOffsetEXT"); }
+    total++; if (cast(void*)vkGetDescriptorEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDescriptorEXT"); }
+    total++; if (cast(void*)vkCmdBindDescriptorBuffersEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindDescriptorBuffersEXT"); }
+    total++; if (cast(void*)vkCmdSetDescriptorBufferOffsetsEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDescriptorBufferOffsetsEXT"); }
+    total++; if (cast(void*)vkCmdBindDescriptorBufferEmbeddedSamplersEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindDescriptorBufferEmbeddedSamplersEXT"); }
+    total++; if (cast(void*)vkGetBufferOpaqueCaptureDescriptorDataEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetBufferOpaqueCaptureDescriptorDataEXT"); }
+    total++; if (cast(void*)vkGetImageOpaqueCaptureDescriptorDataEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetImageOpaqueCaptureDescriptorDataEXT"); }
+    total++; if (cast(void*)vkGetImageViewOpaqueCaptureDescriptorDataEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetImageViewOpaqueCaptureDescriptorDataEXT"); }
+    total++; if (cast(void*)vkGetSamplerOpaqueCaptureDescriptorDataEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetSamplerOpaqueCaptureDescriptorDataEXT"); }
+    total++; if (cast(void*)vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT"); }
+    total++; if (cast(void*)vkCmdSetFragmentShadingRateEnumNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetFragmentShadingRateEnumNV"); }
+    total++; if (cast(void*)vkGetDeviceFaultInfoEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceFaultInfoEXT"); }
+    total++; if (cast(void*)vkCmdSetVertexInputEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetVertexInputEXT"); }
+    total++; if (cast(void*)vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI"); }
+    total++; if (cast(void*)vkCmdSubpassShadingHUAWEI == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSubpassShadingHUAWEI"); }
+    total++; if (cast(void*)vkCmdBindInvocationMaskHUAWEI == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindInvocationMaskHUAWEI"); }
+    total++; if (cast(void*)vkGetMemoryRemoteAddressNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetMemoryRemoteAddressNV"); }
+    total++; if (cast(void*)vkGetPipelinePropertiesEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPipelinePropertiesEXT"); }
+    total++; if (cast(void*)vkCmdSetPatchControlPointsEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetPatchControlPointsEXT"); }
+    total++; if (cast(void*)vkCmdSetRasterizerDiscardEnableEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetRasterizerDiscardEnableEXT"); }
+    total++; if (cast(void*)vkCmdSetDepthBiasEnableEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDepthBiasEnableEXT"); }
+    total++; if (cast(void*)vkCmdSetLogicOpEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetLogicOpEXT"); }
+    total++; if (cast(void*)vkCmdSetPrimitiveRestartEnableEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetPrimitiveRestartEnableEXT"); }
+    total++; if (cast(void*)vkCmdSetColorWriteEnableEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetColorWriteEnableEXT"); }
+    total++; if (cast(void*)vkCmdDrawMultiEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawMultiEXT"); }
+    total++; if (cast(void*)vkCmdDrawMultiIndexedEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawMultiIndexedEXT"); }
+    total++; if (cast(void*)vkCreateMicromapEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateMicromapEXT"); }
+    total++; if (cast(void*)vkDestroyMicromapEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyMicromapEXT"); }
+    total++; if (cast(void*)vkCmdBuildMicromapsEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBuildMicromapsEXT"); }
+    total++; if (cast(void*)vkBuildMicromapsEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkBuildMicromapsEXT"); }
+    total++; if (cast(void*)vkCopyMicromapEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCopyMicromapEXT"); }
+    total++; if (cast(void*)vkCopyMicromapToMemoryEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCopyMicromapToMemoryEXT"); }
+    total++; if (cast(void*)vkCopyMemoryToMicromapEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCopyMemoryToMicromapEXT"); }
+    total++; if (cast(void*)vkWriteMicromapsPropertiesEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkWriteMicromapsPropertiesEXT"); }
+    total++; if (cast(void*)vkCmdCopyMicromapEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyMicromapEXT"); }
+    total++; if (cast(void*)vkCmdCopyMicromapToMemoryEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyMicromapToMemoryEXT"); }
+    total++; if (cast(void*)vkCmdCopyMemoryToMicromapEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyMemoryToMicromapEXT"); }
+    total++; if (cast(void*)vkCmdWriteMicromapsPropertiesEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdWriteMicromapsPropertiesEXT"); }
+    total++; if (cast(void*)vkGetDeviceMicromapCompatibilityEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceMicromapCompatibilityEXT"); }
+    total++; if (cast(void*)vkGetMicromapBuildSizesEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetMicromapBuildSizesEXT"); }
+    total++; if (cast(void*)vkCmdDrawClusterHUAWEI == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawClusterHUAWEI"); }
+    total++; if (cast(void*)vkCmdDrawClusterIndirectHUAWEI == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawClusterIndirectHUAWEI"); }
+    total++; if (cast(void*)vkSetDeviceMemoryPriorityEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkSetDeviceMemoryPriorityEXT"); }
+    total++; if (cast(void*)vkGetDescriptorSetLayoutHostMappingInfoVALVE == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDescriptorSetLayoutHostMappingInfoVALVE"); }
+    total++; if (cast(void*)vkGetDescriptorSetHostMappingVALVE == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDescriptorSetHostMappingVALVE"); }
+    total++; if (cast(void*)vkCmdCopyMemoryIndirectNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyMemoryIndirectNV"); }
+    total++; if (cast(void*)vkCmdCopyMemoryToImageIndirectNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyMemoryToImageIndirectNV"); }
+    total++; if (cast(void*)vkCmdDecompressMemoryNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDecompressMemoryNV"); }
+    total++; if (cast(void*)vkCmdDecompressMemoryIndirectCountNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDecompressMemoryIndirectCountNV"); }
+    total++; if (cast(void*)vkGetPipelineIndirectMemoryRequirementsNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPipelineIndirectMemoryRequirementsNV"); }
+    total++; if (cast(void*)vkCmdUpdatePipelineIndirectBufferNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdUpdatePipelineIndirectBufferNV"); }
+    total++; if (cast(void*)vkGetPipelineIndirectDeviceAddressNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPipelineIndirectDeviceAddressNV"); }
+    total++; if (cast(void*)vkCmdSetDepthClampEnableEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDepthClampEnableEXT"); }
+    total++; if (cast(void*)vkCmdSetPolygonModeEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetPolygonModeEXT"); }
+    total++; if (cast(void*)vkCmdSetRasterizationSamplesEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetRasterizationSamplesEXT"); }
+    total++; if (cast(void*)vkCmdSetSampleMaskEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetSampleMaskEXT"); }
+    total++; if (cast(void*)vkCmdSetAlphaToCoverageEnableEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetAlphaToCoverageEnableEXT"); }
+    total++; if (cast(void*)vkCmdSetAlphaToOneEnableEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetAlphaToOneEnableEXT"); }
+    total++; if (cast(void*)vkCmdSetLogicOpEnableEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetLogicOpEnableEXT"); }
+    total++; if (cast(void*)vkCmdSetColorBlendEnableEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetColorBlendEnableEXT"); }
+    total++; if (cast(void*)vkCmdSetColorBlendEquationEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetColorBlendEquationEXT"); }
+    total++; if (cast(void*)vkCmdSetColorWriteMaskEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetColorWriteMaskEXT"); }
+    total++; if (cast(void*)vkCmdSetTessellationDomainOriginEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetTessellationDomainOriginEXT"); }
+    total++; if (cast(void*)vkCmdSetRasterizationStreamEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetRasterizationStreamEXT"); }
+    total++; if (cast(void*)vkCmdSetConservativeRasterizationModeEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetConservativeRasterizationModeEXT"); }
+    total++; if (cast(void*)vkCmdSetExtraPrimitiveOverestimationSizeEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetExtraPrimitiveOverestimationSizeEXT"); }
+    total++; if (cast(void*)vkCmdSetDepthClipEnableEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDepthClipEnableEXT"); }
+    total++; if (cast(void*)vkCmdSetSampleLocationsEnableEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetSampleLocationsEnableEXT"); }
+    total++; if (cast(void*)vkCmdSetColorBlendAdvancedEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetColorBlendAdvancedEXT"); }
+    total++; if (cast(void*)vkCmdSetProvokingVertexModeEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetProvokingVertexModeEXT"); }
+    total++; if (cast(void*)vkCmdSetLineRasterizationModeEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetLineRasterizationModeEXT"); }
+    total++; if (cast(void*)vkCmdSetLineStippleEnableEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetLineStippleEnableEXT"); }
+    total++; if (cast(void*)vkCmdSetDepthClipNegativeOneToOneEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDepthClipNegativeOneToOneEXT"); }
+    total++; if (cast(void*)vkCmdSetViewportWScalingEnableNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetViewportWScalingEnableNV"); }
+    total++; if (cast(void*)vkCmdSetViewportSwizzleNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetViewportSwizzleNV"); }
+    total++; if (cast(void*)vkCmdSetCoverageToColorEnableNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetCoverageToColorEnableNV"); }
+    total++; if (cast(void*)vkCmdSetCoverageToColorLocationNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetCoverageToColorLocationNV"); }
+    total++; if (cast(void*)vkCmdSetCoverageModulationModeNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetCoverageModulationModeNV"); }
+    total++; if (cast(void*)vkCmdSetCoverageModulationTableEnableNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetCoverageModulationTableEnableNV"); }
+    total++; if (cast(void*)vkCmdSetCoverageModulationTableNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetCoverageModulationTableNV"); }
+    total++; if (cast(void*)vkCmdSetShadingRateImageEnableNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetShadingRateImageEnableNV"); }
+    total++; if (cast(void*)vkCmdSetRepresentativeFragmentTestEnableNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetRepresentativeFragmentTestEnableNV"); }
+    total++; if (cast(void*)vkCmdSetCoverageReductionModeNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetCoverageReductionModeNV"); }
+    total++; if (cast(void*)vkCreateTensorARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateTensorARM"); }
+    total++; if (cast(void*)vkDestroyTensorARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyTensorARM"); }
+    total++; if (cast(void*)vkCreateTensorViewARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateTensorViewARM"); }
+    total++; if (cast(void*)vkDestroyTensorViewARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyTensorViewARM"); }
+    total++; if (cast(void*)vkGetTensorMemoryRequirementsARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetTensorMemoryRequirementsARM"); }
+    total++; if (cast(void*)vkBindTensorMemoryARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkBindTensorMemoryARM"); }
+    total++; if (cast(void*)vkGetDeviceTensorMemoryRequirementsARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceTensorMemoryRequirementsARM"); }
+    total++; if (cast(void*)vkCmdCopyTensorARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyTensorARM"); }
+    total++; if (cast(void*)vkGetTensorOpaqueCaptureDescriptorDataARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetTensorOpaqueCaptureDescriptorDataARM"); }
+    total++; if (cast(void*)vkGetTensorViewOpaqueCaptureDescriptorDataARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetTensorViewOpaqueCaptureDescriptorDataARM"); }
+    total++; if (cast(void*)vkGetShaderModuleIdentifierEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetShaderModuleIdentifierEXT"); }
+    total++; if (cast(void*)vkGetShaderModuleCreateInfoIdentifierEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetShaderModuleCreateInfoIdentifierEXT"); }
+    total++; if (cast(void*)vkCreateOpticalFlowSessionNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateOpticalFlowSessionNV"); }
+    total++; if (cast(void*)vkDestroyOpticalFlowSessionNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyOpticalFlowSessionNV"); }
+    total++; if (cast(void*)vkBindOpticalFlowSessionImageNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkBindOpticalFlowSessionImageNV"); }
+    total++; if (cast(void*)vkCmdOpticalFlowExecuteNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdOpticalFlowExecuteNV"); }
+    total++; if (cast(void*)vkAntiLagUpdateAMD == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkAntiLagUpdateAMD"); }
+    total++; if (cast(void*)vkCreateShadersEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateShadersEXT"); }
+    total++; if (cast(void*)vkDestroyShaderEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyShaderEXT"); }
+    total++; if (cast(void*)vkGetShaderBinaryDataEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetShaderBinaryDataEXT"); }
+    total++; if (cast(void*)vkCmdBindShadersEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindShadersEXT"); }
+    total++; if (cast(void*)vkCmdSetDepthClampRangeEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetDepthClampRangeEXT"); }
+    total++; if (cast(void*)vkGetFramebufferTilePropertiesQCOM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetFramebufferTilePropertiesQCOM"); }
+    total++; if (cast(void*)vkGetDynamicRenderingTilePropertiesQCOM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDynamicRenderingTilePropertiesQCOM"); }
+    total++; if (cast(void*)vkConvertCooperativeVectorMatrixNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkConvertCooperativeVectorMatrixNV"); }
+    total++; if (cast(void*)vkCmdConvertCooperativeVectorMatrixNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdConvertCooperativeVectorMatrixNV"); }
+    total++; if (cast(void*)vkSetLatencySleepModeNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkSetLatencySleepModeNV"); }
+    total++; if (cast(void*)vkLatencySleepNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkLatencySleepNV"); }
+    total++; if (cast(void*)vkSetLatencyMarkerNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkSetLatencyMarkerNV"); }
+    total++; if (cast(void*)vkGetLatencyTimingsNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetLatencyTimingsNV"); }
+    total++; if (cast(void*)vkQueueNotifyOutOfBandNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkQueueNotifyOutOfBandNV"); }
+    total++; if (cast(void*)vkCreateDataGraphPipelinesARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateDataGraphPipelinesARM"); }
+    total++; if (cast(void*)vkCreateDataGraphPipelineSessionARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateDataGraphPipelineSessionARM"); }
+    total++; if (cast(void*)vkGetDataGraphPipelineSessionBindPointRequirementsARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDataGraphPipelineSessionBindPointRequirementsARM"); }
+    total++; if (cast(void*)vkGetDataGraphPipelineSessionMemoryRequirementsARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDataGraphPipelineSessionMemoryRequirementsARM"); }
+    total++; if (cast(void*)vkBindDataGraphPipelineSessionMemoryARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkBindDataGraphPipelineSessionMemoryARM"); }
+    total++; if (cast(void*)vkDestroyDataGraphPipelineSessionARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyDataGraphPipelineSessionARM"); }
+    total++; if (cast(void*)vkCmdDispatchDataGraphARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDispatchDataGraphARM"); }
+    total++; if (cast(void*)vkGetDataGraphPipelineAvailablePropertiesARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDataGraphPipelineAvailablePropertiesARM"); }
+    total++; if (cast(void*)vkGetDataGraphPipelinePropertiesARM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDataGraphPipelinePropertiesARM"); }
+    total++; if (cast(void*)vkCmdSetAttachmentFeedbackLoopEnableEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetAttachmentFeedbackLoopEnableEXT"); }
+    total++; if (cast(void*)vkCmdBindTileMemoryQCOM == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBindTileMemoryQCOM"); }
+    total++; if (cast(void*)vkCmdDecompressMemoryEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDecompressMemoryEXT"); }
+    total++; if (cast(void*)vkCmdDecompressMemoryIndirectCountEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDecompressMemoryIndirectCountEXT"); }
+    total++; if (cast(void*)vkCreateExternalComputeQueueNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateExternalComputeQueueNV"); }
+    total++; if (cast(void*)vkDestroyExternalComputeQueueNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyExternalComputeQueueNV"); }
+    total++; if (cast(void*)vkGetClusterAccelerationStructureBuildSizesNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetClusterAccelerationStructureBuildSizesNV"); }
+    total++; if (cast(void*)vkCmdBuildClusterAccelerationStructureIndirectNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBuildClusterAccelerationStructureIndirectNV"); }
+    total++; if (cast(void*)vkGetPartitionedAccelerationStructuresBuildSizesNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetPartitionedAccelerationStructuresBuildSizesNV"); }
+    total++; if (cast(void*)vkCmdBuildPartitionedAccelerationStructuresNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBuildPartitionedAccelerationStructuresNV"); }
+    total++; if (cast(void*)vkGetGeneratedCommandsMemoryRequirementsEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetGeneratedCommandsMemoryRequirementsEXT"); }
+    total++; if (cast(void*)vkCmdPreprocessGeneratedCommandsEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdPreprocessGeneratedCommandsEXT"); }
+    total++; if (cast(void*)vkCmdExecuteGeneratedCommandsEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdExecuteGeneratedCommandsEXT"); }
+    total++; if (cast(void*)vkCreateIndirectCommandsLayoutEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateIndirectCommandsLayoutEXT"); }
+    total++; if (cast(void*)vkDestroyIndirectCommandsLayoutEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyIndirectCommandsLayoutEXT"); }
+    total++; if (cast(void*)vkCreateIndirectExecutionSetEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateIndirectExecutionSetEXT"); }
+    total++; if (cast(void*)vkDestroyIndirectExecutionSetEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyIndirectExecutionSetEXT"); }
+    total++; if (cast(void*)vkUpdateIndirectExecutionSetPipelineEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkUpdateIndirectExecutionSetPipelineEXT"); }
+    total++; if (cast(void*)vkUpdateIndirectExecutionSetShaderEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkUpdateIndirectExecutionSetShaderEXT"); }
+    total++; if (cast(void*)vkCmdEndRendering2EXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdEndRendering2EXT"); }
+    total++; if (cast(void*)vkCmdBeginCustomResolveEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBeginCustomResolveEXT"); }
+    total++; if (cast(void*)vkCmdSetComputeOccupancyPriorityNV == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetComputeOccupancyPriorityNV"); }
+    total++; if (cast(void*)vkCreateAccelerationStructureKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateAccelerationStructureKHR"); }
+    total++; if (cast(void*)vkDestroyAccelerationStructureKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkDestroyAccelerationStructureKHR"); }
+    total++; if (cast(void*)vkCmdBuildAccelerationStructuresKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBuildAccelerationStructuresKHR"); }
+    total++; if (cast(void*)vkCmdBuildAccelerationStructuresIndirectKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdBuildAccelerationStructuresIndirectKHR"); }
+    total++; if (cast(void*)vkBuildAccelerationStructuresKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkBuildAccelerationStructuresKHR"); }
+    total++; if (cast(void*)vkCopyAccelerationStructureKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCopyAccelerationStructureKHR"); }
+    total++; if (cast(void*)vkCopyAccelerationStructureToMemoryKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCopyAccelerationStructureToMemoryKHR"); }
+    total++; if (cast(void*)vkCopyMemoryToAccelerationStructureKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCopyMemoryToAccelerationStructureKHR"); }
+    total++; if (cast(void*)vkWriteAccelerationStructuresPropertiesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkWriteAccelerationStructuresPropertiesKHR"); }
+    total++; if (cast(void*)vkCmdCopyAccelerationStructureKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyAccelerationStructureKHR"); }
+    total++; if (cast(void*)vkCmdCopyAccelerationStructureToMemoryKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyAccelerationStructureToMemoryKHR"); }
+    total++; if (cast(void*)vkCmdCopyMemoryToAccelerationStructureKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdCopyMemoryToAccelerationStructureKHR"); }
+    total++; if (cast(void*)vkGetAccelerationStructureDeviceAddressKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetAccelerationStructureDeviceAddressKHR"); }
+    total++; if (cast(void*)vkCmdWriteAccelerationStructuresPropertiesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdWriteAccelerationStructuresPropertiesKHR"); }
+    total++; if (cast(void*)vkGetDeviceAccelerationStructureCompatibilityKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetDeviceAccelerationStructureCompatibilityKHR"); }
+    total++; if (cast(void*)vkGetAccelerationStructureBuildSizesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetAccelerationStructureBuildSizesKHR"); }
+    total++; if (cast(void*)vkCmdTraceRaysKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdTraceRaysKHR"); }
+    total++; if (cast(void*)vkCreateRayTracingPipelinesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCreateRayTracingPipelinesKHR"); }
+    total++; if (cast(void*)vkGetRayTracingCaptureReplayShaderGroupHandlesKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetRayTracingCaptureReplayShaderGroupHandlesKHR"); }
+    total++; if (cast(void*)vkCmdTraceRaysIndirectKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdTraceRaysIndirectKHR"); }
+    total++; if (cast(void*)vkGetRayTracingShaderGroupStackSizeKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkGetRayTracingShaderGroupStackSizeKHR"); }
+    total++; if (cast(void*)vkCmdSetRayTracingPipelineStackSizeKHR == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdSetRayTracingPipelineStackSizeKHR"); }
+    total++; if (cast(void*)vkCmdDrawMeshTasksEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawMeshTasksEXT"); }
+    total++; if (cast(void*)vkCmdDrawMeshTasksIndirectEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawMeshTasksIndirectEXT"); }
+    total++; if (cast(void*)vkCmdDrawMeshTasksIndirectCountEXT == cast(void*)&sharedStub) { missing++; writefln("    ! MISSING: vkCmdDrawMeshTasksIndirectCountEXT"); }
+    writefln("  Summary: %d/%d functions loaded.", total - missing, total);
+}
+
+// Feature End

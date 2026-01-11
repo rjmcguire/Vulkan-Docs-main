@@ -741,7 +741,35 @@ def makeGenOpts(args):
             apicall           = 'VKAPI_ATTR ',
             apientry          = 'VKAPI_CALL ',
             apientryp         = 'VKAPI_PTR *',
-            alignFuncParam    = 48)
+            alignFuncParam    = 48,
+            imports           = ['vulkan_video'],
+            manualVideoTypes  = True)
+        ]
+
+    genOpts['vulkan_video.d'] = [
+          DOutputGenerator,
+          DGeneratorOptions(
+            conventions       = conventions,
+            filename          = 'vulkan_video.d',
+            directory         = directory,
+            genpath           = None,
+            apiname           = defaultAPIName, # Can stay same, we'll run with different registry arg
+            mergeApiNames     = mergeApiNames,
+            mergeInternalApis = mergeInternalApis,
+            profile           = None,
+            versions          = featuresPat,
+            emitversions      = featuresPat,
+            defaultExtensions = defaultExtensions,
+            addExtensions     = addExtensionsPat,
+            removeExtensions  = removeExtensionsPat,
+            emitExtensions    = emitExtensionsPat,
+            prefixText        = prefixStrings + vkPrefixStrings,
+            genFuncPointers   = True,
+            apicall           = 'VKAPI_ATTR ',
+            apientry          = 'VKAPI_CALL ',
+            apientryp         = 'VKAPI_PTR *',
+            alignFuncParam    = 48,
+            moduleName        = 'vulkan_video')
         ]
 
     # Vulkan versions to include for SC header - SC *removes* features from 1.0/1.1/1.2
