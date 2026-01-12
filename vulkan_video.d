@@ -154,18 +154,21 @@ enum StdVideoH264NonVclNaluType {
     STD_VIDEO_H264_NON_VCL_NALU_TYPE_INVALID = 0x7FFFFFFF,
 }
 struct StdVideoH264SpsVuiFlags {
-    uint aspect_ratio_info_present_flag;
-    uint overscan_info_present_flag;
-    uint overscan_appropriate_flag;
-    uint video_signal_type_present_flag;
-    uint video_full_range_flag;
-    uint color_description_present_flag;
-    uint chroma_loc_info_present_flag;
-    uint timing_info_present_flag;
-    uint fixed_frame_rate_flag;
-    uint bitstream_restriction_flag;
-    uint nal_hrd_parameters_present_flag;
-    uint vcl_hrd_parameters_present_flag;
+    mixin(bitfields!(
+        uint, "aspect_ratio_info_present_flag", 1,
+        uint, "overscan_info_present_flag", 1,
+        uint, "overscan_appropriate_flag", 1,
+        uint, "video_signal_type_present_flag", 1,
+        uint, "video_full_range_flag", 1,
+        uint, "color_description_present_flag", 1,
+        uint, "chroma_loc_info_present_flag", 1,
+        uint, "timing_info_present_flag", 1,
+        uint, "fixed_frame_rate_flag", 1,
+        uint, "bitstream_restriction_flag", 1,
+        uint, "nal_hrd_parameters_present_flag", 1,
+        uint, "vcl_hrd_parameters_present_flag", 1,
+        uint, "", 20
+    ));
 }
 struct StdVideoH264HrdParameters {
     ubyte cpb_cnt_minus1;
@@ -199,22 +202,25 @@ struct StdVideoH264SequenceParameterSetVui {
     const(StdVideoH264HrdParameters)* pHrdParameters;
 }
 struct StdVideoH264SpsFlags {
-    uint constraint_set0_flag;
-    uint constraint_set1_flag;
-    uint constraint_set2_flag;
-    uint constraint_set3_flag;
-    uint constraint_set4_flag;
-    uint constraint_set5_flag;
-    uint direct_8x8_inference_flag;
-    uint mb_adaptive_frame_field_flag;
-    uint frame_mbs_only_flag;
-    uint delta_pic_order_always_zero_flag;
-    uint separate_colour_plane_flag;
-    uint gaps_in_frame_num_value_allowed_flag;
-    uint qpprime_y_zero_transform_bypass_flag;
-    uint frame_cropping_flag;
-    uint seq_scaling_matrix_present_flag;
-    uint vui_parameters_present_flag;
+    mixin(bitfields!(
+        uint, "constraint_set0_flag", 1,
+        uint, "constraint_set1_flag", 1,
+        uint, "constraint_set2_flag", 1,
+        uint, "constraint_set3_flag", 1,
+        uint, "constraint_set4_flag", 1,
+        uint, "constraint_set5_flag", 1,
+        uint, "direct_8x8_inference_flag", 1,
+        uint, "mb_adaptive_frame_field_flag", 1,
+        uint, "frame_mbs_only_flag", 1,
+        uint, "delta_pic_order_always_zero_flag", 1,
+        uint, "separate_colour_plane_flag", 1,
+        uint, "gaps_in_frame_num_value_allowed_flag", 1,
+        uint, "qpprime_y_zero_transform_bypass_flag", 1,
+        uint, "frame_cropping_flag", 1,
+        uint, "seq_scaling_matrix_present_flag", 1,
+        uint, "vui_parameters_present_flag", 1,
+        uint, "", 16
+    ));
 }
 struct StdVideoH264ScalingLists {
     ushort scaling_list_present_mask;
@@ -250,14 +256,17 @@ struct StdVideoH264SequenceParameterSet {
     const(StdVideoH264SequenceParameterSetVui)* pSequenceParameterSetVui;
 }
 struct StdVideoH264PpsFlags {
-    uint transform_8x8_mode_flag;
-    uint redundant_pic_cnt_present_flag;
-    uint constrained_intra_pred_flag;
-    uint deblocking_filter_control_present_flag;
-    uint weighted_pred_flag;
-    uint bottom_field_pic_order_in_frame_present_flag;
-    uint entropy_coding_mode_flag;
-    uint pic_scaling_matrix_present_flag;
+    mixin(bitfields!(
+        uint, "transform_8x8_mode_flag", 1,
+        uint, "redundant_pic_cnt_present_flag", 1,
+        uint, "constrained_intra_pred_flag", 1,
+        uint, "deblocking_filter_control_present_flag", 1,
+        uint, "weighted_pred_flag", 1,
+        uint, "bottom_field_pic_order_in_frame_present_flag", 1,
+        uint, "entropy_coding_mode_flag", 1,
+        uint, "pic_scaling_matrix_present_flag", 1,
+        uint, "", 24
+    ));
 }
 struct StdVideoH264PictureParameterSet {
     StdVideoH264PpsFlags flags;
@@ -284,12 +293,15 @@ enum StdVideoDecodeH264FieldOrderCount {
     STD_VIDEO_DECODE_H264_FIELD_ORDER_COUNT_INVALID = 0x7FFFFFFF,
 }
 struct StdVideoDecodeH264PictureInfoFlags {
-    uint field_pic_flag;
-    uint is_intra;
-    uint IdrPicFlag;
-    uint bottom_field_flag;
-    uint is_reference;
-    uint complementary_field_pair;
+    mixin(bitfields!(
+        uint, "field_pic_flag", 1,
+        uint, "is_intra", 1,
+        uint, "IdrPicFlag", 1,
+        uint, "bottom_field_flag", 1,
+        uint, "is_reference", 1,
+        uint, "complementary_field_pair", 1,
+        uint, "", 26
+    ));
 }
 struct StdVideoDecodeH264PictureInfo {
     StdVideoDecodeH264PictureInfoFlags flags;
@@ -302,10 +314,13 @@ struct StdVideoDecodeH264PictureInfo {
     int[STD_VIDEO_DECODE_H264_FIELD_ORDER_COUNT_LIST_SIZE] PicOrderCnt;
 }
 struct StdVideoDecodeH264ReferenceInfoFlags {
-    uint top_field_flag;
-    uint bottom_field_flag;
-    uint used_for_long_term_reference;
-    uint is_non_existing;
+    mixin(bitfields!(
+        uint, "top_field_flag", 1,
+        uint, "bottom_field_flag", 1,
+        uint, "used_for_long_term_reference", 1,
+        uint, "is_non_existing", 1,
+        uint, "", 28
+    ));
 }
 struct StdVideoDecodeH264ReferenceInfo {
     StdVideoDecodeH264ReferenceInfoFlags flags;
@@ -338,26 +353,34 @@ struct StdVideoEncodeH264WeightTable {
     byte[STD_VIDEO_H264_MAX_NUM_LIST_REF][STD_VIDEO_H264_MAX_CHROMA_PLANES] chroma_offset_l1;
 }
 struct StdVideoEncodeH264SliceHeaderFlags {
-    uint direct_spatial_mv_pred_flag;
-    uint num_ref_idx_active_override_flag;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "direct_spatial_mv_pred_flag", 1,
+        uint, "num_ref_idx_active_override_flag", 1,
+        uint, "reserved", 30
+    ));
 }
 struct StdVideoEncodeH264PictureInfoFlags {
-    uint IdrPicFlag;
-    uint is_reference;
-    uint no_output_of_prior_pics_flag;
-    uint long_term_reference_flag;
-    uint adaptive_ref_pic_marking_mode_flag;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "IdrPicFlag", 1,
+        uint, "is_reference", 1,
+        uint, "no_output_of_prior_pics_flag", 1,
+        uint, "long_term_reference_flag", 1,
+        uint, "adaptive_ref_pic_marking_mode_flag", 1,
+        uint, "reserved", 27
+    ));
 }
 struct StdVideoEncodeH264ReferenceInfoFlags {
-    uint used_for_long_term_reference;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "used_for_long_term_reference", 1,
+        uint, "reserved", 31
+    ));
 }
 struct StdVideoEncodeH264ReferenceListsInfoFlags {
-    uint ref_pic_list_modification_flag_l0;
-    uint ref_pic_list_modification_flag_l1;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "ref_pic_list_modification_flag_l0", 1,
+        uint, "ref_pic_list_modification_flag_l1", 1,
+        uint, "reserved", 30
+    ));
 }
 struct StdVideoEncodeH264RefListModEntry {
     StdVideoH264ModificationOfPicNumsIdc modification_of_pic_nums_idc;
@@ -521,13 +544,16 @@ struct StdVideoH265SubLayerHrdParameters {
     uint cbr_flag;
 }
 struct StdVideoH265HrdFlags {
-    uint nal_hrd_parameters_present_flag;
-    uint vcl_hrd_parameters_present_flag;
-    uint sub_pic_hrd_params_present_flag;
-    uint sub_pic_cpb_params_in_pic_timing_sei_flag;
-    uint fixed_pic_rate_general_flag;
-    uint fixed_pic_rate_within_cvs_flag;
-    uint low_delay_hrd_flag;
+    mixin(bitfields!(
+        uint, "nal_hrd_parameters_present_flag", 1,
+        uint, "vcl_hrd_parameters_present_flag", 1,
+        uint, "sub_pic_hrd_params_present_flag", 1,
+        uint, "sub_pic_cpb_params_in_pic_timing_sei_flag", 1,
+        uint, "fixed_pic_rate_general_flag", 8,
+        uint, "fixed_pic_rate_within_cvs_flag", 8,
+        uint, "low_delay_hrd_flag", 8,
+        uint, "", 4
+    ));
 }
 struct StdVideoH265HrdParameters {
     StdVideoH265HrdFlags flags;
@@ -547,17 +573,23 @@ struct StdVideoH265HrdParameters {
     const(StdVideoH265SubLayerHrdParameters)* pSubLayerHrdParametersVcl;
 }
 struct StdVideoH265VpsFlags {
-    uint vps_temporal_id_nesting_flag;
-    uint vps_sub_layer_ordering_info_present_flag;
-    uint vps_timing_info_present_flag;
-    uint vps_poc_proportional_to_timing_flag;
+    mixin(bitfields!(
+        uint, "vps_temporal_id_nesting_flag", 1,
+        uint, "vps_sub_layer_ordering_info_present_flag", 1,
+        uint, "vps_timing_info_present_flag", 1,
+        uint, "vps_poc_proportional_to_timing_flag", 1,
+        uint, "", 28
+    ));
 }
 struct StdVideoH265ProfileTierLevelFlags {
-    uint general_tier_flag;
-    uint general_progressive_source_flag;
-    uint general_interlaced_source_flag;
-    uint general_non_packed_constraint_flag;
-    uint general_frame_only_constraint_flag;
+    mixin(bitfields!(
+        uint, "general_tier_flag", 1,
+        uint, "general_progressive_source_flag", 1,
+        uint, "general_interlaced_source_flag", 1,
+        uint, "general_non_packed_constraint_flag", 1,
+        uint, "general_frame_only_constraint_flag", 1,
+        uint, "", 27
+    ));
 }
 struct StdVideoH265ProfileTierLevel {
     StdVideoH265ProfileTierLevelFlags flags;
@@ -587,24 +619,27 @@ struct StdVideoH265ScalingLists {
     ubyte[STD_VIDEO_H265_SCALING_LIST_32X32_NUM_LISTS] ScalingListDCCoef32x32;
 }
 struct StdVideoH265SpsVuiFlags {
-    uint aspect_ratio_info_present_flag;
-    uint overscan_info_present_flag;
-    uint overscan_appropriate_flag;
-    uint video_signal_type_present_flag;
-    uint video_full_range_flag;
-    uint colour_description_present_flag;
-    uint chroma_loc_info_present_flag;
-    uint neutral_chroma_indication_flag;
-    uint field_seq_flag;
-    uint frame_field_info_present_flag;
-    uint default_display_window_flag;
-    uint vui_timing_info_present_flag;
-    uint vui_poc_proportional_to_timing_flag;
-    uint vui_hrd_parameters_present_flag;
-    uint bitstream_restriction_flag;
-    uint tiles_fixed_structure_flag;
-    uint motion_vectors_over_pic_boundaries_flag;
-    uint restricted_ref_pic_lists_flag;
+    mixin(bitfields!(
+        uint, "aspect_ratio_info_present_flag", 1,
+        uint, "overscan_info_present_flag", 1,
+        uint, "overscan_appropriate_flag", 1,
+        uint, "video_signal_type_present_flag", 1,
+        uint, "video_full_range_flag", 1,
+        uint, "colour_description_present_flag", 1,
+        uint, "chroma_loc_info_present_flag", 1,
+        uint, "neutral_chroma_indication_flag", 1,
+        uint, "field_seq_flag", 1,
+        uint, "frame_field_info_present_flag", 1,
+        uint, "default_display_window_flag", 1,
+        uint, "vui_timing_info_present_flag", 1,
+        uint, "vui_poc_proportional_to_timing_flag", 1,
+        uint, "vui_hrd_parameters_present_flag", 1,
+        uint, "bitstream_restriction_flag", 1,
+        uint, "tiles_fixed_structure_flag", 1,
+        uint, "motion_vectors_over_pic_boundaries_flag", 1,
+        uint, "restricted_ref_pic_lists_flag", 1,
+        uint, "", 14
+    ));
 }
 struct StdVideoH265SequenceParameterSetVui {
     StdVideoH265SpsVuiFlags flags;
@@ -638,40 +673,46 @@ struct StdVideoH265PredictorPaletteEntries {
     ushort[STD_VIDEO_H265_PREDICTOR_PALETTE_COMPONENTS_LIST_SIZE][STD_VIDEO_H265_PREDICTOR_PALETTE_COMP_ENTRIES_LIST_SIZE] PredictorPaletteEntries;
 }
 struct StdVideoH265SpsFlags {
-    uint sps_temporal_id_nesting_flag;
-    uint separate_colour_plane_flag;
-    uint conformance_window_flag;
-    uint sps_sub_layer_ordering_info_present_flag;
-    uint scaling_list_enabled_flag;
-    uint sps_scaling_list_data_present_flag;
-    uint amp_enabled_flag;
-    uint sample_adaptive_offset_enabled_flag;
-    uint pcm_enabled_flag;
-    uint pcm_loop_filter_disabled_flag;
-    uint long_term_ref_pics_present_flag;
-    uint sps_temporal_mvp_enabled_flag;
-    uint strong_intra_smoothing_enabled_flag;
-    uint vui_parameters_present_flag;
-    uint sps_extension_present_flag;
-    uint sps_range_extension_flag;
-    uint transform_skip_rotation_enabled_flag;
-    uint transform_skip_context_enabled_flag;
-    uint implicit_rdpcm_enabled_flag;
-    uint explicit_rdpcm_enabled_flag;
-    uint extended_precision_processing_flag;
-    uint intra_smoothing_disabled_flag;
-    uint high_precision_offsets_enabled_flag;
-    uint persistent_rice_adaptation_enabled_flag;
-    uint cabac_bypass_alignment_enabled_flag;
-    uint sps_scc_extension_flag;
-    uint sps_curr_pic_ref_enabled_flag;
-    uint palette_mode_enabled_flag;
-    uint sps_palette_predictor_initializers_present_flag;
-    uint intra_boundary_filtering_disabled_flag;
+    mixin(bitfields!(
+        uint, "sps_temporal_id_nesting_flag", 1,
+        uint, "separate_colour_plane_flag", 1,
+        uint, "conformance_window_flag", 1,
+        uint, "sps_sub_layer_ordering_info_present_flag", 1,
+        uint, "scaling_list_enabled_flag", 1,
+        uint, "sps_scaling_list_data_present_flag", 1,
+        uint, "amp_enabled_flag", 1,
+        uint, "sample_adaptive_offset_enabled_flag", 1,
+        uint, "pcm_enabled_flag", 1,
+        uint, "pcm_loop_filter_disabled_flag", 1,
+        uint, "long_term_ref_pics_present_flag", 1,
+        uint, "sps_temporal_mvp_enabled_flag", 1,
+        uint, "strong_intra_smoothing_enabled_flag", 1,
+        uint, "vui_parameters_present_flag", 1,
+        uint, "sps_extension_present_flag", 1,
+        uint, "sps_range_extension_flag", 1,
+        uint, "transform_skip_rotation_enabled_flag", 1,
+        uint, "transform_skip_context_enabled_flag", 1,
+        uint, "implicit_rdpcm_enabled_flag", 1,
+        uint, "explicit_rdpcm_enabled_flag", 1,
+        uint, "extended_precision_processing_flag", 1,
+        uint, "intra_smoothing_disabled_flag", 1,
+        uint, "high_precision_offsets_enabled_flag", 1,
+        uint, "persistent_rice_adaptation_enabled_flag", 1,
+        uint, "cabac_bypass_alignment_enabled_flag", 1,
+        uint, "sps_scc_extension_flag", 1,
+        uint, "sps_curr_pic_ref_enabled_flag", 1,
+        uint, "palette_mode_enabled_flag", 1,
+        uint, "sps_palette_predictor_initializers_present_flag", 1,
+        uint, "intra_boundary_filtering_disabled_flag", 1,
+        uint, "", 2
+    ));
 }
 struct StdVideoH265ShortTermRefPicSetFlags {
-    uint inter_ref_pic_set_prediction_flag;
-    uint delta_rps_sign;
+    mixin(bitfields!(
+        uint, "inter_ref_pic_set_prediction_flag", 1,
+        uint, "delta_rps_sign", 1,
+        uint, "", 30
+    ));
 }
 struct StdVideoH265ShortTermRefPicSet {
     StdVideoH265ShortTermRefPicSetFlags flags;
@@ -735,37 +776,40 @@ struct StdVideoH265SequenceParameterSet {
     const(StdVideoH265PredictorPaletteEntries)* pPredictorPaletteEntries;
 }
 struct StdVideoH265PpsFlags {
-    uint dependent_slice_segments_enabled_flag;
-    uint output_flag_present_flag;
-    uint sign_data_hiding_enabled_flag;
-    uint cabac_init_present_flag;
-    uint constrained_intra_pred_flag;
-    uint transform_skip_enabled_flag;
-    uint cu_qp_delta_enabled_flag;
-    uint pps_slice_chroma_qp_offsets_present_flag;
-    uint weighted_pred_flag;
-    uint weighted_bipred_flag;
-    uint transquant_bypass_enabled_flag;
-    uint tiles_enabled_flag;
-    uint entropy_coding_sync_enabled_flag;
-    uint uniform_spacing_flag;
-    uint loop_filter_across_tiles_enabled_flag;
-    uint pps_loop_filter_across_slices_enabled_flag;
-    uint deblocking_filter_control_present_flag;
-    uint deblocking_filter_override_enabled_flag;
-    uint pps_deblocking_filter_disabled_flag;
-    uint pps_scaling_list_data_present_flag;
-    uint lists_modification_present_flag;
-    uint slice_segment_header_extension_present_flag;
-    uint pps_extension_present_flag;
-    uint cross_component_prediction_enabled_flag;
-    uint chroma_qp_offset_list_enabled_flag;
-    uint pps_curr_pic_ref_enabled_flag;
-    uint residual_adaptive_colour_transform_enabled_flag;
-    uint pps_slice_act_qp_offsets_present_flag;
-    uint pps_palette_predictor_initializers_present_flag;
-    uint monochrome_palette_flag;
-    uint pps_range_extension_flag;
+    mixin(bitfields!(
+        uint, "dependent_slice_segments_enabled_flag", 1,
+        uint, "output_flag_present_flag", 1,
+        uint, "sign_data_hiding_enabled_flag", 1,
+        uint, "cabac_init_present_flag", 1,
+        uint, "constrained_intra_pred_flag", 1,
+        uint, "transform_skip_enabled_flag", 1,
+        uint, "cu_qp_delta_enabled_flag", 1,
+        uint, "pps_slice_chroma_qp_offsets_present_flag", 1,
+        uint, "weighted_pred_flag", 1,
+        uint, "weighted_bipred_flag", 1,
+        uint, "transquant_bypass_enabled_flag", 1,
+        uint, "tiles_enabled_flag", 1,
+        uint, "entropy_coding_sync_enabled_flag", 1,
+        uint, "uniform_spacing_flag", 1,
+        uint, "loop_filter_across_tiles_enabled_flag", 1,
+        uint, "pps_loop_filter_across_slices_enabled_flag", 1,
+        uint, "deblocking_filter_control_present_flag", 1,
+        uint, "deblocking_filter_override_enabled_flag", 1,
+        uint, "pps_deblocking_filter_disabled_flag", 1,
+        uint, "pps_scaling_list_data_present_flag", 1,
+        uint, "lists_modification_present_flag", 1,
+        uint, "slice_segment_header_extension_present_flag", 1,
+        uint, "pps_extension_present_flag", 1,
+        uint, "cross_component_prediction_enabled_flag", 1,
+        uint, "chroma_qp_offset_list_enabled_flag", 1,
+        uint, "pps_curr_pic_ref_enabled_flag", 1,
+        uint, "residual_adaptive_colour_transform_enabled_flag", 1,
+        uint, "pps_slice_act_qp_offsets_present_flag", 1,
+        uint, "pps_palette_predictor_initializers_present_flag", 1,
+        uint, "monochrome_palette_flag", 1,
+        uint, "pps_range_extension_flag", 1,
+        uint, "", 1
+    ));
 }
 struct StdVideoH265PictureParameterSet {
     StdVideoH265PpsFlags flags;
@@ -812,10 +856,13 @@ enum STD_VIDEO_DECODE_H265_REF_PIC_SET_LIST_SIZE = 8;
 enum VK_STD_VULKAN_VIDEO_CODEC_H265_DECODE_SPEC_VERSION = VK_STD_VULKAN_VIDEO_CODEC_H265_DECODE_API_VERSION_1_0_0;
 enum VK_STD_VULKAN_VIDEO_CODEC_H265_DECODE_EXTENSION_NAME = "VK_STD_vulkan_video_codec_h265_decode";
 struct StdVideoDecodeH265PictureInfoFlags {
-    uint IrapPicFlag;
-    uint IdrPicFlag;
-    uint IsReference;
-    uint short_term_ref_pic_set_sps_flag;
+    mixin(bitfields!(
+        uint, "IrapPicFlag", 1,
+        uint, "IdrPicFlag", 1,
+        uint, "IsReference", 1,
+        uint, "short_term_ref_pic_set_sps_flag", 1,
+        uint, "", 28
+    ));
 }
 struct StdVideoDecodeH265PictureInfo {
     StdVideoDecodeH265PictureInfoFlags flags;
@@ -831,8 +878,11 @@ struct StdVideoDecodeH265PictureInfo {
     ubyte[STD_VIDEO_DECODE_H265_REF_PIC_SET_LIST_SIZE] RefPicSetLtCurr;
 }
 struct StdVideoDecodeH265ReferenceInfoFlags {
-    uint used_for_long_term_reference;
-    uint unused_for_reference;
+    mixin(bitfields!(
+        uint, "used_for_long_term_reference", 1,
+        uint, "unused_for_reference", 1,
+        uint, "", 30
+    ));
 }
 struct StdVideoDecodeH265ReferenceInfo {
     StdVideoDecodeH265ReferenceInfoFlags flags;
@@ -863,19 +913,21 @@ struct StdVideoEncodeH265WeightTable {
     byte[STD_VIDEO_H265_MAX_NUM_LIST_REF][STD_VIDEO_H265_MAX_CHROMA_PLANES] delta_chroma_offset_l1;
 }
 struct StdVideoEncodeH265SliceSegmentHeaderFlags {
-    uint first_slice_segment_in_pic_flag;
-    uint dependent_slice_segment_flag;
-    uint slice_sao_luma_flag;
-    uint slice_sao_chroma_flag;
-    uint num_ref_idx_active_override_flag;
-    uint mvd_l1_zero_flag;
-    uint cabac_init_flag;
-    uint cu_chroma_qp_offset_enabled_flag;
-    uint deblocking_filter_override_flag;
-    uint slice_deblocking_filter_disabled_flag;
-    uint collocated_from_l0_flag;
-    uint slice_loop_filter_across_slices_enabled_flag;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "first_slice_segment_in_pic_flag", 1,
+        uint, "dependent_slice_segment_flag", 1,
+        uint, "slice_sao_luma_flag", 1,
+        uint, "slice_sao_chroma_flag", 1,
+        uint, "num_ref_idx_active_override_flag", 1,
+        uint, "mvd_l1_zero_flag", 1,
+        uint, "cabac_init_flag", 1,
+        uint, "cu_chroma_qp_offset_enabled_flag", 1,
+        uint, "deblocking_filter_override_flag", 1,
+        uint, "slice_deblocking_filter_disabled_flag", 1,
+        uint, "collocated_from_l0_flag", 1,
+        uint, "slice_loop_filter_across_slices_enabled_flag", 1,
+        uint, "reserved", 20
+    ));
 }
 struct StdVideoEncodeH265SliceSegmentHeader {
     StdVideoEncodeH265SliceSegmentHeaderFlags flags;
@@ -895,9 +947,11 @@ struct StdVideoEncodeH265SliceSegmentHeader {
     const(StdVideoEncodeH265WeightTable)* pWeightTable;
 }
 struct StdVideoEncodeH265ReferenceListsInfoFlags {
-    uint ref_pic_list_modification_flag_l0;
-    uint ref_pic_list_modification_flag_l1;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "ref_pic_list_modification_flag_l0", 1,
+        uint, "ref_pic_list_modification_flag_l1", 1,
+        uint, "reserved", 30
+    ));
 }
 struct StdVideoEncodeH265ReferenceListsInfo {
     StdVideoEncodeH265ReferenceListsInfoFlags flags;
@@ -909,16 +963,18 @@ struct StdVideoEncodeH265ReferenceListsInfo {
     ubyte[STD_VIDEO_H265_MAX_NUM_LIST_REF] list_entry_l1;
 }
 struct StdVideoEncodeH265PictureInfoFlags {
-    uint is_reference;
-    uint IrapPicFlag;
-    uint used_for_long_term_reference;
-    uint discardable_flag;
-    uint cross_layer_bla_flag;
-    uint pic_output_flag;
-    uint no_output_of_prior_pics_flag;
-    uint short_term_ref_pic_set_sps_flag;
-    uint slice_temporal_mvp_enabled_flag;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "is_reference", 1,
+        uint, "IrapPicFlag", 1,
+        uint, "used_for_long_term_reference", 1,
+        uint, "discardable_flag", 1,
+        uint, "cross_layer_bla_flag", 1,
+        uint, "pic_output_flag", 1,
+        uint, "no_output_of_prior_pics_flag", 1,
+        uint, "short_term_ref_pic_set_sps_flag", 1,
+        uint, "slice_temporal_mvp_enabled_flag", 1,
+        uint, "reserved", 23
+    ));
 }
 struct StdVideoEncodeH265LongTermRefPics {
     ubyte num_long_term_sps;
@@ -944,9 +1000,11 @@ struct StdVideoEncodeH265PictureInfo {
     const(StdVideoEncodeH265LongTermRefPics)* pLongTermRefPics;
 }
 struct StdVideoEncodeH265ReferenceInfoFlags {
-    uint used_for_long_term_reference;
-    uint unused_for_reference;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "used_for_long_term_reference", 1,
+        uint, "unused_for_reference", 1,
+        uint, "reserved", 30
+    ));
 }
 struct StdVideoEncodeH265ReferenceInfo {
     StdVideoEncodeH265ReferenceInfoFlags flags;
@@ -1113,11 +1171,13 @@ enum StdVideoAV1ChromaSamplePosition {
     STD_VIDEO_AV1_CHROMA_SAMPLE_POSITION_INVALID = 0x7FFFFFFF,
 }
 struct StdVideoAV1ColorConfigFlags {
-    uint mono_chrome;
-    uint color_range;
-    uint separate_uv_delta_q;
-    uint color_description_present_flag;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "mono_chrome", 1,
+        uint, "color_range", 1,
+        uint, "separate_uv_delta_q", 1,
+        uint, "color_description_present_flag", 1,
+        uint, "reserved", 28
+    ));
 }
 struct StdVideoAV1ColorConfig {
     StdVideoAV1ColorConfigFlags flags;
@@ -1131,8 +1191,10 @@ struct StdVideoAV1ColorConfig {
     StdVideoAV1ChromaSamplePosition chroma_sample_position;
 }
 struct StdVideoAV1TimingInfoFlags {
-    uint equal_picture_interval;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "equal_picture_interval", 1,
+        uint, "reserved", 31
+    ));
 }
 struct StdVideoAV1TimingInfo {
     StdVideoAV1TimingInfoFlags flags;
@@ -1141,9 +1203,11 @@ struct StdVideoAV1TimingInfo {
     uint num_ticks_per_picture_minus_1;
 }
 struct StdVideoAV1LoopFilterFlags {
-    uint loop_filter_delta_enabled;
-    uint loop_filter_delta_update;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "loop_filter_delta_enabled", 1,
+        uint, "loop_filter_delta_update", 1,
+        uint, "reserved", 30
+    ));
 }
 struct StdVideoAV1LoopFilter {
     StdVideoAV1LoopFilterFlags flags;
@@ -1155,9 +1219,11 @@ struct StdVideoAV1LoopFilter {
     byte[STD_VIDEO_AV1_LOOP_FILTER_ADJUSTMENTS] loop_filter_mode_deltas;
 }
 struct StdVideoAV1QuantizationFlags {
-    uint using_qmatrix;
-    uint diff_uv_delta;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "using_qmatrix", 1,
+        uint, "diff_uv_delta", 1,
+        uint, "reserved", 30
+    ));
 }
 struct StdVideoAV1Quantization {
     StdVideoAV1QuantizationFlags flags;
@@ -1176,8 +1242,10 @@ struct StdVideoAV1Segmentation {
     short[STD_VIDEO_AV1_MAX_SEGMENTS][STD_VIDEO_AV1_SEG_LVL_MAX] FeatureData;
 }
 struct StdVideoAV1TileInfoFlags {
-    uint uniform_tile_spacing_flag;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "uniform_tile_spacing_flag", 1,
+        uint, "reserved", 31
+    ));
 }
 struct StdVideoAV1TileInfo {
     StdVideoAV1TileInfoFlags flags;
@@ -1208,11 +1276,13 @@ struct StdVideoAV1GlobalMotion {
     int[STD_VIDEO_AV1_NUM_REF_FRAMES][STD_VIDEO_AV1_GLOBAL_MOTION_PARAMS] gm_params;
 }
 struct StdVideoAV1FilmGrainFlags {
-    uint chroma_scaling_from_luma;
-    uint overlap_flag;
-    uint clip_to_restricted_range;
-    uint update_grain;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "chroma_scaling_from_luma", 1,
+        uint, "overlap_flag", 1,
+        uint, "clip_to_restricted_range", 1,
+        uint, "update_grain", 1,
+        uint, "reserved", 28
+    ));
 }
 struct StdVideoAV1FilmGrain {
     StdVideoAV1FilmGrainFlags flags;
@@ -1242,26 +1312,28 @@ struct StdVideoAV1FilmGrain {
     ushort cr_offset;
 }
 struct StdVideoAV1SequenceHeaderFlags {
-    uint still_picture;
-    uint reduced_still_picture_header;
-    uint use_128x128_superblock;
-    uint enable_filter_intra;
-    uint enable_intra_edge_filter;
-    uint enable_interintra_compound;
-    uint enable_masked_compound;
-    uint enable_warped_motion;
-    uint enable_dual_filter;
-    uint enable_order_hint;
-    uint enable_jnt_comp;
-    uint enable_ref_frame_mvs;
-    uint frame_id_numbers_present_flag;
-    uint enable_superres;
-    uint enable_cdef;
-    uint enable_restoration;
-    uint film_grain_params_present;
-    uint timing_info_present_flag;
-    uint initial_display_delay_present_flag;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "still_picture", 1,
+        uint, "reduced_still_picture_header", 1,
+        uint, "use_128x128_superblock", 1,
+        uint, "enable_filter_intra", 1,
+        uint, "enable_intra_edge_filter", 1,
+        uint, "enable_interintra_compound", 1,
+        uint, "enable_masked_compound", 1,
+        uint, "enable_warped_motion", 1,
+        uint, "enable_dual_filter", 1,
+        uint, "enable_order_hint", 1,
+        uint, "enable_jnt_comp", 1,
+        uint, "enable_ref_frame_mvs", 1,
+        uint, "frame_id_numbers_present_flag", 1,
+        uint, "enable_superres", 1,
+        uint, "enable_cdef", 1,
+        uint, "enable_restoration", 1,
+        uint, "film_grain_params_present", 1,
+        uint, "timing_info_present_flag", 1,
+        uint, "initial_display_delay_present_flag", 1,
+        uint, "reserved", 13
+    ));
 }
 struct StdVideoAV1SequenceHeader {
     StdVideoAV1SequenceHeaderFlags flags;
@@ -1285,36 +1357,38 @@ enum VK_STD_VULKAN_VIDEO_CODEC_AV1_DECODE_API_VERSION_1_0_0 = VK_MAKE_VIDEO_STD_
 enum VK_STD_VULKAN_VIDEO_CODEC_AV1_DECODE_SPEC_VERSION = VK_STD_VULKAN_VIDEO_CODEC_AV1_DECODE_API_VERSION_1_0_0;
 enum VK_STD_VULKAN_VIDEO_CODEC_AV1_DECODE_EXTENSION_NAME = "VK_STD_vulkan_video_codec_av1_decode";
 struct StdVideoDecodeAV1PictureInfoFlags {
-    uint error_resilient_mode;
-    uint disable_cdf_update;
-    uint use_superres;
-    uint render_and_frame_size_different;
-    uint allow_screen_content_tools;
-    uint is_filter_switchable;
-    uint force_integer_mv;
-    uint frame_size_override_flag;
-    uint buffer_removal_time_present_flag;
-    uint allow_intrabc;
-    uint frame_refs_short_signaling;
-    uint allow_high_precision_mv;
-    uint is_motion_mode_switchable;
-    uint use_ref_frame_mvs;
-    uint disable_frame_end_update_cdf;
-    uint allow_warped_motion;
-    uint reduced_tx_set;
-    uint reference_select;
-    uint skip_mode_present;
-    uint delta_q_present;
-    uint delta_lf_present;
-    uint delta_lf_multi;
-    uint segmentation_enabled;
-    uint segmentation_update_map;
-    uint segmentation_temporal_update;
-    uint segmentation_update_data;
-    uint UsesLr;
-    uint usesChromaLr;
-    uint apply_grain;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "error_resilient_mode", 1,
+        uint, "disable_cdf_update", 1,
+        uint, "use_superres", 1,
+        uint, "render_and_frame_size_different", 1,
+        uint, "allow_screen_content_tools", 1,
+        uint, "is_filter_switchable", 1,
+        uint, "force_integer_mv", 1,
+        uint, "frame_size_override_flag", 1,
+        uint, "buffer_removal_time_present_flag", 1,
+        uint, "allow_intrabc", 1,
+        uint, "frame_refs_short_signaling", 1,
+        uint, "allow_high_precision_mv", 1,
+        uint, "is_motion_mode_switchable", 1,
+        uint, "use_ref_frame_mvs", 1,
+        uint, "disable_frame_end_update_cdf", 1,
+        uint, "allow_warped_motion", 1,
+        uint, "reduced_tx_set", 1,
+        uint, "reference_select", 1,
+        uint, "skip_mode_present", 1,
+        uint, "delta_q_present", 1,
+        uint, "delta_lf_present", 1,
+        uint, "delta_lf_multi", 1,
+        uint, "segmentation_enabled", 1,
+        uint, "segmentation_update_map", 1,
+        uint, "segmentation_temporal_update", 1,
+        uint, "segmentation_update_data", 1,
+        uint, "UsesLr", 1,
+        uint, "usesChromaLr", 1,
+        uint, "apply_grain", 1,
+        uint, "reserved", 3
+    ));
 }
 struct StdVideoDecodeAV1PictureInfo {
     StdVideoDecodeAV1PictureInfoFlags flags;
@@ -1343,9 +1417,11 @@ struct StdVideoDecodeAV1PictureInfo {
     const(StdVideoAV1FilmGrain)* pFilmGrain;
 }
 struct StdVideoDecodeAV1ReferenceInfoFlags {
-    uint disable_frame_end_update_cdf;
-    uint segmentation_enabled;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "disable_frame_end_update_cdf", 1,
+        uint, "segmentation_enabled", 1,
+        uint, "reserved", 30
+    ));
 }
 struct StdVideoDecodeAV1ReferenceInfo {
     StdVideoDecodeAV1ReferenceInfoFlags flags;
@@ -1371,10 +1447,12 @@ struct StdVideoEncodeAV1ExtensionHeader {
     ubyte spatial_id;
 }
 struct StdVideoEncodeAV1OperatingPointInfoFlags {
-    uint decoder_model_present_for_this_op;
-    uint low_delay_mode_flag;
-    uint initial_display_delay_present_for_this_op;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "decoder_model_present_for_this_op", 1,
+        uint, "low_delay_mode_flag", 1,
+        uint, "initial_display_delay_present_for_this_op", 1,
+        uint, "reserved", 29
+    ));
 }
 struct StdVideoEncodeAV1OperatingPointInfo {
     StdVideoEncodeAV1OperatingPointInfoFlags flags;
@@ -1386,36 +1464,38 @@ struct StdVideoEncodeAV1OperatingPointInfo {
     ubyte initial_display_delay_minus_1;
 }
 struct StdVideoEncodeAV1PictureInfoFlags {
-    uint error_resilient_mode;
-    uint disable_cdf_update;
-    uint use_superres;
-    uint render_and_frame_size_different;
-    uint allow_screen_content_tools;
-    uint is_filter_switchable;
-    uint force_integer_mv;
-    uint frame_size_override_flag;
-    uint buffer_removal_time_present_flag;
-    uint allow_intrabc;
-    uint frame_refs_short_signaling;
-    uint allow_high_precision_mv;
-    uint is_motion_mode_switchable;
-    uint use_ref_frame_mvs;
-    uint disable_frame_end_update_cdf;
-    uint allow_warped_motion;
-    uint reduced_tx_set;
-    uint skip_mode_present;
-    uint delta_q_present;
-    uint delta_lf_present;
-    uint delta_lf_multi;
-    uint segmentation_enabled;
-    uint segmentation_update_map;
-    uint segmentation_temporal_update;
-    uint segmentation_update_data;
-    uint UsesLr;
-    uint usesChromaLr;
-    uint show_frame;
-    uint showable_frame;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "error_resilient_mode", 1,
+        uint, "disable_cdf_update", 1,
+        uint, "use_superres", 1,
+        uint, "render_and_frame_size_different", 1,
+        uint, "allow_screen_content_tools", 1,
+        uint, "is_filter_switchable", 1,
+        uint, "force_integer_mv", 1,
+        uint, "frame_size_override_flag", 1,
+        uint, "buffer_removal_time_present_flag", 1,
+        uint, "allow_intrabc", 1,
+        uint, "frame_refs_short_signaling", 1,
+        uint, "allow_high_precision_mv", 1,
+        uint, "is_motion_mode_switchable", 1,
+        uint, "use_ref_frame_mvs", 1,
+        uint, "disable_frame_end_update_cdf", 1,
+        uint, "allow_warped_motion", 1,
+        uint, "reduced_tx_set", 1,
+        uint, "skip_mode_present", 1,
+        uint, "delta_q_present", 1,
+        uint, "delta_lf_present", 1,
+        uint, "delta_lf_multi", 1,
+        uint, "segmentation_enabled", 1,
+        uint, "segmentation_update_map", 1,
+        uint, "segmentation_temporal_update", 1,
+        uint, "segmentation_update_data", 1,
+        uint, "UsesLr", 1,
+        uint, "usesChromaLr", 1,
+        uint, "show_frame", 1,
+        uint, "showable_frame", 1,
+        uint, "reserved", 3
+    ));
 }
 struct StdVideoEncodeAV1PictureInfo {
     StdVideoEncodeAV1PictureInfoFlags flags;
@@ -1447,9 +1527,11 @@ struct StdVideoEncodeAV1PictureInfo {
     const(uint)* pBufferRemovalTimes;
 }
 struct StdVideoEncodeAV1ReferenceInfoFlags {
-    uint disable_frame_end_update_cdf;
-    uint segmentation_enabled;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "disable_frame_end_update_cdf", 1,
+        uint, "segmentation_enabled", 1,
+        uint, "reserved", 30
+    ));
 }
 struct StdVideoEncodeAV1ReferenceInfo {
     StdVideoEncodeAV1ReferenceInfoFlags flags;
@@ -1525,8 +1607,10 @@ enum StdVideoVP9ColorSpace {
     STD_VIDEO_VP9_COLOR_SPACE_INVALID = 0x7FFFFFFF,
 }
 struct StdVideoVP9ColorConfigFlags {
-    uint color_range;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "color_range", 1,
+        uint, "reserved", 31
+    ));
 }
 struct StdVideoVP9ColorConfig {
     StdVideoVP9ColorConfigFlags flags;
@@ -1537,9 +1621,11 @@ struct StdVideoVP9ColorConfig {
     StdVideoVP9ColorSpace color_space;
 }
 struct StdVideoVP9LoopFilterFlags {
-    uint loop_filter_delta_enabled;
-    uint loop_filter_delta_update;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "loop_filter_delta_enabled", 1,
+        uint, "loop_filter_delta_update", 1,
+        uint, "reserved", 30
+    ));
 }
 struct StdVideoVP9LoopFilter {
     StdVideoVP9LoopFilterFlags flags;
@@ -1551,11 +1637,13 @@ struct StdVideoVP9LoopFilter {
     byte[STD_VIDEO_VP9_LOOP_FILTER_ADJUSTMENTS] loop_filter_mode_deltas;
 }
 struct StdVideoVP9SegmentationFlags {
-    uint segmentation_update_map;
-    uint segmentation_temporal_update;
-    uint segmentation_update_data;
-    uint segmentation_abs_or_delta_update;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "segmentation_update_map", 1,
+        uint, "segmentation_temporal_update", 1,
+        uint, "segmentation_update_data", 1,
+        uint, "segmentation_abs_or_delta_update", 1,
+        uint, "reserved", 28
+    ));
 }
 struct StdVideoVP9Segmentation {
     StdVideoVP9SegmentationFlags flags;
@@ -1570,15 +1658,17 @@ enum VK_STD_VULKAN_VIDEO_CODEC_VP9_DECODE_API_VERSION_1_0_0 = VK_MAKE_VIDEO_STD_
 enum VK_STD_VULKAN_VIDEO_CODEC_VP9_DECODE_SPEC_VERSION = VK_STD_VULKAN_VIDEO_CODEC_VP9_DECODE_API_VERSION_1_0_0;
 enum VK_STD_VULKAN_VIDEO_CODEC_VP9_DECODE_EXTENSION_NAME = "VK_STD_vulkan_video_codec_vp9_decode";
 struct StdVideoDecodeVP9PictureInfoFlags {
-    uint error_resilient_mode;
-    uint intra_only;
-    uint allow_high_precision_mv;
-    uint refresh_frame_context;
-    uint frame_parallel_decoding_mode;
-    uint segmentation_enabled;
-    uint show_frame;
-    uint UsePrevFrameMvs;
-    uint reserved;
+    mixin(bitfields!(
+        uint, "error_resilient_mode", 1,
+        uint, "intra_only", 1,
+        uint, "allow_high_precision_mv", 1,
+        uint, "refresh_frame_context", 1,
+        uint, "frame_parallel_decoding_mode", 1,
+        uint, "segmentation_enabled", 1,
+        uint, "show_frame", 1,
+        uint, "UsePrevFrameMvs", 1,
+        uint, "reserved", 24
+    ));
 }
 struct StdVideoDecodeVP9PictureInfo {
     StdVideoDecodeVP9PictureInfoFlags flags;

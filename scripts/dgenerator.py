@@ -467,8 +467,85 @@ class DOutputGenerator(OutputGenerator):
         else:
             category = typeElem.get('category')
             body = f"{category} {typeName} {{\n"
-            for member in typeElem.findall('.//member'):
+            
+            # Processing members for bitfields
+            members = typeElem.findall('.//member')
+            i = 0
+            while i < len(members):
+                member = members[i]
+                
+                # Check for bitfield
+                # XML format: <member><type>uint32_t</type> <name>flagName</name> : 1</member>
+                full_text = "".join(member.itertext())
+                
+                if ':' in full_text and not full_text.strip().startswith('const'): # Avoid confusion if needed, though usually safe
+                    # Collect all consecutive bitfields
+                    bitfields = []
+                    while i < len(members):
+                        m = members[i]
+                        m_text = "".join(m.itertext())
+                        if ':' not in m_text:
+                            break
+                            
+                        # Extract name, type, width
+                        # <type>uint32_t</type> <name>foo</name> : 1
+                        m_type_elem = m.find('type')
+                        m_name_elem = m.find('name')
+                        
+                        if m_type_elem is not None and m_name_elem is not None:
+                            # Map type
+                            d_type = self.mapDType(noneStr(m_type_elem.text))
+                            d_name = m_name_elem.text
+                            
+                            # Extract width from tail of name or end of member
+                            # Note: width is often in the tail of the name element or the member text
+                            # " : 1"
+                            text_after_name = noneStr(m_name_elem.tail).strip()
+                            width_match = re.search(r':\s*(\d+)', text_after_name)
+                            if width_match:
+                                width = int(width_match.group(1))
+                                bitfields.append((d_type, d_name, width))
+                            else:
+                                # Fallback or error? ignore valid bitfield
+                                break
+                        else:
+                             break
+                        i += 1
+                    
+                    if bitfields:
+                        # Calculate total width and padding
+                        total_width = sum(b[2] for b in bitfields)
+                        # Assume base type size from the first element
+                        first_type = bitfields[0][0]
+                        type_bits = {
+                            'uint': 32, 'int': 32, 
+                            'ushort': 16, 'short': 16, 
+                            'ubyte': 8, 'byte': 8, 
+                            'ulong': 64, 'long': 64
+                        }.get(first_type, 32)
+                        
+                        padding = type_bits - (total_width % type_bits)
+                        if padding != type_bits: # If 0 needed, padding is type_bits (since mod is 0) -> we want 0. check logic.
+                            # if total 12, size 32 -> 12 % 32 = 12. 32-12 = 20. Correct.
+                            # if total 32, size 32 -> 32 % 32 = 0. 32-0 = 32. We don't want 32 bits of padding.
+                            if padding == type_bits:
+                                padding = 0
+                                
+                            if padding > 0:
+                                bitfields.append((first_type, "", padding))
+                        
+                        # Generate mixin(bitfields!(...));
+                        body += "    mixin(bitfields!(\n"
+                        for bf in bitfields:
+                             body += f"        {bf[0]}, \"{bf[1]}\", {bf[2]},\n"
+                        
+                        body = body.rstrip(",\n") + "\n    ));\n"
+                        continue # loop loop continues from updated i
+                
+                # Standard member
                 body += f"    {self.makeDParamDecl(member)};\n"
+                i += 1
+                
             body += "}"
         self.sections['struct'].append(body)
         self.feature_not_empty = True
