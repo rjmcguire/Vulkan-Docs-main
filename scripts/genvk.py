@@ -769,7 +769,8 @@ def makeGenOpts(args):
             apientry          = 'VKAPI_CALL ',
             apientryp         = 'VKAPI_PTR *',
             alignFuncParam    = 48,
-            moduleName        = 'vulkan_video')
+            moduleName        = 'vulkan_video',
+            genLoader         = False)
         ]
 
     # Vulkan versions to include for SC header - SC *removes* features from 1.0/1.1/1.2

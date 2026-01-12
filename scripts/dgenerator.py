@@ -34,7 +34,9 @@ class DGeneratorOptions(GeneratorOptions):
                  misracppstyle=None,
                  moduleName='vulkan_api',
                  imports=None,
+
                  manualVideoTypes=False,
+                 genLoader=True,
                  **kwargs
                  ):
         super().__init__(**kwargs)
@@ -48,6 +50,7 @@ class DGeneratorOptions(GeneratorOptions):
         self.moduleName = moduleName
         self.imports = imports if imports else []
         self.manualVideoTypes = manualVideoTypes
+        self.genLoader = genLoader
         self.codeGenerator = True
 
 
@@ -235,17 +238,24 @@ class DOutputGenerator(OutputGenerator):
         write("import core.sys.windows.windows;", file=self.outFile)
         write("import core.sys.posix.dlfcn;", file=self.outFile)
         self.newline()
-        write("extern(System) void sharedStub() {", file=self.outFile)
-        write("    import std.stdio;", file=self.outFile)
-        write('    stderr.writeln("Missing symbol called");', file=self.outFile)
-        write('    assert(0, "Attempted to call a missing Vulkan function");', file=self.outFile)
-        write("}", file=self.outFile)
-        self.newline()
+        
+        if genOpts.genLoader:
+            write("extern(System) void sharedStub() {", file=self.outFile)
+            write("    import std.stdio;", file=self.outFile)
+            write('    stderr.writeln("Missing symbol called");', file=self.outFile)
+            write('    assert(0, "Attempted to call a missing Vulkan function");', file=self.outFile)
+            write("}", file=self.outFile)
+            self.newline()
+            
         write('extern(System):', file=self.outFile)
         self.newline()
 
     def endFile(self):
         # Write out loader functions
+        if not self.genOpts.genLoader:
+            super().endFile()
+            return
+
         write("\n// Dynamic Loader", file=self.outFile)
         
         # loadGlobal
@@ -361,6 +371,8 @@ class DOutputGenerator(OutputGenerator):
         elif category == 'define':
             if name == 'VK_MAKE_API_VERSION':
                 body = "uint VK_MAKE_API_VERSION(uint variant, uint major, uint minor, uint patch) { return (variant << 29) | (major << 22) | (minor << 12) | patch; }"
+            elif name == 'VK_MAKE_VIDEO_STD_VERSION':
+                body = "uint VK_MAKE_VIDEO_STD_VERSION(uint major, uint minor, uint patch) { return (major << 22) | (minor << 12) | patch; }"
             elif name.startswith('VK_API_VERSION_') and not name.endswith('_H_'):
                 pass 
             else:

@@ -17,14 +17,11 @@ import std.string;
 import core.sys.windows.windows;
 import core.sys.posix.dlfcn;
 
-extern(System) void sharedStub() {
-    import std.stdio;
-    stderr.writeln("Missing symbol called");
-    assert(0, "Attempted to call a missing Vulkan function");
-}
-
 extern(System):
 
+
+// vulkan_video_codecs_common
+uint VK_MAKE_VIDEO_STD_VERSION(uint major, uint minor, uint patch) { return (major << 22) | (minor << 12) | patch; }
 
 // vulkan_video_codec_h264std
 enum STD_VIDEO_H264_CPB_CNT_LIST_SIZE = 32;
@@ -1603,43 +1600,3 @@ struct StdVideoDecodeVP9PictureInfo {
     const(StdVideoVP9LoopFilter)* pLoopFilter;
     const(StdVideoVP9Segmentation)* pSegmentation;
 }
-
-// Dynamic Loader
-void loadVulkanGlobal(string libName = "vulkan-1.dll") {
-    version(Windows) {
-        auto lib = LoadLibraryA(toStringz(libName));
-        if (!lib) throw new Exception("Failed to load Vulkan library");
-        auto getInstanceProcAddr = cast(PFN_vkGetInstanceProcAddr) GetProcAddress(lib, "vkGetInstanceProcAddr");
-    } else version(Posix) {
-        auto lib = dlopen(toStringz(libName), RTLD_NOW);
-        if (!lib) throw new Exception("Failed to load Vulkan library");
-        auto getInstanceProcAddr = cast(PFN_vkGetInstanceProcAddr) dlsym(lib, "vkGetInstanceProcAddr");
-    }
-    if (!getInstanceProcAddr) throw new Exception("Failed to load vkGetInstanceProcAddr");
-    vkGetInstanceProcAddr = getInstanceProcAddr;
-}
-
-void loadVulkanInstance(VkInstance instance) {
-    vkGetDeviceProcAddr = cast(PFN_vkGetDeviceProcAddr) vkGetInstanceProcAddr(instance, "vkGetDeviceProcAddr");
-    if (!vkGetDeviceProcAddr) vkGetDeviceProcAddr = cast(PFN_vkGetDeviceProcAddr) &sharedStub;
-}
-
-void loadVulkanDevice(VkDevice device) {
-    if (vkGetDeviceProcAddr && vkGetDeviceProcAddr != cast(PFN_vkGetDeviceProcAddr)&sharedStub) {
-        auto optimizedGetDeviceProcAddr = cast(PFN_vkGetDeviceProcAddr) vkGetDeviceProcAddr(device, "vkGetDeviceProcAddr");
-        if (optimizedGetDeviceProcAddr) vkGetDeviceProcAddr = optimizedGetDeviceProcAddr;
-    }
-}
-
-void reportVulkanSupport() {
-    import std.stdio;
-    writefln("Vulkan Loader Results:");
-    
-    int total = 0, missing = 0;
-    writefln("  Global:");
-    writefln("  Instance:");
-    writefln("  Device:");
-    writefln("  Summary: %d/%d functions loaded.", total - missing, total);
-}
-
-// Feature End
